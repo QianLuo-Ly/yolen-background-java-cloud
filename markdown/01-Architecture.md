@@ -1,0 +1,168 @@
+# 🏛️ 01-Architecture — 架构设计
+
+## 整体架构
+
+```mermaid
+graph TB
+    Client["🖥️ Client<br/>Browser / App"]
+    Gateway["🌐 Spring Cloud Gateway :8080<br/>JWT 鉴权 / 白名单 / CORS"]
+    Auth["🔐 yolen-auth :9001<br/>登录认证 / Token 管理"]
+    System["⚙️ yolen-system :9002<br/>菜单 / 角色 / 权限管理"]
+    Nacos["📋 Nacos :8848<br/>注册中心 & 配置中心"]
+    MySQL_Auth[("🗄️ MySQL<br/>yolen_auth")]
+    MySQL_System[("🗄️ MySQL<br/>yolen_system")]
+    Redis[("⚡ Redis :6379<br/>缓存 / 分布式锁")]
+
+    Client -->|"HTTP 请求"| Gateway
+    Gateway -->|"/auth/**"| Auth
+    Gateway -->|"/system/**"| System
+    Auth <-->|"Dubbo RPC"| System
+    Auth --> MySQL_Auth
+    System --> MySQL_System
+    Auth --> Redis
+    System --> Redis
+    Gateway -.->|"服务发现"| Nacos
+    Auth -.->|"服务发现"| Nacos
+    System -.->|"服务发现"| Nacos
+```
+
+## 📦 模块职责
+
+### 模块总览（80 个 Java 类）
+
+| 模块 | 端口 | 文件数 | 职责 |
+|------|------|--------|------|
+| **yolen-common** | — | 41 | 18 个工具类 + 4 种业务异常 + 3 个 MyBatis 拦截器 + 统一响应体 + 全局异常处理 + 权限注解/AOP + 启动 Banner + 文件上传控制器 |
+| **yolen-api** | — | 3 | Dubbo RPC 接口定义（`UserRpcService`、`SysRoleRpcService`）+ DTO |
+| **yolen-gateway** | 8080 | 2 | `AuthGlobalFilter`：JWT 鉴权 + 路由转发 + CORS + 白名单放行 |
+| **yolen-auth** | 9001 | 8 | 登录/退出（`IAuthService`） + Dubbo RPC 暴露 `UserRpcServiceImpl` |
+| **yolen-system** | 9002 | 26 | 菜单 CRUD、角色管理、用户角色分配、角色菜单分配、权限查询；5 个 Service 接口 + 5 个 Impl + Dubbo RPC 暴露 `SysRoleRpcServiceImpl` |
+
+## 🔧 技术选型
+
+| 类别 | 技术 | 版本 | 用途 |
+|------|------|------|------|
+| 基础框架 | Spring Boot | 3.5.16 | 应用框架 |
+| 微服务治理 | Spring Cloud + Alibaba | 2025.0.2 / 2025.0.0.0 | 服务注册/配置/网关 |
+| 注册 & 配置 | Nacos | — | 服务发现 + 配置中心 |
+| RPC 通信 | Apache Dubbo | 3.3.6 | 跨服务远程调用 |
+| ORM | MyBatis-Plus | 3.5.16 | 数据库操作 + 分页 + 逻辑删除 |
+| 数据库 | MySQL | — | 关系型存储 |
+| 缓存 & 锁 | Redis + Redisson | 3.40.2 | 缓存 + 分布式锁 |
+| 认证 | JWT (jjwt) | 0.12.7 | 无状态令牌 |
+| 接口文档 | Knife4j (SpringDoc) | 4.5.0 | OpenAPI 文档 |
+| HTTP 客户端 | OkHttp | 4.12.0 | 服务间 HTTP 调用 |
+| 工具库 | Hutool | 5.8.44 | JSON/文件/加密/二维码等 |
+
+## 🔗 调用链路
+
+### 🔑 登录认证
+
+```mermaid
+sequenceDiagram
+    participant C as 🖥️ 客户端
+    participant G as 🌐 Gateway
+    participant A as 🔐 yolen-auth
+    participant R as ⚡ Redis
+    participant S as ⚙️ yolen-system
+
+    C->>G: POST /auth/login
+    Note over G: 白名单放行
+    G->>A: 转发请求
+    A->>A: BCryptUtil 校验密码
+    alt 密码错误
+        A-->>C: 400 用户名或密码错误
+    else 账号禁用
+        A-->>C: 403 账号已被禁用
+    else 校验通过
+        A->>A: JwtUtil 签发 Token
+        A->>R: 缓存 Token
+        A->>S: Dubbo RPC 获取权限
+        S-->>A: 权限标识集合
+        A->>R: 缓存权限集合
+        A-->>C: Token + 用户信息
+    end
+```
+
+### 📡 业务请求（需鉴权）
+
+```mermaid
+sequenceDiagram
+    participant C as 🖥️ 客户端
+    participant G as 🌐 Gateway
+    participant S as ⚙️ 下游服务
+
+    C->>G: GET /system/menu<br/>Authorization: Bearer xxx
+    G->>G: 校验 Bearer Token
+    alt Token 无效/过期
+        G-->>C: 401 未授权
+    else Token 有效
+        G->>G: 解析用户 ID
+        Note over G: 写入 X-UserId Header
+        G->>S: 路由转发（携带 Header）
+        S-->>C: 返回业务数据
+    end
+```
+
+## 🗃️ 数据模型
+
+> 数据库初始化由单一脚本 `sql/init.sql` 统一管理（幂等可重复执行），含建库 + 建表 + 种子数据。
+
+**yolen_auth（认证库）**：`sys_user`（含 admin/admin123 管理员） + `sys_audit_log`（操作审计）
+
+**yolen_system（系统库）**：`sys_menu`（含 20 条种子菜单树） + `sys_role`（含 admin 角色） + `sys_user_role` + `sys_role_menu`
+
+```mermaid
+erDiagram
+    sys_user_entity ||--o{ sys_user_role_entity : "拥有"
+    sys_role_entity ||--o{ sys_user_role_entity : "被分配"
+    sys_role_entity ||--o{ sys_role_menu_entity : "拥有"
+    sys_menu_entity ||--o{ sys_role_menu_entity : "被分配"
+
+    sys_user_entity {
+        bigint id PK "自增主键"
+        varchar username "用户名"
+        varchar password "BCrypt密文"
+        varchar nickname "昵称"
+        varchar phone "手机号"
+        varchar email "邮箱"
+        int status "状态(0启用1禁用)"
+    }
+
+    sys_role_entity {
+        bigint id PK "自增主键"
+        varchar role_name "角色名称"
+        varchar role_code "角色编码"
+        int status "状态(0启用1禁用)"
+    }
+
+    sys_menu_entity {
+        bigint id PK "自增主键"
+        bigint parent_id "父菜单ID"
+        varchar name "菜单名称"
+        varchar path "路由路径"
+        varchar icon "图标"
+        int sort "排序"
+        int type "类型(0目录1菜单2按钮)"
+        varchar permission "权限标识"
+    }
+
+    sys_user_role_entity {
+        bigint id PK
+        bigint user_id FK
+        bigint role_id FK
+    }
+
+    sys_role_menu_entity {
+        bigint id PK
+        bigint role_id FK
+        bigint menu_id FK
+    }
+```
+
+## ⚙️ 配置分层
+
+- 🔹 **bootstrap / Nacos 远程配置**：共享配置、环境相关
+- 🔸 **application.yml 本地配置**：端口、数据源、JWT 密钥、Dubbo 注册地址
+- 🟢 **`@ConfigurationProperties`**：`JwtProperties`、`CacheProperties`、`FileUploadProperties`
+- 🟠 **`@Value`**：白名单列表、慢SQL阈值、BCrypt强度等可变参数

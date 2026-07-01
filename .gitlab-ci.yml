@@ -1,0 +1,176 @@
+# ==========================================
+# GitLab CI/CD — YoLen Cloud 微服务流水线
+#
+# 前置配置（Settings → CI/CD → Variables）：
+#   DOCKER_REGISTRY      镜像仓库地址
+#   CI_REGISTRY_USER     仓库用户名
+#   CI_REGISTRY_PASSWORD 仓库密码
+#   KUBE_CONFIG          kubeconfig（base64 编码）
+#   SONAR_HOST_URL       SonarQube 地址（可选）
+#   SONAR_TOKEN          SonarQube Token（可选）
+# ==========================================
+
+stages:
+  - build
+  - quality
+  - docker
+  - deploy-staging
+  - deploy-production
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  DOCKER_REGISTRY: "your-registry.example.com"
+  K8S_NAMESPACE: "yolen"
+
+# Maven 缓存加速
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - .m2/repository/
+
+# ==========================================
+# 🔨 阶段1：编译 & 单元测试
+# ==========================================
+build-and-test:
+  stage: build
+  image: maven:3.9.9-eclipse-temurin-17
+  script:
+    - echo "🔨 开始编译与单元测试..."
+    - mvn clean package -B
+    - echo "✅ 编译和测试完成"
+  artifacts:
+    paths:
+      - yolen-gateway/target/*.jar
+      - yolen-auth/target/*.jar
+      - yolen-system/target/*.jar
+    expire_in: 1 week
+  only:
+    - branches
+
+# ==========================================
+# 🔍 阶段2：代码质量检查（仅 main，可选）
+# ==========================================
+code-quality:
+  stage: quality
+  image: maven:3.9.9-eclipse-temurin-17
+  script:
+    - echo "🔍 执行代码质量检查..."
+    - mvn sonar:sonar
+      -Dsonar.host.url=$SONAR_HOST_URL
+      -Dsonar.login=$SONAR_TOKEN
+      -B
+    - echo "✅ 代码质量检查完成"
+  only:
+    - main
+  allow_failure: true
+
+# ==========================================
+# 🐳 阶段3：构建 & 推送 Docker 镜像
+# ==========================================
+.docker-build-template: &docker-build
+  stage: docker
+  image: docker:latest
+  services:
+    - docker:dind
+  before_script:
+    - echo "🐳 登录 Docker Registry..."
+    - echo $CI_REGISTRY_PASSWORD | docker login $DOCKER_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+  after_script:
+    - docker logout $DOCKER_REGISTRY
+  only:
+    - main
+
+docker-gateway:
+  <<: *docker-build
+  script:
+    - echo "📦 构建 yolen-gateway 镜像..."
+    - docker build --build-arg SERVICE_MODULE=yolen-gateway -t $DOCKER_REGISTRY/yolen-gateway:$CI_COMMIT_SHORT_SHA -f deploy/Dockerfile .
+    - docker tag $DOCKER_REGISTRY/yolen-gateway:$CI_COMMIT_SHORT_SHA $DOCKER_REGISTRY/yolen-gateway:latest
+    - docker push $DOCKER_REGISTRY/yolen-gateway:$CI_COMMIT_SHORT_SHA
+    - docker push $DOCKER_REGISTRY/yolen-gateway:latest
+    - echo "✅ yolen-gateway 镜像推送完成"
+
+docker-auth:
+  <<: *docker-build
+  script:
+    - echo "📦 构建 yolen-auth 镜像..."
+    - docker build --build-arg SERVICE_MODULE=yolen-auth -t $DOCKER_REGISTRY/yolen-auth:$CI_COMMIT_SHORT_SHA -f deploy/Dockerfile .
+    - docker tag $DOCKER_REGISTRY/yolen-auth:$CI_COMMIT_SHORT_SHA $DOCKER_REGISTRY/yolen-auth:latest
+    - docker push $DOCKER_REGISTRY/yolen-auth:$CI_COMMIT_SHORT_SHA
+    - docker push $DOCKER_REGISTRY/yolen-auth:latest
+    - echo "✅ yolen-auth 镜像推送完成"
+
+docker-system:
+  <<: *docker-build
+  script:
+    - echo "📦 构建 yolen-system 镜像..."
+    - docker build --build-arg SERVICE_MODULE=yolen-system -t $DOCKER_REGISTRY/yolen-system:$CI_COMMIT_SHORT_SHA -f deploy/Dockerfile .
+    - docker tag $DOCKER_REGISTRY/yolen-system:$CI_COMMIT_SHORT_SHA $DOCKER_REGISTRY/yolen-system:latest
+    - docker push $DOCKER_REGISTRY/yolen-system:$CI_COMMIT_SHORT_SHA
+    - docker push $DOCKER_REGISTRY/yolen-system:latest
+    - echo "✅ yolen-system 镜像推送完成"
+
+# ==========================================
+# 🚀 阶段4：部署测试环境
+# ==========================================
+deploy-staging:
+  stage: deploy-staging
+  image: bitnami/kubectl:latest
+  before_script:
+    - echo "🔧 配置 kubectl..."
+    - echo $KUBE_CONFIG | base64 -d > $HOME/.kube/config
+  script:
+    - echo "🚀 部署到测试环境..."
+    - |
+      sed -i "s|<REGISTRY>/yolen-gateway:<TAG>|$DOCKER_REGISTRY/yolen-gateway:$CI_COMMIT_SHORT_SHA|g" deploy/k8s-deployment.yaml
+      sed -i "s|<REGISTRY>/yolen-auth:<TAG>|$DOCKER_REGISTRY/yolen-auth:$CI_COMMIT_SHORT_SHA|g" deploy/k8s-deployment.yaml
+      sed -i "s|<REGISTRY>/yolen-system:<TAG>|$DOCKER_REGISTRY/yolen-system:$CI_COMMIT_SHORT_SHA|g" deploy/k8s-deployment.yaml
+    - kubectl apply -f deploy/k8s-deployment.yaml -n $K8S_NAMESPACE
+    - kubectl rollout status deployment/yolen-gateway -n $K8S_NAMESPACE --timeout=300s
+    - kubectl rollout status deployment/yolen-auth -n $K8S_NAMESPACE --timeout=300s
+    - kubectl rollout status deployment/yolen-system -n $K8S_NAMESPACE --timeout=300s
+    - echo "✅ 测试环境部署完成"
+  only:
+    - main
+  environment:
+    name: staging
+    url: http://staging-gateway:8080
+
+# ==========================================
+# 🧪 阶段5：集成测试（健康检查）
+# ==========================================
+integration-test:
+  stage: deploy-staging
+  image: curlimages/curl:latest
+  script:
+    - echo "🧪 执行集成测试..."
+    - curl -f http://staging-gateway:8080/actuator/health || exit 1
+    - echo "✅ 集成测试通过"
+  only:
+    - main
+  needs:
+    - deploy-staging
+
+# ==========================================
+# 🏭 阶段6：部署生产环境（手动触发）
+# ==========================================
+deploy-production:
+  stage: deploy-production
+  image: bitnami/kubectl:latest
+  before_script:
+    - echo "🔧 配置 kubectl..."
+    - echo $KUBE_CONFIG | base64 -d > $HOME/.kube/config
+  script:
+    - echo "🚀 部署到生产环境..."
+    - kubectl set image deployment/yolen-gateway gateway=$DOCKER_REGISTRY/yolen-gateway:$CI_COMMIT_SHORT_SHA -n $K8S_NAMESPACE
+    - kubectl set image deployment/yolen-auth auth=$DOCKER_REGISTRY/yolen-auth:$CI_COMMIT_SHORT_SHA -n $K8S_NAMESPACE
+    - kubectl set image deployment/yolen-system system=$DOCKER_REGISTRY/yolen-system:$CI_COMMIT_SHORT_SHA -n $K8S_NAMESPACE
+    - kubectl rollout status deployment/yolen-gateway -n $K8S_NAMESPACE --timeout=300s
+    - kubectl rollout status deployment/yolen-auth -n $K8S_NAMESPACE --timeout=300s
+    - kubectl rollout status deployment/yolen-system -n $K8S_NAMESPACE --timeout=300s
+    - echo "✅ 生产环境部署完成"
+  only:
+    - main
+  when: manual
+  environment:
+    name: production

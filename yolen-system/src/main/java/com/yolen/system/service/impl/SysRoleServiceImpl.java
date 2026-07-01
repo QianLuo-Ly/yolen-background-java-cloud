@@ -1,0 +1,140 @@
+package com.yolen.system.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.yolen.system.entity.SysMenuEntity;
+import com.yolen.system.entity.SysRoleEntity;
+import com.yolen.system.entity.SysRoleMenuEntity;
+import com.yolen.system.entity.SysUserRoleEntity;
+import com.yolen.system.enums.RoleStatusEnum;
+import com.yolen.system.mapper.SysMenuMapper;
+import com.yolen.system.mapper.SysRoleMapper;
+import com.yolen.system.mapper.SysRoleMenuMapper;
+import com.yolen.system.mapper.SysUserRoleMapper;
+import com.yolen.system.service.ISysRoleMenuService;
+import com.yolen.system.service.ISysRoleService;
+import com.yolen.system.service.ISysUserRoleService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * @Author: YoLen
+ * @Date: 2026/07/01 10:00
+ * @Describe: 角色服务实现 — 角色管理 / 菜单分配 / 用户分配 / 权限查询
+ */
+@Service
+@RequiredArgsConstructor
+public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRoleEntity> implements ISysRoleService {
+
+    private final SysRoleMenuMapper sysRoleMenuMapper;
+    private final SysUserRoleMapper sysUserRoleMapper;
+    private final ISysRoleMenuService sysRoleMenuService;
+    private final ISysUserRoleService sysUserRoleService;
+    private final SysMenuMapper sysMenuMapper;
+
+    /**
+     * 为角色分配菜单权限<br/>
+     * 先删除角色已有的所有菜单关联，再批量插入新的关联（保证原子性）
+     *
+     * @param roleId  角色 ID
+     * @param menuIds 菜单 ID 集合，为空时仅清空
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void assignMenus(Long roleId, List<Long> menuIds) {
+        // 先删后插，保证原子性
+        sysRoleMenuMapper.delete(new LambdaQueryWrapper<SysRoleMenuEntity>()
+                .eq(SysRoleMenuEntity::getRoleId, roleId));
+        if (menuIds != null && !menuIds.isEmpty()) {
+            List<SysRoleMenuEntity> entities = menuIds.stream().map(menuId -> {
+                SysRoleMenuEntity entity = new SysRoleMenuEntity();
+                entity.setRoleId(roleId);
+                entity.setMenuId(menuId);
+                return entity;
+            }).collect(Collectors.toList());
+            sysRoleMenuService.saveBatch(entities);
+        }
+    }
+
+    /**
+     * 为用户分配角色<br/>
+     * 先删除用户已有的所有角色关联，再批量插入新的关联（保证原子性）
+     *
+     * @param userId  用户 ID
+     * @param roleIds 角色 ID 集合，为空时仅清空
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void assignRoles(Long userId, List<Long> roleIds) {
+        // 先删后插
+        sysUserRoleMapper.delete(new LambdaQueryWrapper<SysUserRoleEntity>()
+                .eq(SysUserRoleEntity::getUserId, userId));
+        if (roleIds != null && !roleIds.isEmpty()) {
+            List<SysUserRoleEntity> entities = roleIds.stream().map(roleId -> {
+                SysUserRoleEntity entity = new SysUserRoleEntity();
+                entity.setUserId(userId);
+                entity.setRoleId(roleId);
+                return entity;
+            }).collect(Collectors.toList());
+            sysUserRoleService.saveBatch(entities);
+        }
+    }
+
+    /**
+     * 获取用户权限标识集合<br/>
+     * 查询链路：用户 → 角色关联 → 过滤启用角色 → 角色菜单关联 → 菜单权限标识
+     *
+     * @param userId 用户 ID
+     * @return 权限标识集合，无权限时返回空集合
+     */
+    @Override
+    public Set<String> getUserPermissions(Long userId) {
+        // 1. 查用户角色关联 → 2. 过滤启用的角色 → 3. 查角色菜单关联 → 4. 查菜单权限标识
+        List<SysUserRoleEntity> userRoles = sysUserRoleMapper.selectList(
+                new LambdaQueryWrapper<SysUserRoleEntity>()
+                        .eq(SysUserRoleEntity::getUserId, userId));
+        if (CollectionUtils.isEmpty(userRoles)) {
+            return Collections.emptySet();
+        }
+
+        List<Long> roleIds = userRoles.stream()
+                .map(SysUserRoleEntity::getRoleId)
+                .collect(Collectors.toList());
+
+        // 过滤已禁用的角色
+        List<SysRoleEntity> roles = this.listByIds(roleIds);
+        Set<Long> enabledRoleIds = roles.stream()
+                .filter(r -> RoleStatusEnum.ENABLED.equals(r.getStatus()))
+                .map(SysRoleEntity::getId)
+                .collect(Collectors.toSet());
+
+        if (enabledRoleIds.isEmpty()) {
+            return Collections.emptySet();
+        }
+
+        List<SysRoleMenuEntity> roleMenus = sysRoleMenuMapper.selectList(
+                new LambdaQueryWrapper<SysRoleMenuEntity>()
+                        .in(SysRoleMenuEntity::getRoleId, enabledRoleIds));
+        if (CollectionUtils.isEmpty(roleMenus)) {
+            return Collections.emptySet();
+        }
+
+        List<Long> menuIds = roleMenus.stream()
+                .map(SysRoleMenuEntity::getMenuId)
+                .distinct()
+                .collect(Collectors.toList());
+
+        // 提取权限标识，过滤空值
+        List<SysMenuEntity> menus = sysMenuMapper.selectBatchIds(menuIds);
+        return menus.stream()
+                .map(SysMenuEntity::getPermission)
+                .filter(Objects::nonNull)
+                .filter(p -> !p.isEmpty())
+                .collect(Collectors.toSet());
+    }
+}

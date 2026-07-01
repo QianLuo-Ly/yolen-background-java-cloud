@@ -1,0 +1,178 @@
+# 💻 02-Development — 开发指南
+
+## 🛠️ 环境要求
+
+| 工具 | 版本 |
+|------|------|
+| JDK | 17+ |
+| Maven | 3.8+ |
+| MySQL | 8.0+ |
+| Redis | 7.0+ |
+| Nacos | 2.3+ |
+
+## 🏁 项目初始化
+
+```bash
+# 克隆项目
+git clone <repo-url>
+cd YoLen-Background-Java-Cloud
+
+# 编译
+mvn clean compile -T 1C
+
+# 初始化数据库（单一脚本，幂等可重复执行）
+mysql -u root -p < sql/init.sql
+```
+
+## 🧩 模块依赖关系
+
+```
+yolen-common ◄── yolen-gateway
+     ▲             yolen-auth
+     │             yolen-system
+     │
+yolen-api ◄──────── yolen-auth (RPC 实现)
+     ▲              yolen-system (RPC 调用)
+```
+
+- `yolen-common` 被所有模块依赖（工具类、统一响应体、异常）
+- `yolen-api` 定义 RPC 接口，auth 和 system 共同依赖
+- Gateway 仅依赖 `yolen-common`（不需要数据库和 RPC）
+
+## 🚀 启动顺序
+
+```
+1. Nacos      (127.0.0.1:8848)
+2. MySQL      (127.0.0.1:3306)
+3. Redis      (127.0.0.1:6379)
+4. yolen-gateway  → :8080
+5. yolen-auth     → :9001  (依赖 MySQL + Redis)
+6. yolen-system   → :9002  (依赖 MySQL)
+```
+
+## 📁 包结构规范
+
+### 业务模块（auth / system）
+
+```
+com.yolen.{module}
+├── controller/    # REST 控制器
+├── service/
+│   ├── I*Service.java     # 服务接口（继承 IService<T>）
+│   └── impl/*ServiceImpl  # 服务实现
+├── mapper/        # MyBatis Mapper
+├── entity/        # 数据库实体（继承 BaseEntity）
+├── dto/           # 请求/响应 DTO
+├── vo/            # 视图对象
+├── enums/         # 枚举（以 Enum 结尾）
+├── rpc/           # Dubbo RPC 实现
+└── {Module}Application.java  # 启动类
+```
+
+### yolen-common 公共模块
+
+```
+com.yolen.common.core
+├── annotation/    # 自定义注解（RequirePermission）
+├── aspect/        # AOP 切面（PermissionAspect）
+├── config/        # @ConfigurationProperties 配置类
+├── controller/    # 公共控制器（文件上传/下载）
+├── entity/        # 公共实体（BaseEntity） + 审计日志
+├── enums/         # 公共枚举（ResultCodeEnum、UserStatusEnum）
+├── exception/     # 4 种业务异常
+├── handler/       # GlobalExceptionHandler
+├── interceptor/   # MyBatis 拦截器（审计/慢SQL/自动填充）
+├── listener/      # StartupBanner
+├── mapper/        # 公共 Mapper（审计日志）
+├── response/      # Result + PageResult 统一响应体
+└── util/          # 18 个工具类
+```
+
+## 📐 核心约定
+
+### ✅ 统一响应体
+
+```java
+// 成功
+Result.ok(data)
+// 失败（使用枚举错误码）
+Result.fail(ResultCodeEnum.BAD_REQUEST, "参数错误")
+```
+
+### ❌ 异常处理
+
+| 异常类 | HTTP 状态码 | 场景 |
+|--------|------------|------|
+| `BadRequestException` | 400 | 参数校验失败 |
+| `UnauthorizedException` | 401 | 未登录/Token过期 |
+| `ForbiddenException` | 403 | 权限不足 |
+| `BusinessException` | 500 | 业务逻辑错误 |
+
+> 所有异常由 `GlobalExceptionHandler` 统一拦截，转为 `Result` 响应。
+
+### 🏷️ 实体规范
+
+- 所有实体继承 `BaseEntity`（自动获得 `id`、`createTime`、`updateTime`）
+- 逻辑删除字段 `deleted`（0-正常，1-删除）由 MyBatis-Plus 自动处理
+- 创建人/更新人由 `MyMetaObjectHandler` 自动填充
+- 实体分布：`SysUserEntity` 在 yolen-auth，菜单/角色/关联实体在 yolen-system，`BaseEntity` + `SysAuditLogEntity` 在 yolen-common
+
+### 🔌 Service 层规范
+
+所有 Service 接口继承 MyBatis-Plus 的 `IService<T>`，实现类继承 `ServiceImpl<M, T>`：
+
+| 模块 | Service 接口 | 核心方法 |
+|------|-------------|---------|
+| auth | `IAuthService` | `login()` / `logout()` |
+| system | `ISysMenuService` | 树形菜单查询 |
+| system | `ISysRoleService` | `assignMenus()` / `assignRoles()` / `getUserPermissions()` |
+| system | `ISysRoleMenuService` | 角色菜单关联维护 |
+| system | `ISysUserRoleService` | 用户角色关联维护 |
+| system | `ISysUserService` | 用户信息查询 |
+
+> 方法命名：assign 表示分配关联（先删后插），get 表示查询。
+
+### 🔌 Dubbo RPC 使用
+
+```java
+// 消费者（yolen-auth）
+@DubboReference
+private SysRoleRpcService sysRoleRpcService;
+
+// 提供者（yolen-system）
+@DubboService
+public class SysRoleRpcServiceImpl implements SysRoleRpcService { ... }
+```
+
+### 🔴 Redis Key 规范
+
+| Key 模式 | 用途 | 实现 |
+|----------|------|------|
+| `auth:token:{userId}` | 用户 Token | `CacheProperties.tokenKey` |
+| `auth:perms:{userId}` | 用户权限集合 | `CacheProperties.permsKey` |
+
+> Key 前缀通过 `CacheProperties` 配置类统一管理，禁止硬编码。
+
+### 🔐 JWT
+
+- 签名算法：HmacSHA256（可通过 `jwt.algorithm` 配置）
+- 过期时间：604800000ms（7天，可通过 `jwt.expire` 配置）
+- 密钥通过 `jwt.secret` 配置
+
+## 📚 接口文档
+
+启动任一服务后访问：
+
+```
+http://localhost:9001/doc.html   # Auth 服务
+http://localhost:9002/doc.html   # System 服务
+```
+
+使用 Knife4j + OpenAPI 3 规范，可直接在线调试。
+
+## ➕ 新增业务模块
+
+1. 📝 在父 pom `<modules>` 中添加新模块
+2. 📦 模块 pom 中依赖 `yolen-common`
+3. 🔌 如需 RPC，依赖 `yolen-api`
+4. 🌐 如需注册到网关，在 Gateway `application.yml` 的 `spring.cloud.gateway.routes` 添加路由规则

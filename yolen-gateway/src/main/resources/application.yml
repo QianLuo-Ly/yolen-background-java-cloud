@@ -1,0 +1,62 @@
+server:
+  port: 8080
+
+# 日志文件路径
+logging:
+  file:
+    path: ./log/gateway
+
+spring:
+  application:
+    name: yolen-gateway
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+      config:
+        server-addr: 127.0.0.1:8848
+        file-extension: yaml
+    gateway:
+      server:
+        webflux:
+          discovery:
+            locator:
+              enabled: true
+              lower-case-service-id: true
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                          allowedOriginPatterns: "*"
+                          allowedMethods: "GET,POST,DELETE,PUT,OPTIONS"
+                          allowedHeaders: "*"
+                          allowCredentials: true
+          routes:
+            # 登录微服务
+                    - id: yolen-auth
+                      uri: lb://yolen-auth
+                      predicates:
+                        - Path=/auth/**
+                      filters:
+                        - StripPrefix=1
+                    # 系统微服务
+                    - id: yolen-system
+                      uri: lb://yolen-system
+                      predicates:
+                        - Path=/system/**
+                      filters:
+                        - StripPrefix=1
+
+jwt:
+  secret: YoLen2024SecretKeyForJwtTokenGenerationMustBeLongEnough
+  expire: 604800000
+  algorithm: HmacSHA256
+
+auth:
+  white-list:
+    - /auth/login
+    - /auth/register
+    - /auth/captcha
+
+gateway:
+  filter:
+    auth-order: -100

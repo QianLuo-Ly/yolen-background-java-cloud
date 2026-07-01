@@ -1,0 +1,20 @@
+package com.yolen.auth.dto;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+/**
+ * @Author: YoLen
+ * @Date: 2026/07/01 10:00
+ * @Describe: 登录请求DTO
+ **/
+@Data
+@Schema(description = "登录请求")
+public class LoginDTO {
+
+    @Schema(description = "用户名")
+    private String username;
+
+    @Schema(description = "密码")
+    private String password;
+}

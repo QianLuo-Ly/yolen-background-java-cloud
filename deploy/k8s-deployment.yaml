@@ -1,0 +1,235 @@
+# ==========================================
+# Kubernetes 部署配置 — YoLen Cloud 微服务
+#
+# 使用说明：
+#   1. 替换 <...> 占位符为实际值
+#   2. 生成 Secret 中的 base64: echo -n 'value' | base64
+#   3. 部署: kubectl apply -f k8s-deployment.yaml
+# ==========================================
+
+---
+# 📦 命名空间
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: yolen
+---
+# ⚙️ ConfigMap — 非敏感配置
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: yolen-config
+  namespace: yolen
+data:
+  SPRING_PROFILES_ACTIVE: "prod"
+  SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR: "nacos-service:8848"
+  SPRING_CLOUD_NACOS_CONFIG_SERVER-ADDR: "nacos-service:8848"
+  DUBBO_REGISTRY_ADDRESS: "nacos://nacos-service:8848"
+  SPRING_DATA_REDIS_HOST: "redis-service"
+  SPRING_DATA_REDIS_PORT: "6379"
+  TZ: "Asia/Shanghai"
+---
+# 🔐 Secret — 敏感信息
+apiVersion: v1
+kind: Secret
+metadata:
+  name: yolen-secret
+  namespace: yolen
+type: Opaque
+data:
+  SPRING_DATASOURCE_USERNAME: <DB_USERNAME_BASE64>     # echo -n 'root' | base64
+  SPRING_DATASOURCE_PASSWORD: <DB_PASSWORD_BASE64>     # echo -n 'root' | base64
+  JWT_SECRET: <JWT_SECRET_BASE64>
+---
+# 🌐 Gateway Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: yolen-gateway
+  namespace: yolen
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: yolen-gateway
+  template:
+    metadata:
+      labels:
+        app: yolen-gateway
+    spec:
+      containers:
+        - name: gateway
+          image: <REGISTRY>/yolen-gateway:<TAG>
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SERVER_PORT
+              value: "8080"
+          envFrom:
+            - configMapRef:
+                name: yolen-config
+            - secretRef:
+                name: yolen-secret
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "200m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+---
+# 🌐 Gateway Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: yolen-gateway
+  namespace: yolen
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8080
+      targetPort: 8080
+  selector:
+    app: yolen-gateway
+---
+# 🔐 Auth Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: yolen-auth
+  namespace: yolen
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: yolen-auth
+  template:
+    metadata:
+      labels:
+        app: yolen-auth
+    spec:
+      containers:
+        - name: auth
+          image: <REGISTRY>/yolen-auth:<TAG>
+          ports:
+            - containerPort: 9001
+          env:
+            - name: SERVER_PORT
+              value: "9001"
+            - name: SPRING_DATASOURCE_URL
+              value: "jdbc:mysql://mysql-service:3306/yolen_auth?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai"
+          envFrom:
+            - configMapRef:
+                name: yolen-config
+            - secretRef:
+                name: yolen-secret
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "200m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 9001
+            initialDelaySeconds: 60
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 9001
+            initialDelaySeconds: 30
+            periodSeconds: 10
+---
+# 🔐 Auth Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: yolen-auth
+  namespace: yolen
+spec:
+  type: ClusterIP
+  ports:
+    - port: 9001
+      targetPort: 9001
+  selector:
+    app: yolen-auth
+---
+# ⚙️ System Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: yolen-system
+  namespace: yolen
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: yolen-system
+  template:
+    metadata:
+      labels:
+        app: yolen-system
+    spec:
+      containers:
+        - name: system
+          image: <REGISTRY>/yolen-system:<TAG>
+          ports:
+            - containerPort: 9002
+          env:
+            - name: SERVER_PORT
+              value: "9002"
+            - name: SPRING_DATASOURCE_URL
+              value: "jdbc:mysql://mysql-service:3306/yolen_system?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai"
+          envFrom:
+            - configMapRef:
+                name: yolen-config
+            - secretRef:
+                name: yolen-secret
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "200m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 9002
+            initialDelaySeconds: 60
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 9002
+            initialDelaySeconds: 30
+            periodSeconds: 10
+---
+# ⚙️ System Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: yolen-system
+  namespace: yolen
+spec:
+  type: ClusterIP
+  ports:
+    - port: 9002
+      targetPort: 9002
+  selector:
+    app: yolen-system

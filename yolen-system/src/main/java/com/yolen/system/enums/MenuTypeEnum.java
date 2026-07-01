@@ -1,0 +1,23 @@
+package com.yolen.system.enums;
+
+import com.baomidou.mybatisplus.annotation.EnumValue;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+/**
+ * @Author: YoLen
+ * @Date: 2026/07/01 10:00
+ * @Describe: 菜单类型枚举
+ **/
+@Getter
+@AllArgsConstructor
+public enum MenuTypeEnum {
+
+    CATALOG(0, "目录"),
+    MENU(1, "菜单"),
+    BUTTON(2, "按钮");
+
+    @EnumValue
+    private final int code;
+    private final String desc;
+}

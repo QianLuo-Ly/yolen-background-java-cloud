@@ -1,0 +1,211 @@
+# ==========================================
+# Docker Compose — YoLen Cloud 微服务一键部署
+# 启动：docker-compose up -d
+# 停止：docker-compose down
+# ==========================================
+version: '3.8'
+
+services:
+  # ==========================================
+  # 🧭 Nacos 注册 & 配置中心
+  # ==========================================
+  nacos:
+    image: nacos/nacos-server:v2.3.2
+    container_name: yolen-nacos
+    restart: unless-stopped
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+    environment:
+      - MODE=standalone
+      - PREFER_HOST_MODE=hostname
+      - TZ=Asia/Shanghai
+    volumes:
+      - nacos-data:/home/nacos/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8848/nacos/v1/console/health/readiness"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks:
+      - yolen-net
+
+  # ==========================================
+  # 🗄️ MySQL 数据库
+  # ==========================================
+  mysql:
+    image: mysql:8.0.35
+    container_name: yolen-mysql
+    restart: unless-stopped
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root}
+      TZ: Asia/Shanghai
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ../sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+08:00
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD:-root}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - yolen-net
+
+  # ==========================================
+  # ⚡ Redis 缓存
+  # ==========================================
+  redis:
+    image: redis:7.2-alpine
+    container_name: yolen-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: >
+      redis-server
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+      --appendonly yes
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - yolen-net
+
+  # ==========================================
+  # 🌐 Gateway 网关 (:8080)
+  # ==========================================
+  yolen-gateway:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        SERVICE_MODULE: yolen-gateway
+    container_name: yolen-gateway
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      SERVER_PORT: "8080"
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR: nacos:8848
+      SPRING_CLOUD_NACOS_CONFIG_SERVER-ADDR: nacos:8848
+      JWT_SECRET: ${JWT_SECRET:-YoLen2024SecretKeyForJwtTokenGenerationMustBeLongEnough}
+      TZ: Asia/Shanghai
+    depends_on:
+      nacos:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    networks:
+      - yolen-net
+
+  # ==========================================
+  # 🔐 Auth 认证服务 (:9001)
+  # ==========================================
+  yolen-auth:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        SERVICE_MODULE: yolen-auth
+    container_name: yolen-auth
+    restart: unless-stopped
+    ports:
+      - "9001:9001"
+    environment:
+      SERVER_PORT: "9001"
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/yolen_auth?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-root}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: "6379"
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR: nacos:8848
+      SPRING_CLOUD_NACOS_CONFIG_SERVER-ADDR: nacos:8848
+      DUBBO_REGISTRY_ADDRESS: nacos://nacos:8848
+      JWT_SECRET: ${JWT_SECRET:-YoLen2024SecretKeyForJwtTokenGenerationMustBeLongEnough}
+      TZ: Asia/Shanghai
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9001/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    networks:
+      - yolen-net
+
+  # ==========================================
+  # ⚙️ System 系统服务 (:9002)
+  # ==========================================
+  yolen-system:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        SERVICE_MODULE: yolen-system
+    container_name: yolen-system
+    restart: unless-stopped
+    ports:
+      - "9002:9002"
+    environment:
+      SERVER_PORT: "9002"
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/yolen_system?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-root}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: "6379"
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR: nacos:8848
+      SPRING_CLOUD_NACOS_CONFIG_SERVER-ADDR: nacos:8848
+      DUBBO_REGISTRY_ADDRESS: nacos://nacos:8848
+      TZ: Asia/Shanghai
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9002/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    networks:
+      - yolen-net
+
+# ==========================================
+# 数据卷
+# ==========================================
+volumes:
+  nacos-data:
+  mysql-data:
+  redis-data:
+
+# ==========================================
+# 网络
+# ==========================================
+networks:
+  yolen-net:
+    driver: bridge

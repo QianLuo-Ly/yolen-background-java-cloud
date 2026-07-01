@@ -1,0 +1,56 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# IDE
+.idea
+.vscode
+*.iml
+*.ipr
+*.iws
+.project
+.classpath
+.settings
+.factorypath
+
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+
+# 日志
+logs/
+*.log
+log/
+
+# 临时文件
+*.tmp
+*.bak
+*.swp
+*~
+
+# OS 文件
+.DS_Store
+Thumbs.db
+
+# 文档
+markdown/
+*.md
+
+# Docker 自引用
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# K8s & CI
+deploy/
+.gitlab-ci.yml
+
+# SQL
+sql/
