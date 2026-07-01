@@ -1,7 +1,7 @@
 package com.yolen.system.rpc;
 
 import com.yolen.api.service.SysRoleRpcService;
-import com.yolen.system.service.ISysRoleService;
+import com.yolen.system.service.ISysUserService;
 import lombok.RequiredArgsConstructor;
 import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.stereotype.Component;
@@ -11,14 +11,14 @@ import java.util.Set;
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 角色RPC实现 — 向auth等服务暴露权限查询接口
+ * @Describe: 角色权限RPC实现 — 向auth等服务暴露权限查询接口
  **/
 @Component
 @DubboService
 @RequiredArgsConstructor
 public class SysRoleRpcServiceImpl implements SysRoleRpcService {
 
-    private final ISysRoleService sysRoleService;
+    private final ISysUserService sysUserService;
 
     /**
      * Dubbo RPC 实现：查询用户权限集合
@@ -28,6 +28,6 @@ public class SysRoleRpcServiceImpl implements SysRoleRpcService {
      */
     @Override
     public Set<String> getUserPermissions(Long userId) {
-        return sysRoleService.getUserPermissions(userId);
+        return sysUserService.getUserPermissions(userId);
     }
 }

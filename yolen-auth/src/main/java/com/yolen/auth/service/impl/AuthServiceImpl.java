@@ -1,10 +1,8 @@
 package com.yolen.auth.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.yolen.api.dto.SysUserAuthRpcDTO;
 import com.yolen.api.service.SysRoleRpcService;
-import com.yolen.auth.entity.SysUserEntity;
-import com.yolen.auth.mapper.SysUserMapper;
+import com.yolen.api.service.SysUserRpcService;
 import com.yolen.auth.service.IAuthService;
 import com.yolen.common.core.config.CacheProperties;
 import com.yolen.common.core.config.JwtProperties;
@@ -26,11 +24,14 @@ import java.util.concurrent.TimeUnit;
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 认证服务实现 — 登录校验 / token管理 / 权限缓存
+ * @Describe: 认证服务实现 — 登录校验(通过RPC) / token管理 / 权限缓存
  */
 @Service
 @RequiredArgsConstructor
-public class AuthServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity> implements IAuthService {
+public class AuthServiceImpl implements IAuthService {
+
+    @DubboReference
+    private SysUserRpcService sysUserRpcService;
 
     @DubboReference
     private SysRoleRpcService sysRoleRpcService;
@@ -40,23 +41,16 @@ public class AuthServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity> i
     private final CacheProperties cacheProperties;
     private final RedisUtil redisUtil;
 
+    // ==================== 认证 ====================
+
     /**
      * 用户登录认证<br/>
-     * 校验用户名密码 → 检查账号状态 → 签发 JWT 令牌并缓存到 Redis →<br/>
-     * 通过 Dubbo RPC 获取用户权限集合并缓存
-     *
-     * @param username 用户名
-     * @param password 明文密码
-     * @return 包含 token、userId、username、nickname 的 Map
-     * @throws BadRequestException 用户名或密码错误
-     * @throws ForbiddenException  账号已被禁用
+     * 通过 Dubbo RPC 调用 system 服务查询用户 → 校验密码 → 检查状态 → 签发 JWT → 缓存权限
      */
     @Override
     public Map<String, Object> login(String username, String password) {
-        // 1. 查询用户
-        SysUserEntity user = this.getOne(new LambdaQueryWrapper<SysUserEntity>()
-                .eq(SysUserEntity::getUsername, username));
-
+        // 1. 通过RPC查询用户（含密码哈希）
+        SysUserAuthRpcDTO user = sysUserRpcService.getByUsernameForAuth(username);
         if (user == null) {
             throw new BadRequestException("用户名或密码错误");
         }

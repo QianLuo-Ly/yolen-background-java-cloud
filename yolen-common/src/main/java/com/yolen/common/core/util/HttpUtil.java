@@ -26,9 +26,9 @@ public final class HttpUtil {
             synchronized (HttpUtil.class) {
                 if (okHttpClient == null) {
                     okHttpClient = new OkHttpClient.Builder()
-                            .connectTimeout(getIntProp("okhttp.connect-timeout", 10), TimeUnit.SECONDS)
-                            .readTimeout(getIntProp("okhttp.read-timeout", 30), TimeUnit.SECONDS)
-                            .writeTimeout(getIntProp("okhttp.write-timeout", 30), TimeUnit.SECONDS)
+                            .connectTimeout(10, TimeUnit.SECONDS)
+                            .readTimeout(30, TimeUnit.SECONDS)
+                            .writeTimeout(30, TimeUnit.SECONDS)
                             .build();
                 }
             }
@@ -36,13 +36,6 @@ public final class HttpUtil {
         return okHttpClient;
     }
 
-    private static int getIntProp(String key, int defaultValue) {
-        String val = SpringContextUtil.getProperty(key);
-        if (val != null && !val.isEmpty()) {
-            try { return Integer.parseInt(val); } catch (NumberFormatException ignored) {}
-        }
-        return defaultValue;
-    }
 
     // ==================== GET ====================
 

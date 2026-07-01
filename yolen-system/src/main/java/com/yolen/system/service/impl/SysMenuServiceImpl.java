@@ -1,23 +1,81 @@
 package com.yolen.system.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.yolen.common.core.exception.BadRequestException;
+import com.yolen.common.core.response.PageResult;
 import com.yolen.common.core.util.BeanConvertUtil;
+import com.yolen.system.dto.SysMenuAddDTO;
+import com.yolen.system.dto.SysMenuUpdateDTO;
 import com.yolen.system.entity.SysMenuEntity;
+import com.yolen.system.entity.SysRoleMenuEntity;
 import com.yolen.system.mapper.SysMenuMapper;
+import com.yolen.system.mapper.SysRoleMenuMapper;
 import com.yolen.system.service.ISysMenuService;
+import com.yolen.system.service.ISysRoleMenuService;
 import com.yolen.system.vo.SysMenuVO;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 菜单服务实现
- **/
+ * @Describe: 菜单服务实现 — 菜单CRUD / 菜单角色分配
+ */
 @Service
+@RequiredArgsConstructor
 public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity> implements ISysMenuService {
+
+    private final SysRoleMenuMapper sysRoleMenuMapper;
+    private final ISysRoleMenuService sysRoleMenuService;
+
+    // ==================== 菜单标准CRUD ====================
+
+    @Override
+    public SysMenuVO getMenuById(Long id) {
+        SysMenuEntity entity = this.getById(id);
+        return BeanConvertUtil.toVO(entity, SysMenuVO.class);
+    }
+
+    @Override
+    public PageResult<SysMenuVO> pageMenus(int current, int size) {
+        Page<SysMenuEntity> page = this.page(new Page<>(current, size),
+                new LambdaQueryWrapper<SysMenuEntity>().orderByAsc(SysMenuEntity::getSort));
+        List<SysMenuVO> records = BeanConvertUtil.toList(page.getRecords(), SysMenuVO.class);
+        return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void addMenu(SysMenuAddDTO dto) {
+        SysMenuEntity entity = BeanConvertUtil.toVO(dto, SysMenuEntity.class);
+        this.save(entity);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateMenu(SysMenuUpdateDTO dto) {
+        SysMenuEntity entity = BeanConvertUtil.toVO(dto, SysMenuEntity.class);
+        this.updateById(entity);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteMenu(Long id) {
+        // 检查是否有角色引用了该菜单
+        if (sysRoleMenuMapper.selectCount(new LambdaQueryWrapper<SysRoleMenuEntity>()
+                .eq(SysRoleMenuEntity::getMenuId, id)) > 0) {
+            throw new BadRequestException("该菜单下仍有角色关联，请先解除");
+        }
+        this.removeById(id);
+    }
+
+    // ==================== 菜单业务 ====================
 
     /**
      * 查询全部菜单并按排序字段升序返回 VO 列表
@@ -41,5 +99,28 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
     public SysMenuVO getVOById(Long id) {
         SysMenuEntity entity = this.getById(id);
         return BeanConvertUtil.toVO(entity, SysMenuVO.class);
+    }
+
+    /**
+     * 为角色分配菜单权限<br/>
+     * 先删除角色已有的所有菜单关联，再批量插入新的关联（保证原子性）
+     *
+     * @param roleId  角色 ID
+     * @param menuIds 菜单 ID 集合，为空时仅清空
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void assignMenus(Long roleId, List<Long> menuIds) {
+        sysRoleMenuMapper.delete(new LambdaQueryWrapper<SysRoleMenuEntity>()
+                .eq(SysRoleMenuEntity::getRoleId, roleId));
+        if (menuIds != null && !menuIds.isEmpty()) {
+            List<SysRoleMenuEntity> entities = menuIds.stream().map(menuId -> {
+                SysRoleMenuEntity entity = new SysRoleMenuEntity();
+                entity.setRoleId(roleId);
+                entity.setMenuId(menuId);
+                return entity;
+            }).collect(Collectors.toList());
+            sysRoleMenuService.saveBatch(entities);
+        }
     }
 }

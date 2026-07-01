@@ -1,0 +1,97 @@
+package com.yolen.common.core.security;
+
+import com.yolen.common.core.config.CacheProperties;
+import com.yolen.common.core.util.JwtUtil;
+import com.yolen.common.core.util.RedisUtil;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import java.io.IOException;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/**
+ * @Author: YoLen
+ * @Date: 2026/07/01 10:00
+ * @Describe: JWT 认证过滤器——从请求头提取 Bearer token，校验后设置 Spring Security 上下文
+ */
+@Slf4j
+@Component
+@RequiredArgsConstructor
+public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+    private static final String BEARER_PREFIX = "Bearer ";
+
+    private final JwtUtil jwtUtil;
+    private final RedisUtil redisUtil;
+    private final CacheProperties cacheProperties;
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+                                     FilterChain filterChain) throws ServletException, IOException {
+        String token = extractToken(request);
+
+        if (token == null) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        // 校验 token 签名与过期
+        if (!jwtUtil.validateToken(token)) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        String userId = jwtUtil.getUserId(token);
+        if (userId == null) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        // 从 Redis 加载用户权限，构建认证上下文
+        Set<SimpleGrantedAuthority> authorities = loadAuthorities(userId);
+        UsernamePasswordAuthenticationToken auth =
+                new UsernamePasswordAuthenticationToken(userId, null, authorities);
+        SecurityContextHolder.getContext().setAuthentication(auth);
+
+        filterChain.doFilter(request, response);
+    }
+
+    /** 从 Authorization 头提取 Bearer 后的 token */
+    private String extractToken(HttpServletRequest request) {
+        String header = request.getHeader("Authorization");
+        if (StringUtils.hasText(header) && header.startsWith(BEARER_PREFIX)) {
+            return header.substring(BEARER_PREFIX.length());
+        }
+        return null;
+    }
+
+    /** 从 Redis 加载用户权限标识集合 */
+    private Set<SimpleGrantedAuthority> loadAuthorities(String userId) {
+        try {
+            Object cached = redisUtil.get(cacheProperties.getPermsKey() + userId);
+            if (cached == null) {
+                return Collections.emptySet();
+            }
+            return Arrays.stream(cached.toString().split(","))
+                    .filter(StringUtils::hasText)
+                    .map(SimpleGrantedAuthority::new)
+                    .collect(Collectors.toSet());
+        } catch (Exception e) {
+            log.debug("加载用户 {} 权限缓存失败: {}", userId, e.getMessage());
+            return Collections.emptySet();
+        }
+    }
+}

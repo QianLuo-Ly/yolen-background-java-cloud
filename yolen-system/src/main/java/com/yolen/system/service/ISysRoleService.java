@@ -1,10 +1,11 @@
 package com.yolen.system.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.yolen.common.core.response.PageResult;
+import com.yolen.system.dto.SysRoleAddDTO;
+import com.yolen.system.dto.SysRoleUpdateDTO;
 import com.yolen.system.entity.SysRoleEntity;
-
-import java.util.List;
-import java.util.Set;
+import com.yolen.system.vo.SysRoleVO;
 
 /**
  * @Author: YoLen
@@ -13,28 +14,21 @@ import java.util.Set;
  **/
 public interface ISysRoleService extends IService<SysRoleEntity> {
 
-    /**
-     * 分配菜单（先删后插，保证原子性）
-     *
-     * @param roleId  角色 ID
-     * @param menuIds 菜单 ID 列表
-     */
-    void assignMenus(Long roleId, List<Long> menuIds);
+    // ==================== 角色标准CRUD ====================
 
-    /**
-     * 分配角色（先删后插）
-     *
-     * @param userId  用户 ID
-     * @param roleIds 角色 ID 列表
-     */
-    void assignRoles(Long userId, List<Long> roleIds);
+    /** 根据ID查询角色 */
+    SysRoleVO getRoleById(Long id);
 
-    /**
-     * 获取用户权限标识集合<br/>
-     * 查询链路：用户 → 角色（过滤禁用） → 角色菜单关联 → 菜单权限标识
-     *
-     * @param userId 用户 ID
-     * @return 权限标识集合
-     */
-    Set<String> getUserPermissions(Long userId);
+    /** 分页查询角色 */
+    PageResult<SysRoleVO> pageRoles(int current, int size);
+
+    /** 新增角色 */
+    void addRole(SysRoleAddDTO dto);
+
+    /** 更新角色 */
+    void updateRole(SysRoleUpdateDTO dto);
+
+    /** 逻辑删除角色 */
+    void deleteRole(Long id);
+
 }

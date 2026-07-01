@@ -4,7 +4,7 @@ import com.yolen.common.core.entity.SysAuditLogEntity;
 import com.yolen.common.core.mapper.SysAuditLogMapper;
 import com.yolen.common.core.util.DateUtils;
 import com.yolen.common.core.util.RequestUtil;
-import com.yolen.common.core.util.SpringContextUtil;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.executor.Executor;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,10 +26,13 @@ import org.springframework.stereotype.Component;
 @Intercepts({
         @Signature(type = Executor.class, method = "update", args = {MappedStatement.class, Object.class})
 })
+@RequiredArgsConstructor
 public class AuditLogInterceptor implements Interceptor {
 
     @Value("${audit.default-operator:system}")
     private String defaultOperator;
+
+    private final SysAuditLogMapper sysAuditLogMapper;
 
     private static final ThreadLocal<Boolean> AUDIT_GUARD = ThreadLocal.withInitial(() -> false);
 
@@ -83,7 +86,7 @@ public class AuditLogInterceptor implements Interceptor {
      */
     private void saveAuditLog(MappedStatement ms, Object[] args, long cost) {
         try {
-            SysAuditLogMapper mapper = SpringContextUtil.getBean(SysAuditLogMapper.class);
+            SysAuditLogMapper mapper = sysAuditLogMapper;
             if (mapper == null) {
                 return;
             }

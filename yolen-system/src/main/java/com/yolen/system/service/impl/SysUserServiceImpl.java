@@ -1,30 +1,174 @@
 package com.yolen.system.service.impl;
 
-import com.yolen.api.dto.UserRpcDTO;
-import com.yolen.api.service.UserRpcService;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.yolen.api.dto.SysUserAddRpcDTO;
+import com.yolen.api.dto.SysUserUpdateRpcDTO;
+import com.yolen.api.vo.SysUserRpcVO;
+import com.yolen.common.core.exception.BadRequestException;
+import com.yolen.common.core.response.PageResult;
+import com.yolen.common.core.util.BCryptUtil;
+import com.yolen.common.core.util.BeanConvertUtil;
+import com.yolen.common.core.util.StringUtils;
+import com.yolen.system.entity.SysMenuEntity;
+import com.yolen.system.entity.SysRoleEntity;
+import com.yolen.system.entity.SysRoleMenuEntity;
+import com.yolen.system.entity.SysUserEntity;
+import com.yolen.system.entity.SysUserRoleEntity;
+import com.yolen.system.enums.RoleStatusEnum;
+import com.yolen.system.mapper.SysMenuMapper;
+import com.yolen.system.mapper.SysRoleMenuMapper;
+import com.yolen.system.mapper.SysUserMapper;
+import com.yolen.system.mapper.SysUserRoleMapper;
+import com.yolen.system.service.ISysRoleService;
+import com.yolen.system.service.ISysUserRoleService;
 import com.yolen.system.service.ISysUserService;
-import org.apache.dubbo.config.annotation.DubboReference;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
+
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 系统用户服务实现 — 通过Dubbo调用auth服务获取用户
+ * @Describe: 系统用户服务实现 — 用户CRUD / 角色分配 / 权限查询
  **/
 @Service
+@RequiredArgsConstructor
 public class SysUserServiceImpl implements ISysUserService {
 
-    @DubboReference
-    private UserRpcService userRpcService;
+    private final SysUserMapper sysUserMapper;
+    private final SysUserRoleMapper sysUserRoleMapper;
+    private final ISysUserRoleService sysUserRoleService;
+    private final SysRoleMenuMapper sysRoleMenuMapper;
+    private final SysMenuMapper sysMenuMapper;
+    private final ISysRoleService sysRoleService;
+
+    // ==================== 用户标准CRUD ====================
+
+    @Override
+    public SysUserRpcVO getUserById(Long id) {
+        SysUserEntity entity = sysUserMapper.selectById(id);
+        return BeanConvertUtil.toVO(entity, SysUserRpcVO.class);
+    }
+
+    @Override
+    public PageResult<SysUserRpcVO> pageUsers(int current, int size) {
+        Page<SysUserEntity> page = sysUserMapper.selectPage(new Page<>(current, size), null);
+        List<SysUserRpcVO> records = BeanConvertUtil.toList(page.getRecords(), SysUserRpcVO.class);
+        return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void addUser(SysUserAddRpcDTO dto) {
+        // 用户名唯一性校验
+        if (sysUserMapper.selectCount(new LambdaQueryWrapper<SysUserEntity>()
+                .eq(SysUserEntity::getUsername, dto.getUsername())) > 0) {
+            throw new BadRequestException("用户名已存在");
+        }
+        SysUserEntity entity = BeanConvertUtil.toVO(dto, SysUserEntity.class);
+        entity.setPassword(BCryptUtil.encode(dto.getPassword()));
+        sysUserMapper.insert(entity);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateUser(SysUserUpdateRpcDTO dto) {
+        SysUserEntity entity = BeanConvertUtil.toVO(dto, SysUserEntity.class);
+        if (StringUtils.isNotBlank(dto.getPassword())) {
+            entity.setPassword(BCryptUtil.encode(dto.getPassword()));
+        } else {
+            entity.setPassword(null);
+        }
+        sysUserMapper.updateById(entity);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void deleteUser(Long id) {
+        sysUserMapper.deleteById(id);
+    }
+
+    // ==================== 用户业务 ====================
 
     /**
-     * 通过 Dubbo RPC 调用 auth 服务，根据用户 ID 查询用户
+     * 为用户分配角色<br/>
+     * 先删除用户已有的所有角色关联，再批量插入新的关联（保证原子性）
      *
-     * @param id 用户 ID
-     * @return 用户传输对象
+     * @param userId  用户 ID
+     * @param roleIds 角色 ID 列表，为空时仅清空
      */
     @Override
-    public UserRpcDTO getById(Long id) {
-        return userRpcService.getById(id);
+    @Transactional(rollbackFor = Exception.class)
+    public void assignRoles(Long userId, List<Long> roleIds) {
+        sysUserRoleMapper.delete(new LambdaQueryWrapper<SysUserRoleEntity>()
+                .eq(SysUserRoleEntity::getUserId, userId));
+        if (roleIds != null && !roleIds.isEmpty()) {
+            List<SysUserRoleEntity> entities = roleIds.stream().map(roleId -> {
+                SysUserRoleEntity entity = new SysUserRoleEntity();
+                entity.setUserId(userId);
+                entity.setRoleId(roleId);
+                return entity;
+            }).collect(Collectors.toList());
+            sysUserRoleService.saveBatch(entities);
+        }
+    }
+
+    /**
+     * 获取用户权限标识集合<br/>
+     * 查询链路：用户 → 角色关联 → 过滤启用角色 → 角色菜单关联 → 菜单权限标识
+     *
+     * @param userId 用户 ID
+     * @return 权限标识集合，无权限时返回空集合
+     */
+    @Override
+    public Set<String> getUserPermissions(Long userId) {
+        // 1. 查用户角色关联
+        List<SysUserRoleEntity> userRoles = sysUserRoleMapper.selectList(
+                new LambdaQueryWrapper<SysUserRoleEntity>()
+                        .eq(SysUserRoleEntity::getUserId, userId));
+        if (CollectionUtils.isEmpty(userRoles)) {
+            return Collections.emptySet();
+        }
+
+        List<Long> roleIds = userRoles.stream()
+                .map(SysUserRoleEntity::getRoleId)
+                .collect(Collectors.toList());
+
+        // 2. 过滤已禁用的角色
+        List<SysRoleEntity> roles = sysRoleService.listByIds(roleIds);
+        Set<Long> enabledRoleIds = roles.stream()
+                .filter(r -> RoleStatusEnum.ENABLED.equals(r.getStatus()))
+                .map(SysRoleEntity::getId)
+                .collect(Collectors.toSet());
+
+        if (enabledRoleIds.isEmpty()) {
+            return Collections.emptySet();
+        }
+
+        // 3. 查角色菜单关联
+        List<SysRoleMenuEntity> roleMenus = sysRoleMenuMapper.selectList(
+                new LambdaQueryWrapper<SysRoleMenuEntity>()
+                        .in(SysRoleMenuEntity::getRoleId, enabledRoleIds));
+        if (CollectionUtils.isEmpty(roleMenus)) {
+            return Collections.emptySet();
+        }
+
+        // 4. 查菜单权限标识
+        List<Long> menuIds = roleMenus.stream()
+                .map(SysRoleMenuEntity::getMenuId)
+                .distinct()
+                .collect(Collectors.toList());
+
+        List<SysMenuEntity> menus = sysMenuMapper.selectBatchIds(menuIds);
+        return menus.stream()
+                .map(SysMenuEntity::getPermission)
+                .filter(Objects::nonNull)
+                .filter(p -> !p.isEmpty())
+                .collect(Collectors.toSet());
     }
 }

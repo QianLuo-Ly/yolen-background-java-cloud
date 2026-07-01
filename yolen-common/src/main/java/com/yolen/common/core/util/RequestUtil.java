@@ -114,7 +114,9 @@ public class RequestUtil {
 
     /** 从 Authorization 头提取 Bearer token */
     public static String getToken(HttpServletRequest request) {
-        if (request == null) return null;
+        if (request == null) {
+            return null;
+        }
         String header = request.getHeader(HEADER_AUTHORIZATION);
         if (header != null && header.startsWith(BEARER_PREFIX)) {
             return header.substring(BEARER_PREFIX_LENGTH);

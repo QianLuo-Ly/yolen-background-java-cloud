@@ -193,6 +193,14 @@
                 <version>${actuator.version}</version>
             </dependency>
 
+            <!-- ===== 安全认证 ===== -->
+            <!-- Spring Security：认证授权框架 -->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-security</artifactId>
+                <version>${spring-boot.version}</version>
+            </dependency>
+
             <!-- ===== 连接池 ===== -->
             <!-- Druid：阿里连接池，自带 SQL 监控 + 防火墙 + Web 面板 -->
             <dependency>

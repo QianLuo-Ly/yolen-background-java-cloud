@@ -1,6 +1,9 @@
 package com.yolen.system.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.yolen.common.core.response.PageResult;
+import com.yolen.system.dto.SysMenuAddDTO;
+import com.yolen.system.dto.SysMenuUpdateDTO;
 import com.yolen.system.entity.SysMenuEntity;
 import com.yolen.system.vo.SysMenuVO;
 
@@ -12,6 +15,25 @@ import java.util.List;
  * @Describe: 菜单服务接口
  **/
 public interface ISysMenuService extends IService<SysMenuEntity> {
+
+    // ==================== 菜单标准CRUD ====================
+
+    /** 根据ID查询菜单 */
+    SysMenuVO getMenuById(Long id);
+
+    /** 分页查询菜单 */
+    PageResult<SysMenuVO> pageMenus(int current, int size);
+
+    /** 新增菜单 */
+    void addMenu(SysMenuAddDTO dto);
+
+    /** 更新菜单 */
+    void updateMenu(SysMenuUpdateDTO dto);
+
+    /** 逻辑删除菜单 */
+    void deleteMenu(Long id);
+
+    // ==================== 菜单业务 ====================
 
     /**
      * 查询全部菜单（按排序升序）
@@ -27,4 +49,13 @@ public interface ISysMenuService extends IService<SysMenuEntity> {
      * @return 菜单 VO
      */
     SysMenuVO getVOById(Long id);
+
+    /**
+     * 为角色分配菜单权限<br/>
+     * 先删除角色已有的所有菜单关联，再批量插入新的关联（保证原子性）
+     *
+     * @param roleId  角色 ID
+     * @param menuIds 菜单 ID 列表，为空时仅清空
+     */
+    void assignMenus(Long roleId, List<Long> menuIds);
 }

@@ -1,6 +1,6 @@
 package com.yolen.auth.controller;
 
-import com.yolen.auth.dto.LoginDTO;
+import com.yolen.auth.dto.AuthLoginDTO;
 import com.yolen.auth.service.IAuthService;
 import com.yolen.common.core.response.Result;
 import com.yolen.common.core.enums.ResultCodeEnum;
@@ -9,7 +9,9 @@ import com.yolen.common.core.util.RequestUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -23,15 +25,15 @@ import java.util.Map;
 @RequestMapping("/")
 @RequiredArgsConstructor
 @Tag(name = "登录管理", description = "登录相关接口")
-public class LoginController {
+public class AuthController {
 
     private final IAuthService authService;
     private final JwtUtil jwtUtil;
 
     @PostMapping("login")
     @Operation(summary = "用户登录")
-    public Result<Map<String, Object>> login(@RequestBody LoginDTO loginDTO) {
-        Map<String, Object> data = authService.login(loginDTO.getUsername(), loginDTO.getPassword());
+    public Result<Map<String, Object>> login(@Valid @RequestBody AuthLoginDTO authLoginDTO) {
+        Map<String, Object> data = authService.login(authLoginDTO.getUsername(), authLoginDTO.getPassword());
         return Result.ok(data);
     }
 
@@ -48,8 +50,8 @@ public class LoginController {
     @PostMapping("logout")
     @Operation(summary = "用户退出")
     public Result<Void> logout() {
-        String userId = RequestUtil.getCurrentUserId();
-        if (userId != null) {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.getPrincipal() instanceof String userId) {
             authService.logout(Long.valueOf(userId));
         }
         return Result.ok();

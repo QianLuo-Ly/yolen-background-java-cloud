@@ -1,7 +1,7 @@
-package com.yolen.auth.mapper;
+package com.yolen.system.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.yolen.auth.entity.SysUserEntity;
+import com.yolen.system.entity.SysUserEntity;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

@@ -1,16 +1,13 @@
 package com.yolen.auth.service;
 
-import com.baomidou.mybatisplus.extension.service.IService;
-import com.yolen.auth.entity.SysUserEntity;
-
 import java.util.Map;
 
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 认证服务接口
+ * @Describe: 认证服务接口 — 登录 / 退出
  **/
-public interface IAuthService extends IService<SysUserEntity> {
+public interface IAuthService {
 
     /**
      * 用户登录：校验用户名密码 → 生成 JWT → 缓存权限 → 返回 token

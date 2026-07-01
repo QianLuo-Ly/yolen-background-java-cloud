@@ -1,19 +1,20 @@
-package com.yolen.api.dto;
+package com.yolen.api.vo;
 
 import com.yolen.common.core.enums.UserStatusEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 用户传输对象
+ * @Describe: 用户视图对象
  **/
 @Data
 @Schema(description = "用户信息")
-public class UserRpcDTO implements Serializable {
+public class SysUserRpcVO implements Serializable {
 
     @Schema(description = "用户ID")
     private Long id;
@@ -32,4 +33,10 @@ public class UserRpcDTO implements Serializable {
 
     @Schema(description = "状态")
     private UserStatusEnum status;
+
+    @Schema(description = "创建时间")
+    private LocalDateTime createTime;
+
+    @Schema(description = "更新时间")
+    private LocalDateTime updateTime;
 }

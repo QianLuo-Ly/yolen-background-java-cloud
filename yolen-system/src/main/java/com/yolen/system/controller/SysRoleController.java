@@ -1,20 +1,22 @@
 package com.yolen.system.controller;
 
+import com.yolen.common.core.response.PageResult;
 import com.yolen.common.core.response.Result;
-import com.yolen.system.entity.SysRoleEntity;
+import com.yolen.system.dto.SysRoleAddDTO;
+import com.yolen.system.dto.SysRoleUpdateDTO;
 import com.yolen.system.service.ISysRoleService;
+import com.yolen.system.vo.SysRoleVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.Set;
 
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 角色控制器 — 角色CRUD / 菜单分配 / 用户分配 / 权限查询
+ * @Describe: 角色控制器 — 角色标准CRUD
  */
 @RestController
 @RequestMapping("/role")
@@ -24,56 +26,42 @@ public class SysRoleController {
 
     private final ISysRoleService sysRoleService;
 
-    @GetMapping("/list")
-    @Operation(summary = "角色列表")
-    public Result<List<SysRoleEntity>> list() {
-        return Result.ok(sysRoleService.list());
+    @GetMapping("/page")
+    @PreAuthorize("hasAuthority('sys:role:list')")
+    @Operation(summary = "分页查询角色")
+    public Result<PageResult<SysRoleVO>> page(@RequestParam(defaultValue = "1") int current,
+                                               @RequestParam(defaultValue = "10") int size) {
+        return Result.ok(sysRoleService.pageRoles(current, size));
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('sys:role:list')")
     @Operation(summary = "角色详情")
-    public Result<SysRoleEntity> getById(@PathVariable Long id) {
-        return Result.ok(sysRoleService.getById(id));
+    public Result<SysRoleVO> getById(@PathVariable Long id) {
+        return Result.ok(sysRoleService.getRoleById(id));
     }
 
-    @PostMapping("/save")
+    @PostMapping
+    @PreAuthorize("hasAuthority('sys:role:add')")
     @Operation(summary = "新增角色")
-    public Result<Void> save(@RequestBody SysRoleEntity role) {
-        sysRoleService.save(role);
+    public Result<Void> add(@Valid @RequestBody SysRoleAddDTO dto) {
+        sysRoleService.addRole(dto);
         return Result.ok();
     }
 
-    @PutMapping("/update")
+    @PutMapping
+    @PreAuthorize("hasAuthority('sys:role:edit')")
     @Operation(summary = "更新角色")
-    public Result<Void> update(@RequestBody SysRoleEntity role) {
-        sysRoleService.updateById(role);
+    public Result<Void> update(@Valid @RequestBody SysRoleUpdateDTO dto) {
+        sysRoleService.updateRole(dto);
         return Result.ok();
     }
 
-    @DeleteMapping("/delete/{id}")
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('sys:role:delete')")
     @Operation(summary = "删除角色")
     public Result<Void> delete(@PathVariable Long id) {
-        sysRoleService.removeById(id);
+        sysRoleService.deleteRole(id);
         return Result.ok();
-    }
-
-    @PostMapping("/assignMenus")
-    @Operation(summary = "分配菜单")
-    public Result<Void> assignMenus(@RequestParam Long roleId, @RequestBody List<Long> menuIds) {
-        sysRoleService.assignMenus(roleId, menuIds);
-        return Result.ok();
-    }
-
-    @PostMapping("/assignRoles")
-    @Operation(summary = "分配角色")
-    public Result<Void> assignRoles(@RequestParam Long userId, @RequestBody List<Long> roleIds) {
-        sysRoleService.assignRoles(userId, roleIds);
-        return Result.ok();
-    }
-
-    @GetMapping("/permissions/{userId}")
-    @Operation(summary = "获取用户权限")
-    public Result<Set<String>> getUserPermissions(@PathVariable Long userId) {
-        return Result.ok(sysRoleService.getUserPermissions(userId));
     }
 }

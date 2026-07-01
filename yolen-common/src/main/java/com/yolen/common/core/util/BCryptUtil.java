@@ -12,22 +12,13 @@ public class BCryptUtil {
     private BCryptUtil() {}
 
     /**
-     * BCrypt 加密明文密码<br/>
-     * 强度（logRounds）可通过 {@code bcrypt.strength} 配置项指定，默认 12
+     * BCrypt 加密明文密码
      *
      * @param rawPassword 明文密码
      * @return 加密后的密文
      */
     public static String encode(String rawPassword) {
-        String strengthStr = SpringContextUtil.getProperty("bcrypt.strength");
-        int strength = 12;
-        if (strengthStr != null && !strengthStr.isEmpty()) {
-            try {
-                strength = Integer.parseInt(strengthStr);
-            } catch (NumberFormatException ignored) {
-            }
-        }
-        return BCrypt.hashpw(rawPassword, BCrypt.gensalt(strength));
+        return BCrypt.hashpw(rawPassword, BCrypt.gensalt(12));
     }
 
     /**
