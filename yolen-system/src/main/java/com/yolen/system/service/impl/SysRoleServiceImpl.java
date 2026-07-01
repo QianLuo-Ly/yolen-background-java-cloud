@@ -37,12 +37,14 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRoleEntity
     // ==================== 角色标准CRUD ====================
 
     @Override
+    @Transactional(readOnly = true)
     public SysRoleVO getRoleById(Long id) {
         SysRoleEntity entity = this.getById(id);
         return BeanConvertUtil.toVO(entity, SysRoleVO.class);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PageResult<SysRoleVO> pageRoles(int current, int size) {
         Page<SysRoleEntity> page = this.page(new Page<>(current, size),
                 new LambdaQueryWrapper<SysRoleEntity>().orderByAsc(SysRoleEntity::getSort));

@@ -1,6 +1,7 @@
 package com.yolen.gateway.filter;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
@@ -50,9 +51,12 @@ public class XssFilter implements GlobalFilter, Ordered {
     private static final Pattern EXPRESSION = Pattern.compile("\\bexpression\\s*\\(",
             Pattern.CASE_INSENSITIVE);
 
+    @Value("${gateway.filter.xss-order:-150}")
+    private int xssOrder;
+
     @Override
     public int getOrder() {
-        return -150;
+        return xssOrder;
     }
 
     @Override

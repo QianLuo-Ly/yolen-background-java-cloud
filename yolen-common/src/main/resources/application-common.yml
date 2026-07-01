@@ -4,15 +4,47 @@
 #   spring.config.import: classpath:application-common.yml
 # ============================================
 
-# Nacos 注册 & 配置中心
 spring:
   cloud:
     nacos:
       discovery:
-        server-addr: 127.0.0.1:8848
+        server-addr: ${NACOS_ADDR:127.0.0.1:8848}
       config:
-        server-addr: 127.0.0.1:8848
+        server-addr: ${NACOS_ADDR:127.0.0.1:8848}
         file-extension: yaml
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      # 连接池
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+      max-wait: 60000
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+      validation-query: SELECT 1
+      test-while-idle: true
+      test-on-borrow: false
+      test-on-return: false
+      # 监控过滤器
+      filters: stat,wall,slf4j
+      filter:
+        stat:
+          slow-sql-millis: 1000
+          log-slow-sql: true
+        wall:
+          enabled: true
+      # Web 监控面板（访问 http://localhost:{port}/druid/）
+      stat-view-servlet:
+        enabled: true
+        url-pattern: /druid/*
+        login-username: ${DRUID_USER:admin}
+        login-password: ${DRUID_PASSWORD:admin123}
+        reset-enable: false
+      web-stat-filter:
+        enabled: true
+        url-pattern: /*
+        exclusions: '*.js,*.gif,*.jpg,*.png,*.css,*.ico,/druid/*'
 
 # MyBatis-Plus 基础配置（type-enums-package 由各模块覆盖）
 mybatis-plus:
@@ -35,6 +67,18 @@ audit:
 # 慢 SQL 阈值（毫秒）
 sql:
   slow-threshold-ms: 1500
+
+# BCrypt 密码编码强度
+bcrypt:
+  strength: 12
+
+# 安全白名单（默认值，各模块可按需覆盖）
+security:
+  ignore-paths:
+    - /doc.html
+    - /v3/**
+    - /swagger-ui/**
+    - /webjars/**
 
 # OkHttp3 HTTP 客户端超时（秒）
 okhttp:
@@ -70,6 +114,8 @@ file:
     image-subdir: images
     document-subdir: documents
     media-subdir: media
+    audio-subdir: audio
+    video-subdir: video
     allowed-image-extensions:
       - jpg
       - jpeg
@@ -95,42 +141,6 @@ file:
       - mp4
       - avi
       - mov
-
-# Druid 连接池（阿里出品，自带 SQL 监控 + 防火墙）
-spring:
-  datasource:
-    type: com.alibaba.druid.pool.DruidDataSource
-    druid:
-      # 连接池
-      initial-size: 5
-      min-idle: 5
-      max-active: 20
-      max-wait: 60000
-      time-between-eviction-runs-millis: 60000
-      min-evictable-idle-time-millis: 300000
-      validation-query: SELECT 1
-      test-while-idle: true
-      test-on-borrow: false
-      test-on-return: false
-      # 监控过滤器
-      filters: stat,wall,slf4j
-      filter:
-        stat:
-          slow-sql-millis: 1000
-          log-slow-sql: true
-        wall:
-          enabled: true
-      # Web 监控面板（访问 http://localhost:{port}/druid/）
-      stat-view-servlet:
-        enabled: true
-        url-pattern: /druid/*
-        login-username: admin
-        login-password: admin123
-        reset-enable: false
-      web-stat-filter:
-        enabled: true
-        url-pattern: /*
-        exclusions: '*.js,*.gif,*.jpg,*.png,*.css,*.ico,/druid/*'
 
 # Actuator 监控端点
 management:

@@ -135,10 +135,10 @@ public class FileUploadUtil {
             return config.getUploadDir() + File.separator + config.getDocumentSubdir();
         }
         if (config.getAudioExtensionSet().contains(extension)) {
-            return config.getUploadDir() + File.separator + config.getMediaSubdir() + File.separator + "audio";
+            return config.getUploadDir() + File.separator + config.getMediaSubdir() + File.separator + config.getAudioSubdir();
         }
         if (config.getVideoExtensionSet().contains(extension)) {
-            return config.getUploadDir() + File.separator + config.getMediaSubdir() + File.separator + "video";
+            return config.getUploadDir() + File.separator + config.getMediaSubdir() + File.separator + config.getVideoSubdir();
         }
         return config.getUploadDir();
     }

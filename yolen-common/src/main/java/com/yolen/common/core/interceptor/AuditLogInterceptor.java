@@ -32,6 +32,8 @@ public class AuditLogInterceptor implements Interceptor {
     @Value("${audit.default-operator:system}")
     private String defaultOperator;
 
+    private static final String AUDIT_LOG_TABLE_NAME = SysAuditLogEntity.class.getSimpleName();
+
     private final SysAuditLogMapper sysAuditLogMapper;
 
     private static final ThreadLocal<Boolean> AUDIT_GUARD = ThreadLocal.withInitial(() -> false);
@@ -130,6 +132,6 @@ public class AuditLogInterceptor implements Interceptor {
      * @return true=审计日志表
      */
     private boolean isAuditLogTable(String tableName) {
-        return "SysAuditLogEntity".equals(tableName);
+        return AUDIT_LOG_TABLE_NAME.equals(tableName);
     }
 }

@@ -1,7 +1,9 @@
 package com.yolen.system.dto;
 
+import com.yolen.system.enums.MenuTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -34,8 +36,9 @@ public class SysMenuAddDTO implements Serializable {
     @Schema(description = "排序")
     private Integer sort;
 
-    @Schema(description = "菜单类型 DIR=目录 MENU=菜单 BTN=按钮")
-    private String type;
+    @NotNull
+    @Schema(description = "菜单类型")
+    private MenuTypeEnum type;
 
     @Schema(description = "权限标识")
     private String permission;

@@ -2,7 +2,9 @@ package com.yolen.api.dto;
 
 import com.yolen.common.core.enums.UserStatusEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -28,9 +30,11 @@ public class SysUserAddRpcDTO implements Serializable {
     private String nickname;
 
     @Schema(description = "手机号")
+    @Pattern(regexp = "^1[3-9]\\d{9}$", message = "手机号格式不正确")
     private String phone;
 
     @Schema(description = "邮箱")
+    @Email(message = "邮箱格式不正确")
     private String email;
 
     @Schema(description = "状态 0=启用 1=禁用")

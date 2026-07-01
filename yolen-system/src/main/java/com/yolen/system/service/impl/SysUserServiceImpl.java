@@ -2,6 +2,7 @@ package com.yolen.system.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yolen.api.dto.SysUserAddRpcDTO;
 import com.yolen.api.dto.SysUserUpdateRpcDTO;
 import com.yolen.api.vo.SysUserRpcVO;
@@ -38,9 +39,8 @@ import java.util.stream.Collectors;
  **/
 @Service
 @RequiredArgsConstructor
-public class SysUserServiceImpl implements ISysUserService {
+public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity> implements ISysUserService {
 
-    private final SysUserMapper sysUserMapper;
     private final SysUserRoleMapper sysUserRoleMapper;
     private final ISysUserRoleService sysUserRoleService;
     private final SysRoleMenuMapper sysRoleMenuMapper;
@@ -50,14 +50,16 @@ public class SysUserServiceImpl implements ISysUserService {
     // ==================== 用户标准CRUD ====================
 
     @Override
+    @Transactional(readOnly = true)
     public SysUserRpcVO getUserById(Long id) {
-        SysUserEntity entity = sysUserMapper.selectById(id);
+        SysUserEntity entity = this.getById(id);
         return BeanConvertUtil.toVO(entity, SysUserRpcVO.class);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PageResult<SysUserRpcVO> pageUsers(int current, int size) {
-        Page<SysUserEntity> page = sysUserMapper.selectPage(new Page<>(current, size), null);
+        Page<SysUserEntity> page = this.page(new Page<>(current, size), null);
         List<SysUserRpcVO> records = BeanConvertUtil.toList(page.getRecords(), SysUserRpcVO.class);
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);
     }
@@ -66,13 +68,13 @@ public class SysUserServiceImpl implements ISysUserService {
     @Transactional(rollbackFor = Exception.class)
     public void addUser(SysUserAddRpcDTO dto) {
         // 用户名唯一性校验
-        if (sysUserMapper.selectCount(new LambdaQueryWrapper<SysUserEntity>()
+        if (this.count(new LambdaQueryWrapper<SysUserEntity>()
                 .eq(SysUserEntity::getUsername, dto.getUsername())) > 0) {
             throw new BadRequestException("用户名已存在");
         }
         SysUserEntity entity = BeanConvertUtil.toVO(dto, SysUserEntity.class);
         entity.setPassword(BCryptUtil.encode(dto.getPassword()));
-        sysUserMapper.insert(entity);
+        this.save(entity);
     }
 
     @Override
@@ -84,13 +86,13 @@ public class SysUserServiceImpl implements ISysUserService {
         } else {
             entity.setPassword(null);
         }
-        sysUserMapper.updateById(entity);
+        this.updateById(entity);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteUser(Long id) {
-        sysUserMapper.deleteById(id);
+        this.removeById(id);
     }
 
     // ==================== 用户业务 ====================
@@ -126,6 +128,7 @@ public class SysUserServiceImpl implements ISysUserService {
      * @return 权限标识集合，无权限时返回空集合
      */
     @Override
+    @Transactional(readOnly = true)
     public Set<String> getUserPermissions(Long userId) {
         // 1. 查用户角色关联
         List<SysUserRoleEntity> userRoles = sysUserRoleMapper.selectList(

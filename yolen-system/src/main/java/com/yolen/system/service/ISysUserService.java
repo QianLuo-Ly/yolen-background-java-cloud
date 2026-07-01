@@ -1,9 +1,11 @@
 package com.yolen.system.service;
 
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.yolen.api.dto.SysUserAddRpcDTO;
 import com.yolen.api.dto.SysUserUpdateRpcDTO;
 import com.yolen.api.vo.SysUserRpcVO;
 import com.yolen.common.core.response.PageResult;
+import com.yolen.system.entity.SysUserEntity;
 
 import java.util.List;
 import java.util.Set;
@@ -13,7 +15,7 @@ import java.util.Set;
  * @Date: 2026/07/01 10:00
  * @Describe: 系统用户服务接口 — 用户CRUD / 角色分配 / 权限查询
  **/
-public interface ISysUserService {
+public interface ISysUserService extends IService<SysUserEntity> {
 
     // ==================== 用户标准CRUD ====================
 

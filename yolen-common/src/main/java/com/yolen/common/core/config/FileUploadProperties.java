@@ -37,6 +37,12 @@ public class FileUploadProperties {
     /** 媒体子目录（音视频） */
     private String mediaSubdir = "media";
 
+    /** 音频子目录（media 下的二级目录） */
+    private String audioSubdir = "audio";
+
+    /** 视频子目录（media 下的二级目录） */
+    private String videoSubdir = "video";
+
     /** 图片扩展名 */
     private List<String> allowedImageExtensions = new ArrayList<>();
 

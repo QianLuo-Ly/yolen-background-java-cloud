@@ -20,8 +20,21 @@ import java.io.IOException;
  * 实现 ContextualSerializer 以获取字段上的 @Mask 注解配置，
  * 在序列化时自动调用对应的 StringUtils 脱敏方法。
  * </p>
- **/
+ */
 public class MaskSerializer extends JsonSerializer<String> implements ContextualSerializer {
+
+    /** 默认脱敏类型 */
+    private static final MaskTypeEnum DEFAULT_TYPE = MaskTypeEnum.MOBILE;
+    /** 默认保留前3位 */
+    private static final int DEFAULT_PREFIX_LEN = 3;
+    /** 默认保留后4位 */
+    private static final int DEFAULT_SUFFIX_LEN = 4;
+    /** 地址最短脱敏长度 */
+    private static final int ADDRESS_MIN_LEN = 10;
+    /** 地址保留前6位 */
+    private static final int ADDRESS_PREFIX_LEN = 6;
+    /** 地址保留后4位 */
+    private static final int ADDRESS_SUFFIX_LEN = 4;
 
     private MaskTypeEnum type;
     private int prefixLen;
@@ -29,9 +42,9 @@ public class MaskSerializer extends JsonSerializer<String> implements Contextual
 
     /** Jackson 反序列化需要的无参构造 */
     public MaskSerializer() {
-        this.type = MaskTypeEnum.MOBILE;
-        this.prefixLen = 3;
-        this.suffixLen = 4;
+        this.type = DEFAULT_TYPE;
+        this.prefixLen = DEFAULT_PREFIX_LEN;
+        this.suffixLen = DEFAULT_SUFFIX_LEN;
     }
 
     private MaskSerializer(MaskTypeEnum type, int prefixLen, int suffixLen) {
@@ -79,9 +92,9 @@ public class MaskSerializer extends JsonSerializer<String> implements Contextual
 
     /** 地址脱敏：保留前6后4，中间替换为**** */
     private String maskAddress(String address) {
-        if (StringUtils.isEmpty(address) || address.length() <= 10) {
+        if (StringUtils.isEmpty(address) || address.length() <= ADDRESS_MIN_LEN) {
             return address;
         }
-        return address.substring(0, 6) + "****" + address.substring(address.length() - 4);
+        return address.substring(0, ADDRESS_PREFIX_LEN) + "****" + address.substring(address.length() - ADDRESS_SUFFIX_LEN);
     }
 }

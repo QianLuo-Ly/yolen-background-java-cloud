@@ -20,20 +20,18 @@ spring:
         server-addr: 127.0.0.1:8848
         file-extension: yaml
     gateway:
-      server:
-        webflux:
-          discovery:
-            locator:
-              enabled: true
-              lower-case-service-id: true
-          globalcors:
-            cors-configurations:
-              '[/**]':
-                allowedOriginPatterns: "*"
-                allowedMethods: "GET,POST,DELETE,PUT,OPTIONS"
-                allowedHeaders: "*"
-                allowCredentials: true
-          routes:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOriginPatterns: "*"
+            allowedMethods: "GET,POST,DELETE,PUT,OPTIONS"
+            allowedHeaders: "*"
+            allowCredentials: true
+      routes:
             # 登录微服务
             - id: yolen-auth
               uri: lb://yolen-auth
@@ -51,7 +49,7 @@ spring:
 
 # JWT 认证（网关层校验 Token）
 jwt:
-  secret: YoLen2024SecretKeyForJwtTokenGenerationMustBeLongEnough
+  secret: ${JWT_SECRET:YoLen2024SecretKeyForJwtTokenGenerationMustBeLongEnough}
   expire: 604800000
   algorithm: HmacSHA256
 
@@ -66,6 +64,7 @@ auth:
 gateway:
   filter:
     auth-order: -100
+    xss-order: -150
 
 # Actuator 监控（Gateway 专属端点）
 management:

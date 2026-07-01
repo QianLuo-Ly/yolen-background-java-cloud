@@ -8,14 +8,15 @@ spring:
   application:
     name: yolen-auth
   datasource:
-    url: jdbc:mysql://127.0.0.1:3306/yolen_auth?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
-    username: root
-    password: root
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/${MYSQL_DB_AUTH:yolen_auth}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:root}
     driver-class-name: com.mysql.cj.jdbc.Driver
   data:
     redis:
-      host: 127.0.0.1
-      port: 6379
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
       timeout: 3000ms
       lettuce:
         pool:
@@ -41,10 +42,19 @@ dubbo:
 
 # JWT 认证
 jwt:
-  secret: YoLen2024SecretKeyForJwtTokenGenerationMustBeLongEnough
+  secret: ${JWT_SECRET:YoLen2024SecretKeyForJwtTokenGenerationMustBeLongEnough}
   expire: 604800000
   algorithm: HmacSHA256
 
 # BCrypt 密码编码强度
 bcrypt:
   strength: 12
+
+# 安全白名单（无需认证即可访问的路径）
+security:
+  ignore-paths:
+    - /login
+    - /doc.html
+    - /v3/**
+    - /swagger-ui/**
+    - /webjars/**

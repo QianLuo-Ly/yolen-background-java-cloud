@@ -37,12 +37,14 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
     // ==================== 菜单标准CRUD ====================
 
     @Override
+    @Transactional(readOnly = true)
     public SysMenuVO getMenuById(Long id) {
         SysMenuEntity entity = this.getById(id);
         return BeanConvertUtil.toVO(entity, SysMenuVO.class);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PageResult<SysMenuVO> pageMenus(int current, int size) {
         Page<SysMenuEntity> page = this.page(new Page<>(current, size),
                 new LambdaQueryWrapper<SysMenuEntity>().orderByAsc(SysMenuEntity::getSort));
@@ -83,6 +85,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
      * @return 菜单 VO 列表
      */
     @Override
+    @Transactional(readOnly = true)
     public List<SysMenuVO> listAll() {
         List<SysMenuEntity> list = this.list(new LambdaQueryWrapper<SysMenuEntity>()
                 .orderByAsc(SysMenuEntity::getSort));
@@ -96,6 +99,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
      * @return 菜单 VO，不存在时返回 null
      */
     @Override
+    @Transactional(readOnly = true)
     public SysMenuVO getVOById(Long id) {
         SysMenuEntity entity = this.getById(id);
         return BeanConvertUtil.toVO(entity, SysMenuVO.class);
