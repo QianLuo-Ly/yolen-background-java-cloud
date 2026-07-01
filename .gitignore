@@ -1,11 +1,22 @@
+# Maven
 target/
 !.mvn/wrapper/maven-wrapper.jar
+
+# Compiled class file
 *.class
+
+# Package Files
 *.jar
 *.war
-*.log
-*.iml
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# IDE
 .idea/
+*.iml
 *.ipr
 *.iws
 out/
@@ -14,4 +25,20 @@ out/
 .classpath
 .factorypath
 .vscode/
+
+# OS
 .DS_Store
+
+# Log file
+*.log
+
+# BlueJ files
+*.ctxt
+
+# Mobile Tools for Java (J2ME)
+.mtj.tmp/
+
+# virtual machine crash logs
+hs_err_pid*
+
+
