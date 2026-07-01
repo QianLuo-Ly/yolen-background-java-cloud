@@ -1,176 +1,189 @@
 # ==========================================
 # GitLab CI/CD — YoLen Cloud 微服务流水线
-#
-# 前置配置（Settings → CI/CD → Variables）：
-#   DOCKER_REGISTRY      镜像仓库地址
-#   CI_REGISTRY_USER     仓库用户名
-#   CI_REGISTRY_PASSWORD 仓库密码
-#   KUBE_CONFIG          kubeconfig（base64 编码）
-#   SONAR_HOST_URL       SonarQube 地址（可选）
-#   SONAR_TOKEN          SonarQube Token（可选）
+# 6 个阶段：编译测试 → 代码质量 → Docker 镜像 → 测试部署 → 集成测试 → 生产部署
 # ==========================================
 
 stages:
-  - build
-  - quality
-  - docker
-  - deploy-staging
-  - deploy-production
+  - build-test        # 🔨 编译 & 单元测试
+  - code-quality      # 🔍 代码质量检查
+  - docker-image      # 🐳 Docker 构建 & 推送
+  - test-deploy       # 🚀 测试环境部署
+  - integration-test  # 🧪 集成测试
+  - prod-deploy       # 🏭 生产部署（手动触发）
 
+# ==========================================
+# 全局变量
+# ==========================================
 variables:
   MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
-  DOCKER_REGISTRY: "your-registry.example.com"
-  K8S_NAMESPACE: "yolen"
+  # Docker 镜像仓库 — 在 GitLab Settings → CI/CD → Variables 中配置
+  DOCKER_REGISTRY: ${DOCKER_REGISTRY}
+  CI_REGISTRY_USER: ${CI_REGISTRY_USER}
+  CI_REGISTRY_PASSWORD: ${CI_REGISTRY_PASSWORD}
+  # K8s 配置 — Base64 编码的 kubeconfig
+  KUBE_CONFIG: ${KUBE_CONFIG}
 
-# Maven 缓存加速
+# ==========================================
+# 缓存策略
+# ==========================================
 cache:
   key: ${CI_COMMIT_REF_SLUG}
   paths:
     - .m2/repository/
 
 # ==========================================
-# 🔨 阶段1：编译 & 单元测试
+# 通用模板
 # ==========================================
-build-and-test:
-  stage: build
+.docker-build-template: &docker-build-template
+  image: docker:24-dind
+  services:
+    - docker:24-dind
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$DOCKER_REGISTRY"
+
+# ==========================================
+# 🔨 Stage 1: 编译 & 单元测试
+# ==========================================
+compile-and-test:
+  stage: build-test
   image: maven:3.9.9-eclipse-temurin-17
   script:
-    - echo "🔨 开始编译与单元测试..."
-    - mvn clean package -B
-    - echo "✅ 编译和测试完成"
+    - mvn clean test -T 1C -B
   artifacts:
     paths:
       - yolen-gateway/target/*.jar
       - yolen-auth/target/*.jar
       - yolen-system/target/*.jar
-    expire_in: 1 week
+    expire_in: 1 day
   only:
-    - branches
+    - merge_requests
+    - main
+    - develop
 
 # ==========================================
-# 🔍 阶段2：代码质量检查（仅 main，可选）
+# 🔍 Stage 2: 代码质量检查
 # ==========================================
-code-quality:
-  stage: quality
-  image: maven:3.9.9-eclipse-temurin-17
+# code-quality:
+#   stage: code-quality
+#   image: maven:3.9.9-eclipse-temurin-17
+#   script:
+#     - mvn sonar:sonar
+#       -Dsonar.host.url=${SONAR_HOST_URL}
+#       -Dsonar.projectKey=yolen-cloud
+#   only:
+#     - merge_requests
+#     - main
+
+# ==========================================
+# 🐳 Stage 3: Docker 构建 & 推送
+# ==========================================
+docker-build-gateway:
+  <<: *docker-build-template
+  stage: docker-image
   script:
-    - echo "🔍 执行代码质量检查..."
-    - mvn sonar:sonar
-      -Dsonar.host.url=$SONAR_HOST_URL
-      -Dsonar.login=$SONAR_TOKEN
-      -B
-    - echo "✅ 代码质量检查完成"
+    - docker build -t ${DOCKER_REGISTRY}/yolen-gateway:${CI_COMMIT_SHORT_SHA} -f yolen-gateway/Dockerfile .
+    - docker push ${DOCKER_REGISTRY}/yolen-gateway:${CI_COMMIT_SHORT_SHA}
+    # 如果 main 分支，也打 latest 标签
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "main" ]; then
+        docker tag ${DOCKER_REGISTRY}/yolen-gateway:${CI_COMMIT_SHORT_SHA} ${DOCKER_REGISTRY}/yolen-gateway:latest
+        docker push ${DOCKER_REGISTRY}/yolen-gateway:latest
+      fi
   only:
     - main
-  allow_failure: true
+    - develop
 
-# ==========================================
-# 🐳 阶段3：构建 & 推送 Docker 镜像
-# ==========================================
-.docker-build-template: &docker-build
-  stage: docker
-  image: docker:latest
-  services:
-    - docker:dind
-  before_script:
-    - echo "🐳 登录 Docker Registry..."
-    - echo $CI_REGISTRY_PASSWORD | docker login $DOCKER_REGISTRY -u $CI_REGISTRY_USER --password-stdin
-  after_script:
-    - docker logout $DOCKER_REGISTRY
+docker-build-auth:
+  <<: *docker-build-template
+  stage: docker-image
+  script:
+    - docker build -t ${DOCKER_REGISTRY}/yolen-auth:${CI_COMMIT_SHORT_SHA} -f yolen-auth/Dockerfile .
+    - docker push ${DOCKER_REGISTRY}/yolen-auth:${CI_COMMIT_SHORT_SHA}
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "main" ]; then
+        docker tag ${DOCKER_REGISTRY}/yolen-auth:${CI_COMMIT_SHORT_SHA} ${DOCKER_REGISTRY}/yolen-auth:latest
+        docker push ${DOCKER_REGISTRY}/yolen-auth:latest
+      fi
   only:
     - main
+    - develop
 
-docker-gateway:
-  <<: *docker-build
+docker-build-system:
+  <<: *docker-build-template
+  stage: docker-image
   script:
-    - echo "📦 构建 yolen-gateway 镜像..."
-    - docker build --build-arg SERVICE_MODULE=yolen-gateway -t $DOCKER_REGISTRY/yolen-gateway:$CI_COMMIT_SHORT_SHA -f deploy/Dockerfile .
-    - docker tag $DOCKER_REGISTRY/yolen-gateway:$CI_COMMIT_SHORT_SHA $DOCKER_REGISTRY/yolen-gateway:latest
-    - docker push $DOCKER_REGISTRY/yolen-gateway:$CI_COMMIT_SHORT_SHA
-    - docker push $DOCKER_REGISTRY/yolen-gateway:latest
-    - echo "✅ yolen-gateway 镜像推送完成"
-
-docker-auth:
-  <<: *docker-build
-  script:
-    - echo "📦 构建 yolen-auth 镜像..."
-    - docker build --build-arg SERVICE_MODULE=yolen-auth -t $DOCKER_REGISTRY/yolen-auth:$CI_COMMIT_SHORT_SHA -f deploy/Dockerfile .
-    - docker tag $DOCKER_REGISTRY/yolen-auth:$CI_COMMIT_SHORT_SHA $DOCKER_REGISTRY/yolen-auth:latest
-    - docker push $DOCKER_REGISTRY/yolen-auth:$CI_COMMIT_SHORT_SHA
-    - docker push $DOCKER_REGISTRY/yolen-auth:latest
-    - echo "✅ yolen-auth 镜像推送完成"
-
-docker-system:
-  <<: *docker-build
-  script:
-    - echo "📦 构建 yolen-system 镜像..."
-    - docker build --build-arg SERVICE_MODULE=yolen-system -t $DOCKER_REGISTRY/yolen-system:$CI_COMMIT_SHORT_SHA -f deploy/Dockerfile .
-    - docker tag $DOCKER_REGISTRY/yolen-system:$CI_COMMIT_SHORT_SHA $DOCKER_REGISTRY/yolen-system:latest
-    - docker push $DOCKER_REGISTRY/yolen-system:$CI_COMMIT_SHORT_SHA
-    - docker push $DOCKER_REGISTRY/yolen-system:latest
-    - echo "✅ yolen-system 镜像推送完成"
+    - docker build -t ${DOCKER_REGISTRY}/yolen-system:${CI_COMMIT_SHORT_SHA} -f yolen-system/Dockerfile .
+    - docker push ${DOCKER_REGISTRY}/yolen-system:${CI_COMMIT_SHORT_SHA}
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "main" ]; then
+        docker tag ${DOCKER_REGISTRY}/yolen-system:${CI_COMMIT_SHORT_SHA} ${DOCKER_REGISTRY}/yolen-system:latest
+        docker push ${DOCKER_REGISTRY}/yolen-system:latest
+      fi
+  only:
+    - main
+    - develop
 
 # ==========================================
-# 🚀 阶段4：部署测试环境
+# 🚀 Stage 4: 测试环境部署（develop 分支自动）
 # ==========================================
-deploy-staging:
-  stage: deploy-staging
+deploy-test:
+  stage: test-deploy
   image: bitnami/kubectl:latest
   before_script:
-    - echo "🔧 配置 kubectl..."
-    - echo $KUBE_CONFIG | base64 -d > $HOME/.kube/config
+    - mkdir -p ~/.kube
+    - echo "$KUBE_CONFIG" | base64 -d > ~/.kube/config
   script:
-    - echo "🚀 部署到测试环境..."
     - |
-      sed -i "s|<REGISTRY>/yolen-gateway:<TAG>|$DOCKER_REGISTRY/yolen-gateway:$CI_COMMIT_SHORT_SHA|g" deploy/k8s-deployment.yaml
-      sed -i "s|<REGISTRY>/yolen-auth:<TAG>|$DOCKER_REGISTRY/yolen-auth:$CI_COMMIT_SHORT_SHA|g" deploy/k8s-deployment.yaml
-      sed -i "s|<REGISTRY>/yolen-system:<TAG>|$DOCKER_REGISTRY/yolen-system:$CI_COMMIT_SHORT_SHA|g" deploy/k8s-deployment.yaml
-    - kubectl apply -f deploy/k8s-deployment.yaml -n $K8S_NAMESPACE
-    - kubectl rollout status deployment/yolen-gateway -n $K8S_NAMESPACE --timeout=300s
-    - kubectl rollout status deployment/yolen-auth -n $K8S_NAMESPACE --timeout=300s
-    - kubectl rollout status deployment/yolen-system -n $K8S_NAMESPACE --timeout=300s
-    - echo "✅ 测试环境部署完成"
-  only:
-    - main
+      # 更新测试命名空间中的镜像
+      kubectl set image deployment/yolen-gateway gateway=${DOCKER_REGISTRY}/yolen-gateway:${CI_COMMIT_SHORT_SHA} -n yolen-test
+      kubectl set image deployment/yolen-auth auth=${DOCKER_REGISTRY}/yolen-auth:${CI_COMMIT_SHORT_SHA} -n yolen-test
+      kubectl set image deployment/yolen-system system=${DOCKER_REGISTRY}/yolen-system:${CI_COMMIT_SHORT_SHA} -n yolen-test
+    - kubectl rollout status deployment/yolen-gateway -n yolen-test --timeout=120s
+    - kubectl rollout status deployment/yolen-auth -n yolen-test --timeout=120s
+    - kubectl rollout status deployment/yolen-system -n yolen-test --timeout=120s
   environment:
-    name: staging
-    url: http://staging-gateway:8080
+    name: test
+    url: http://test.yolen.example.com
+  only:
+    - develop
 
 # ==========================================
-# 🧪 阶段5：集成测试（健康检查）
+# 🧪 Stage 5: 集成测试（测试环境部署后自动）
 # ==========================================
 integration-test:
-  stage: deploy-staging
+  stage: integration-test
   image: curlimages/curl:latest
   script:
-    - echo "🧪 执行集成测试..."
-    - curl -f http://staging-gateway:8080/actuator/health || exit 1
-    - echo "✅ 集成测试通过"
+    - |
+      echo "🔍 健康检查..."
+      curl -f http://yolen-gateway.yolen-test:8080/actuator/health || exit 1
+      curl -f http://yolen-auth.yolen-test:9001/actuator/health || exit 1
+      curl -f http://yolen-system.yolen-test:9002/actuator/health || exit 1
+      echo "✅ 所有服务健康检查通过"
+  dependencies: []
   only:
-    - main
-  needs:
-    - deploy-staging
+    - develop
 
 # ==========================================
-# 🏭 阶段6：部署生产环境（手动触发）
+# 🏭 Stage 6: 生产部署（main 分支，手动触发）
 # ==========================================
-deploy-production:
-  stage: deploy-production
+deploy-prod:
+  stage: prod-deploy
   image: bitnami/kubectl:latest
   before_script:
-    - echo "🔧 配置 kubectl..."
-    - echo $KUBE_CONFIG | base64 -d > $HOME/.kube/config
+    - mkdir -p ~/.kube
+    - echo "$KUBE_CONFIG" | base64 -d > ~/.kube/config
   script:
-    - echo "🚀 部署到生产环境..."
-    - kubectl set image deployment/yolen-gateway gateway=$DOCKER_REGISTRY/yolen-gateway:$CI_COMMIT_SHORT_SHA -n $K8S_NAMESPACE
-    - kubectl set image deployment/yolen-auth auth=$DOCKER_REGISTRY/yolen-auth:$CI_COMMIT_SHORT_SHA -n $K8S_NAMESPACE
-    - kubectl set image deployment/yolen-system system=$DOCKER_REGISTRY/yolen-system:$CI_COMMIT_SHORT_SHA -n $K8S_NAMESPACE
-    - kubectl rollout status deployment/yolen-gateway -n $K8S_NAMESPACE --timeout=300s
-    - kubectl rollout status deployment/yolen-auth -n $K8S_NAMESPACE --timeout=300s
-    - kubectl rollout status deployment/yolen-system -n $K8S_NAMESPACE --timeout=300s
-    - echo "✅ 生产环境部署完成"
-  only:
-    - main
-  when: manual
+    - |
+      kubectl set image deployment/yolen-gateway gateway=${DOCKER_REGISTRY}/yolen-gateway:${CI_COMMIT_SHORT_SHA} -n yolen
+      kubectl set image deployment/yolen-auth auth=${DOCKER_REGISTRY}/yolen-auth:${CI_COMMIT_SHORT_SHA} -n yolen
+      kubectl set image deployment/yolen-system system=${DOCKER_REGISTRY}/yolen-system:${CI_COMMIT_SHORT_SHA} -n yolen
+    - kubectl rollout status deployment/yolen-gateway -n yolen --timeout=120s
+    - kubectl rollout status deployment/yolen-auth -n yolen --timeout=120s
+    - kubectl rollout status deployment/yolen-system -n yolen --timeout=120s
   environment:
     name: production
+    url: http://yolen.example.com
+  when: manual
+  only:
+    - main

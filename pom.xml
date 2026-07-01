@@ -43,7 +43,7 @@
         <dubbo.version>3.3.6</dubbo.version>                     <!-- RPC通信 -->
         <knife4j.version>4.5.0</knife4j.version>                 <!-- 接口文档 -->
         <redisson.version>4.6.1</redisson.version>              <!-- 分布式锁 -->
-        <okhttp.version>5.4.0</okhttp.version>              <!-- HTTP客户端 -->
+        <okhttp.version>4.12.0</okhttp.version>              <!-- HTTP客户端 -->
         <zxing.version>3.5.4</zxing.version>                <!-- 二维码 -->
         <actuator.version>3.5.16</actuator.version>          <!-- 监控端点 -->
         <druid.version>1.2.28</druid.version>               <!-- 数据库连接池 -->
@@ -102,6 +102,12 @@
             <dependency>
                 <groupId>com.baomidou</groupId>
                 <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+            <!-- MyBatis-Plus 扩展（分页插件等，3.5.9+ 需单独引入） -->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-jsqlparser</artifactId>
                 <version>${mybatis-plus.version}</version>
             </dependency>
             <!-- MySQL 驱动 -->

@@ -128,11 +128,13 @@ Actuator 已默认开启，端点：`health` `info` `metrics`（Gateway 额外�
 
 ### 构建镜像
 
+每个微服务有独立的 Dockerfile，无需 ARG 参数：
+
 ```bash
-# 多阶段构建，ARG 指定模块
-docker build --build-arg SERVICE_MODULE=yolen-gateway -t yolen-gateway:latest -f deploy/Dockerfile .
-docker build --build-arg SERVICE_MODULE=yolen-auth    -t yolen-auth:latest    -f deploy/Dockerfile .
-docker build --build-arg SERVICE_MODULE=yolen-system  -t yolen-system:latest  -f deploy/Dockerfile .
+# 构建三个微服务镜像
+docker build -t yolen-gateway:latest -f yolen-gateway/Dockerfile .
+docker build -t yolen-auth:latest    -f yolen-auth/Dockerfile    .
+docker build -t yolen-system:latest  -f yolen-system/Dockerfile  .
 ```
 
 ### Docker Compose 一键编排
@@ -164,7 +166,7 @@ kubectl get svc -n yolen
 
 ## 🔄 GitLab CI/CD
 
-流水线定义在 `.gitlab-ci.yml`，6 个阶段：
+流水线定义在 `.gitlab-ci.yml`，6 个阶段，Docker 构建使用三个独立的 Dockerfile：
 
 ```mermaid
 graph LR
@@ -175,7 +177,33 @@ graph LR
     E -.->|"手动确认"| F["🏭 生产部署"]
 ```
 
-需要在 GitLab Settings → CI/CD → Variables 配置 `DOCKER_REGISTRY`、`CI_REGISTRY_USER`、`CI_REGISTRY_PASSWORD`、`KUBE_CONFIG`。
+| 阶段 | 触发条件 | 说明 |
+|------|----------|------|
+| build-test | MR / main / develop | Maven 编译 + 单元测试 |
+| code-quality | MR / main（注释状态） | SonarQube 代码扫描 |
+| docker-image | main / develop | 构建 3 个镜像，main 分支打 latest |
+| test-deploy | develop（自动） | 滚动更新测试环境 |
+| integration-test | develop（自动） | 健康检查验证 |
+| prod-deploy | main（手动触发） | 滚动更新生产环境 |
+
+### 构建命令（CI 自动执行）
+
+```bash
+# CI 中直接用独立 Dockerfile，无需 ARG
+docker build -t registry/yolen-gateway:$TAG -f yolen-gateway/Dockerfile .
+docker build -t registry/yolen-auth:$TAG    -f yolen-auth/Dockerfile    .
+docker build -t registry/yolen-system:$TAG  -f yolen-system/Dockerfile  .
+```
+
+需要在 GitLab Settings → CI/CD → Variables 配置以下变量：
+
+| 变量名 | 说明 |
+|--------|------|
+| `DOCKER_REGISTRY` | 镜像仓库地址，如 `harbor.example.com/yolen` |
+| `CI_REGISTRY_USER` | 仓库登录用户名 |
+| `CI_REGISTRY_PASSWORD` | 仓库登录密码 |
+| `KUBE_CONFIG` | K8s kubeconfig 的 Base64 编码 |
+| `SONAR_HOST_URL` | SonarQube 地址（可选） |
 
 ## 🛠️ 常用运维命令
 

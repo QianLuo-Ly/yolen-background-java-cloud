@@ -89,9 +89,7 @@ services:
   yolen-gateway:
     build:
       context: ..
-      dockerfile: deploy/Dockerfile
-      args:
-        SERVICE_MODULE: yolen-gateway
+      dockerfile: yolen-gateway/Dockerfile
     container_name: yolen-gateway
     restart: unless-stopped
     ports:
@@ -120,9 +118,7 @@ services:
   yolen-auth:
     build:
       context: ..
-      dockerfile: deploy/Dockerfile
-      args:
-        SERVICE_MODULE: yolen-auth
+      dockerfile: yolen-auth/Dockerfile
     container_name: yolen-auth
     restart: unless-stopped
     ports:
@@ -161,9 +157,7 @@ services:
   yolen-system:
     build:
       context: ..
-      dockerfile: deploy/Dockerfile
-      args:
-        SERVICE_MODULE: yolen-system
+      dockerfile: yolen-system/Dockerfile
     container_name: yolen-system
     restart: unless-stopped
     ports:

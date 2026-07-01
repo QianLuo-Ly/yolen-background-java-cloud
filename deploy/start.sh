@@ -57,10 +57,11 @@ kill_by_port() {
     local port=$1
     local name=$2
 
+    local pid
     if command -v ss &>/dev/null; then
-        local pid=$(ss -tlnp 2>/dev/null | grep ":${port} " | sed -n 's/.*pid=\([0-9]*\).*/\1/p')
+        pid=$(ss -tlnp 2>/dev/null | grep ":${port} " | sed -n 's/.*pid=\([0-9]*\).*/\1/p')
     elif command -v netstat &>/dev/null; then
-        local pid=$(netstat -tlnp 2>/dev/null | grep ":${port} " | awk '{print $NF}' | sed 's|/.*||')
+        pid=$(netstat -tlnp 2>/dev/null | grep ":${port} " | awk '{print $NF}' | sed 's|/.*||')
     else
         echo "   ⚠️  未找到 ss/netstat 命令，跳过端口检测"
         return
@@ -84,7 +85,8 @@ kill_by_port() {
 # 按 jar 名杀进程
 kill_by_jar() {
     local module=$1
-    local pids=$(ps -ef | grep "java.*${module}" | grep -v grep | awk '{print $2}')
+    local pids
+    pids=$(ps -ef | grep "java.*${module}" | grep -v grep | awk '{print $2}')
 
     if [ -n "$pids" ]; then
         echo "   🔍 发现 ${module} 旧进程 → 正在终止..."
@@ -119,8 +121,14 @@ start_service() {
     echo "  📦 正在处理：${module}（端口 ${port}）"
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-    # 1. 找 jar
-    local jar=$(ls ${module}/target/${module}-*.jar 2>/dev/null | grep -v sources | head -n 1)
+    # 1. 找 jar（排除 sources.jar）
+    local jar
+    for f in "${module}"/target/"${module}"-*.jar; do
+        [ -f "$f" ] || continue
+        case "$f" in *-sources.jar) continue ;; esac
+        jar="$f"
+        break
+    done
     if [ -z "$jar" ]; then
         echo "  ❌ 找不到 ${module} 的 jar 包！请先执行 mvn clean package -DskipTests"
         return 1
@@ -242,7 +250,7 @@ echo "║     🎉 微服务启动完成！                 ║"
 echo "╠══════════════════════════════════════╣"
 echo "║  🌐 Gateway : http://localhost:8080  ║"
 echo "║  🔐 Auth    : http://localhost:9001  ║"
-echo "║  ⚙️  System  : http://localhost:9002 ║"
+echo "║  ⚙️ System  : http://localhost:9002  ║"
 echo "╠══════════════════════════════════════╣"
 echo "║  📖 接口文档：                         ║"
 echo "║     http://localhost:9001/doc.html   ║"
