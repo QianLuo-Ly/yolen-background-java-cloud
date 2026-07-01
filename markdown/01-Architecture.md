@@ -166,3 +166,13 @@ erDiagram
 - 🔸 **application.yml 本地配置**：端口、数据源、JWT 密钥、Dubbo 注册地址
 - 🟢 **`@ConfigurationProperties`**：`JwtProperties`、`CacheProperties`、`FileUploadProperties`
 - 🟠 **`@Value`**：白名单列表、慢SQL阈值、BCrypt强度等可变参数
+
+---
+
+## 📚 文档导航
+
+- [🏛️ 架构设计](./01-Architecture.md)
+- [💻 开发指南](./02-Development.md)
+- [🚢 运维部署](./03-Deployment.md)
+- [📋 更新日志](./04-Changelog.md)
+- [🏠 返回首页](../README.md)

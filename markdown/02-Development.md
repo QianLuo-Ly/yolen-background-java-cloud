@@ -176,3 +176,13 @@ http://localhost:9002/doc.html   # System 服务
 2. 📦 模块 pom 中依赖 `yolen-common`
 3. 🔌 如需 RPC，依赖 `yolen-api`
 4. 🌐 如需注册到网关，在 Gateway `application.yml` 的 `spring.cloud.gateway.routes` 添加路由规则
+
+---
+
+## 📚 文档导航
+
+- [🏛️ 架构设计](./01-Architecture.md)
+- [💻 开发指南](./02-Development.md)
+- [🚢 运维部署](./03-Deployment.md)
+- [📋 更新日志](./04-Changelog.md)
+- [🏠 返回首页](../README.md)
