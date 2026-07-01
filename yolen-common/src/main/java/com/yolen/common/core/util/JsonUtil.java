@@ -33,7 +33,9 @@ public final class JsonUtil {
      * @return JSON 字符串，obj 为 null 时返回 null
      */
     public static String toJson(Object obj) {
-        if (obj == null) return null;
+        if (obj == null) {
+            return null;
+        }
         try {
             return MAPPER.writeValueAsString(obj);
         } catch (JsonProcessingException e) {
@@ -49,7 +51,9 @@ public final class JsonUtil {
      * @return 格式化后的 JSON 字符串
      */
     public static String toPrettyJson(Object obj) {
-        if (obj == null) return null;
+        if (obj == null) {
+            return null;
+        }
         try {
             return MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(obj);
         } catch (JsonProcessingException e) {
@@ -69,7 +73,9 @@ public final class JsonUtil {
      * @return 反序列化对象，json 为空时返回 null
      */
     public static <T> T fromJson(String json, Class<T> clazz) {
-        if (json == null || json.isEmpty()) return null;
+        if (json == null || json.isEmpty()) {
+            return null;
+        }
         try {
             return MAPPER.readValue(json, clazz);
         } catch (JsonProcessingException e) {
@@ -87,7 +93,9 @@ public final class JsonUtil {
      * @return 反序列化列表
      */
     public static <T> List<T> fromJsonToList(String json, Class<T> elementType) {
-        if (json == null || json.isEmpty()) return null;
+        if (json == null || json.isEmpty()) {
+            return null;
+        }
         try {
             return MAPPER.readValue(json,
                     MAPPER.getTypeFactory().constructCollectionType(List.class, elementType));
@@ -104,7 +112,9 @@ public final class JsonUtil {
      * @return Map 结构
      */
     public static Map<String, Object> fromJsonToMap(String json) {
-        if (json == null || json.isEmpty()) return null;
+        if (json == null || json.isEmpty()) {
+            return null;
+        }
         try {
             return MAPPER.readValue(json, new TypeReference<>() {});
         } catch (JsonProcessingException e) {
@@ -122,7 +132,9 @@ public final class JsonUtil {
      * @return 反序列化对象
      */
     public static <T> T fromJson(String json, TypeReference<T> typeRef) {
-        if (json == null || json.isEmpty()) return null;
+        if (json == null || json.isEmpty()) {
+            return null;
+        }
         try {
             return MAPPER.readValue(json, typeRef);
         } catch (JsonProcessingException e) {
@@ -140,7 +152,9 @@ public final class JsonUtil {
      * @return true=合法 JSON
      */
     public static boolean isValid(String json) {
-        if (json == null || json.isEmpty()) return false;
+        if (json == null || json.isEmpty()) {
+            return false;
+        }
         try {
             MAPPER.readTree(json);
             return true;
