@@ -2,19 +2,6 @@
 
 ---
 
-## v1.0.1 `2026-07-01`
-
-- 🐳 Docker 支持：多阶段构建 Dockerfile（Maven 编译 → JRE 运行），ARG 按模块切换
-- 📦 Docker Compose：一键编排 Nacos + MySQL + Redis + 3 个微服务（含健康检查、数据卷持久化）
-- ☸️ K8s 部署：Namespace + ConfigMap + Secret + Deployment ×3 + Service ×3，就绪/存活探针
-- 🔄 GitLab CI/CD：6 阶段流水线（编译→质量→镜像→测试部署→集成测试→生产部署，手动确认）
-- 🚀 启动脚本 `deploy/start.sh`：自动杀旧进程（端口+jar双重检测）→ 按序启动 3 服务，emoji 美化
-- 📐 包结构重构：interceptor/ listener/ response/ entity/ 子包拆分、plugin/ → interceptor/ 重命名
-- 🏷️ 枚举命名规范：ResultCode→ResultCodeEnum 等 4 个枚举统一 Enum 后缀
-- 🎨 文档体系美化：全量 emoji 点缀、Mermaid 架构图、README 模块依赖图
-- 📋 更新日志重构：扁平化风格对齐老项目，精简 58%
-- ✅ 文档全面盘点：修正工具类数量、SQL脚本路径、Service层接口清单等 inaccurate 描述
-
 ## v1.0.0 `2026-07-01`
 
 - 🎉 项目骨架：Java 17 + Spring Boot 3.5 + Spring Cloud 2025 + Spring Cloud Alibaba 2025 微服务分布式架构

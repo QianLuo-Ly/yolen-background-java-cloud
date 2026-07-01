@@ -149,49 +149,107 @@ start_service() {
 }
 
 # ============================================
+# 📋 交互菜单
+# ============================================
+show_menu() {
+    echo "  请选择操作："
+    echo "    ┌────────────────────────────────────┐"
+    echo "    │  1  🚀  重启全部服务                │"
+    echo "    │  2  🌐  重启 Gateway（8080）        │"
+    echo "    │  3  🔐  重启 Auth（9001）           │"
+    echo "    │  4  ⚙️   重启 System（9002）        │"
+    echo "    │  0  ❌  退出                        │"
+    echo "    └────────────────────────────────────┘"
+    echo -n "  请输入数字 [0-4]："
+}
+
+# ============================================
 # 📋 主流程
 # ============================================
 print_banner
 
-# 解析参数
-TARGET="${1:-all}"
-
-if [ "$TARGET" != "all" ]; then
-    # 启动指定服务
-    if [ -z "${SERVICE_PORT[$TARGET]}" ]; then
-        echo "❌ 未知服务：${TARGET}"
-        echo "   可用：gateway | auth | system | all"
-        exit 1
-    fi
-    start_service "$TARGET"
-else
-    # 按顺序启动全部
-    echo "📋 即将按顺序启动全部微服务..."
-    echo ""
-
-    for svc in "${START_ORDER[@]}"; do
-        if ! start_service "$svc"; then
+# 如果有命令行参数，直接走非交互模式
+if [ -n "${1:-}" ]; then
+    TARGET="$1"
+    case "$TARGET" in
+        all)
+            echo "📋 即将按顺序启动全部微服务..."
             echo ""
-            echo "⚠️  ${SERVICE_MODULE[$svc]} 启动异常，后续服务跳过"
+            for svc in "${START_ORDER[@]}"; do
+                if ! start_service "$svc"; then
+                    echo ""
+                    echo "⚠️  ${SERVICE_MODULE[$svc]} 启动异常，后续服务跳过"
+                    exit 1
+                fi
+            done
+            ;;
+        gateway|auth|system)
+            start_service "$TARGET"
+            ;;
+        *)
+            echo "❌ 未知服务：${TARGET}"
+            echo "   可用：gateway | auth | system | all"
             exit 1
-        fi
+            ;;
+    esac
+else
+    # 交互模式：显示菜单选择
+    while true; do
+        echo ""
+        show_menu
+        read -r CHOICE
+        echo ""
+        case "$CHOICE" in
+            1)
+                echo "📋 即将按顺序启动全部微服务..."
+                echo ""
+                for svc in "${START_ORDER[@]}"; do
+                    if ! start_service "$svc"; then
+                        echo ""
+                        echo "⚠️  ${SERVICE_MODULE[$svc]} 启动异常，后续服务跳过"
+                        exit 1
+                    fi
+                done
+                break
+                ;;
+            2)
+                start_service "gateway"
+                break
+                ;;
+            3)
+                start_service "auth"
+                break
+                ;;
+            4)
+                start_service "system"
+                break
+                ;;
+            0)
+                echo "👋 已取消"
+                exit 0
+                ;;
+            *)
+                echo "⚠️  无效选择，请重新输入"
+                ;;
+        esac
     done
-
-    echo ""
-    echo "╔══════════════════════════════════════╗"
-    echo "║     🎉 全部微服务启动完成！           ║"
-    echo "╠══════════════════════════════════════╣"
-    echo "║  🌐 Gateway : http://localhost:8080  ║"
-    echo "║  🔐 Auth    : http://localhost:9001  ║"
-    echo "║  ⚙️  System  : http://localhost:9002  ║"
-    echo "╠══════════════════════════════════════╣"
-    echo "║  📖 接口文档：                        ║"
-    echo "║     http://localhost:9001/doc.html   ║"
-    echo "║     http://localhost:9002/doc.html   ║"
-    echo "╚══════════════════════════════════════╝"
-    echo ""
-    echo "💡 常用命令："
-    echo "   查看日志：tail -f ${LOG_DIR}/*.log"
-    echo "   停止服务：./deploy/stop.sh"
-    echo ""
 fi
+
+# 启动成功后统一展示信息
+echo ""
+echo "╔══════════════════════════════════════╗"
+echo "║     🎉 微服务启动完成！               ║"
+echo "╠══════════════════════════════════════╣"
+echo "║  🌐 Gateway : http://localhost:8080  ║"
+echo "║  🔐 Auth    : http://localhost:9001  ║"
+echo "║  ⚙️  System  : http://localhost:9002  ║"
+echo "╠══════════════════════════════════════╣"
+echo "║  📖 接口文档：                        ║"
+echo "║     http://localhost:9001/doc.html   ║"
+echo "║     http://localhost:9002/doc.html   ║"
+echo "╚══════════════════════════════════════╝"
+echo ""
+echo "💡 常用命令："
+echo "   查看日志：tail -f ${LOG_DIR}/*.log"
+echo "   停止服务：./deploy/stop.sh"
+echo ""
