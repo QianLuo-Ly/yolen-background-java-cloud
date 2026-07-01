@@ -47,7 +47,7 @@ START_ORDER=(gateway auth system)
 print_banner() {
     echo ""
     echo "  ╔══════════════════════════════════════╗"
-    echo "  ║     🚀 YoLen Cloud 微服务启动器      ║"
+    echo "  ║     🚀 YoLen Cloud 微服务启动器        ║"
     echo "  ╚══════════════════════════════════════╝"
     echo ""
 }
@@ -154,7 +154,7 @@ start_service() {
 show_menu() {
     echo "  请选择操作："
     echo "    ┌────────────────────────────────────┐"
-    echo "    │  1  🚀  重启全部服务                │"
+    echo "    │  1  🚀  重启全部服务                 │"
     echo "    │  2  🌐  重启 Gateway（8080）        │"
     echo "    │  3  🔐  重启 Auth（9001）           │"
     echo "    │  4  ⚙️   重启 System（9002）        │"
@@ -238,13 +238,13 @@ fi
 # 启动成功后统一展示信息
 echo ""
 echo "╔══════════════════════════════════════╗"
-echo "║     🎉 微服务启动完成！               ║"
+echo "║     🎉 微服务启动完成！                 ║"
 echo "╠══════════════════════════════════════╣"
 echo "║  🌐 Gateway : http://localhost:8080  ║"
 echo "║  🔐 Auth    : http://localhost:9001  ║"
-echo "║  ⚙️  System  : http://localhost:9002  ║"
+echo "║  ⚙️  System  : http://localhost:9002 ║"
 echo "╠══════════════════════════════════════╣"
-echo "║  📖 接口文档：                        ║"
+echo "║  📖 接口文档：                         ║"
 echo "║     http://localhost:9001/doc.html   ║"
 echo "║     http://localhost:9002/doc.html   ║"
 echo "╚══════════════════════════════════════╝"

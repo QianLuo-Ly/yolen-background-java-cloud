@@ -1,7 +1,10 @@
+# ============================================
+# 🌐 yolen-gateway — 网关配置
+# ============================================
+
 server:
   port: 8080
 
-# 日志文件路径
 logging:
   file:
     path: ./log/gateway
@@ -26,37 +29,50 @@ spring:
           globalcors:
             cors-configurations:
               '[/**]':
-                          allowedOriginPatterns: "*"
-                          allowedMethods: "GET,POST,DELETE,PUT,OPTIONS"
-                          allowedHeaders: "*"
-                          allowCredentials: true
+                allowedOriginPatterns: "*"
+                allowedMethods: "GET,POST,DELETE,PUT,OPTIONS"
+                allowedHeaders: "*"
+                allowCredentials: true
           routes:
             # 登录微服务
-                    - id: yolen-auth
-                      uri: lb://yolen-auth
-                      predicates:
-                        - Path=/auth/**
-                      filters:
-                        - StripPrefix=1
-                    # 系统微服务
-                    - id: yolen-system
-                      uri: lb://yolen-system
-                      predicates:
-                        - Path=/system/**
-                      filters:
-                        - StripPrefix=1
+            - id: yolen-auth
+              uri: lb://yolen-auth
+              predicates:
+                - Path=/auth/**
+              filters:
+                - StripPrefix=1
+            # 系统微服务
+            - id: yolen-system
+              uri: lb://yolen-system
+              predicates:
+                - Path=/system/**
+              filters:
+                - StripPrefix=1
 
+# JWT 认证（网关层校验 Token）
 jwt:
   secret: YoLen2024SecretKeyForJwtTokenGenerationMustBeLongEnough
   expire: 604800000
   algorithm: HmacSHA256
 
+# 白名单（无需鉴权）
 auth:
   white-list:
     - /auth/login
     - /auth/register
     - /auth/captcha
 
+# 过滤器顺序
 gateway:
   filter:
     auth-order: -100
+
+# Actuator 监控（Gateway 专属端点）
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,gateway
+  endpoint:
+    health:
+      show-details: always

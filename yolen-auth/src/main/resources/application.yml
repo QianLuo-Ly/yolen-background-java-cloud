@@ -1,12 +1,10 @@
-server:
-  port: 9001
-
-# 日志文件路径
-logging:
-  file:
-    path: ./log/auth
+# ============================================
+# 🔐 yolen-auth — 认证服务配置
+# ============================================
 
 spring:
+  config:
+    import: classpath:application-common.yml
   application:
     name: yolen-auth
   datasource:
@@ -24,97 +22,29 @@ spring:
           max-active: 8
           max-idle: 8
           min-idle: 0
-  cloud:
-    nacos:
-      discovery:
-        server-addr: 127.0.0.1:8848
-      config:
-        server-addr: 127.0.0.1:8848
-        file-extension: yaml
 
+server:
+  port: 9001
+
+logging:
+  file:
+    path: ./log/auth
+
+# MyBatis-Plus 枚举包（覆盖公共配置）
 mybatis-plus:
-  mapper-locations: classpath*:/mapper/**/*.xml
   type-enums-package: com.yolen.common.core.enums
-  global-config:
-    db-config:
-      logic-delete-field: deleted
-      logic-delete-value: 1
-      logic-not-delete-value: 0
 
+# Dubbo（覆盖 application.name）
+dubbo:
+  application:
+    name: yolen-auth
+
+# JWT 认证
 jwt:
   secret: YoLen2024SecretKeyForJwtTokenGenerationMustBeLongEnough
   expire: 604800000
   algorithm: HmacSHA256
 
-cache:
-  token-key: auth:token:
-  perms-key: auth:perms:
-
-audit:
-  default-operator: system
-
-sql:
-  slow-threshold-ms: 1500
-
-# OkHttp3 HTTP客户端超时（秒）
-okhttp:
-  connect-timeout: 10
-  read-timeout: 30
-  write-timeout: 30
-
+# BCrypt 密码编码强度
 bcrypt:
   strength: 12
-
-dubbo:
-  application:
-    name: yolen-auth
-  registry:
-    address: nacos://127.0.0.1:8848
-  protocol:
-    name: dubbo
-    port: -1
-
-springdoc:
-  swagger-ui:
-    path: /doc.html
-  info:
-    title: YoLen Cloud API
-    version: 1.0.0
-    description: YoLen 分布式微服务后台接口文档
-    contact-name: YoLen
-    contact-email: yolen@1079468778.com
-
-# 文件上传配置
-file:
-  upload:
-    upload-dir: ./uploads
-    access-prefix: /file/download
-    max-file-size: 10485760
-    image-subdir: images
-    document-subdir: documents
-    media-subdir: media
-    allowed-image-extensions:
-      - jpg
-      - jpeg
-      - png
-      - gif
-      - webp
-      - bmp
-    allowed-document-extensions:
-      - pdf
-      - doc
-      - docx
-      - xls
-      - xlsx
-      - ppt
-      - pptx
-      - txt
-      - csv
-    allowed-audio-extensions:
-      - mp3
-      - wav
-      - flac
-    allowed-video-extensions:
-      - mp4
-      - avi
-      - mov

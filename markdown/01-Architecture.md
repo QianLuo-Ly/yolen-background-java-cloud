@@ -48,10 +48,11 @@ graph TB
 | RPC 通信 | Apache Dubbo | 3.3.6 | 跨服务远程调用 |
 | ORM | MyBatis-Plus | 3.5.16 | 数据库操作 + 分页 + 逻辑删除 |
 | 数据库 | MySQL | — | 关系型存储 |
-| 缓存 & 锁 | Redis + Redisson | 3.40.2 | 缓存 + 分布式锁 |
-| 认证 | JWT (jjwt) | 0.12.7 | 无状态令牌 |
+| 缓存 & 锁 | Redis + Redisson | 4.6.1 | 缓存 + 分布式锁 |
+| 连接池 | Druid | 1.2.28 | 连接池 + SQL 监控 + 防火墙 |
+| 认证 | JWT (jjwt) | 0.13.0 | 无状态令牌 |
 | 接口文档 | Knife4j (SpringDoc) | 4.5.0 | OpenAPI 文档 |
-| HTTP 客户端 | OkHttp | 4.12.0 | 服务间 HTTP 调用 |
+| HTTP 客户端 | OkHttp | 5.4.0 | 服务间 HTTP 调用 |
 | 工具库 | Hutool | 5.8.44 | JSON/文件/加密/二维码等 |
 
 ## 🔗 调用链路

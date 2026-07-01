@@ -80,7 +80,8 @@ java -Xms256m -Xmx512m \
 
 1. **命令行参数** `--server.port=9001`
 2. **Nacos 远程配置** `yolen-auth.yaml`（Data ID = 服务名 + `-` + profile + `.yaml`）
-3. **本地 `application.yml`**
+3. **本地 `application.yml`**（各模块独有配置）
+4. **`application-common.yml`**（yolen-common 资源目录，Nacos/MyBatis-Plus/Dubbo/文件上传等公共配置）
 
 ### 📋 Nacos 配置管理
 
@@ -106,11 +107,22 @@ log/
 
 ## 💚 健康检查
 
-| 服务 | 端点 |
-|------|------|
-| Gateway | `http://localhost:8080/actuator/health` |
-| Auth | `http://localhost:9001/actuator/health` |
-| System | `http://localhost:9002/actuator/health` |
+Actuator 已默认开启，端点：`health` `info` `metrics`（Gateway 额外开启 `gateway`）。
+
+| 服务 | 健康检查 | 指标 |
+|------|----------|------|
+| Gateway | `http://localhost:8080/actuator/health` | `http://localhost:8080/actuator/metrics` |
+| Auth | `http://localhost:9001/actuator/health` | `http://localhost:9001/actuator/metrics` |
+| System | `http://localhost:9002/actuator/health` | `http://localhost:9002/actuator/metrics` |
+
+### 🩺 Druid SQL 监控面板
+
+启动后访问（账号 `admin` / 密码 `admin123`）：
+
+| 服务 | 监控面板 |
+|------|----------|
+| Auth | `http://localhost:9001/druid/` |
+| System | `http://localhost:9002/druid/` |
 
 ## 🐳 Docker 部署
 
