@@ -5,12 +5,6 @@
 server:
   port: 8080
 
-logging:
-  file:
-    path: ./log/gateway
-  level:
-    com.alibaba.nacos: WARN
-
 spring:
   main:
     web-application-type: reactive
@@ -21,16 +15,18 @@ spring:
   cloud:
     nacos:
       discovery:
-        server-addr: 127.0.0.1:8848
+        server-addr: ${NACOS_ADDR:127.0.0.1:8848}
       config:
-        server-addr: 127.0.0.1:8848
+        server-addr: ${NACOS_ADDR:127.0.0.1:8848}
     gateway:
       server:
         webflux:
+          # 服务发现自动路由（按服务名转发）
           discovery:
             locator:
               enabled: true
               lower-case-service-id: true
+          # 跨域配置
           globalcors:
             cors-configurations:
               '[/**]':
@@ -38,6 +34,7 @@ spring:
                 allowedMethods: "GET,POST,DELETE,PUT,OPTIONS"
                 allowedHeaders: "*"
                 allowCredentials: true
+          # 显式路由（精确匹配优先于自动路由）
           routes:
             # 登录微服务
             - id: yolen-auth
@@ -53,6 +50,10 @@ spring:
                 - Path=/system/**
               filters:
                 - StripPrefix=1
+
+# 请求体大小限制
+spring.http.codecs:
+  max-in-memory-size: 10MB
 
 # JWT 认证（网关层校验 Token）
 jwt:
@@ -71,11 +72,21 @@ auth:
     - /v3/
     - /webjars/
 
-# 过滤器顺序
+# 过滤器配置
 gateway:
   filter:
     auth-order: -100
     xss-order: -150
+    access-log-order: -190
+  access-log:
+    skip-paths:
+      - /actuator
+    skip-extensions:
+      - .ico
+      - .js
+      - .css
+      - .png
+      - .jpg
 
 # Actuator 监控（Gateway 专属端点）
 management:
@@ -86,3 +97,7 @@ management:
   endpoint:
     health:
       show-details: always
+
+logging:
+  file:
+    path: ./log/gateway

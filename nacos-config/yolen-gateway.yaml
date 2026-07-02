@@ -6,6 +6,9 @@
 
 # ========== 网关路由规则 ==========
 spring:
+  http:
+    codecs:
+      max-in-memory-size: 10MB
   main:
     web-application-type: reactive
   cloud:
@@ -53,11 +56,27 @@ auth:
     - /v3/
     - /webjars/
 
-# ========== 过滤器执行顺序 ==========
+# ========== 过滤器配置 ==========
 gateway:
   filter:
     auth-order: -100
     xss-order: -150
+    access-log-order: -190
+  access-log:
+    skip-paths:
+      - /actuator
+    skip-extensions:
+      - .ico
+      - .js
+      - .css
+      - .png
+      - .jpg
+
+# ========== JWT 认证（网关层校验 Token） ==========
+jwt:
+  secret: ${JWT_SECRET:YoLen2024SecretKeyForJwtTokenGenerationMustBeLongEnough}
+  expire: 604800000
+  algorithm: HmacSHA256
 
 # ========== Actuator 监控（Gateway 专属端点） ==========
 management:
@@ -65,8 +84,6 @@ management:
     web:
       exposure:
         include: health,info,metrics,gateway
-
-# ========== 日志级别 ==========
-logging:
-  level:
-    com.alibaba.nacos: WARN
+  endpoint:
+    health:
+      show-details: always
