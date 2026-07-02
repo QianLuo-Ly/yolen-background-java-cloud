@@ -79,17 +79,17 @@ com.yolen.{module}
 com.yolen.common.core
 ├── annotation/    # 自定义注解（RequirePermission）
 ├── aspect/        # AOP 切面（PermissionAspect）
-├── config/        # @ConfigurationProperties 配置类
+├── config/        # @ConfigurationProperties 配置类（8 个）
 ├── controller/    # 公共控制器（文件上传/下载）
 ├── entity/        # 公共实体（BaseEntity） + 审计日志
-├── enums/         # 公共枚举（ResultCodeEnum、UserStatusEnum）
+├── enums/         # 公共枚举（ResultCodeEnum、UserStatusEnum、DeletedEnum）
 ├── exception/     # 4 种业务异常
 ├── handler/       # GlobalExceptionHandler
 ├── interceptor/   # MyBatis 拦截器（审计/慢SQL/自动填充）
 ├── listener/      # StartupBanner
 ├── mapper/        # 公共 Mapper（审计日志）
 ├── response/      # Result + PageResult 统一响应体
-└── util/          # 18 个工具类
+└── util/          # 19 个工具类
 ```
 
 ## 📐 核心约定
@@ -117,7 +117,7 @@ Result.fail(ResultCodeEnum.BAD_REQUEST, "参数错误")
 ### 🏷️ 实体规范
 
 - 所有实体继承 `BaseEntity`（自动获得 `id`、`createTime`、`updateTime`）
-- 逻辑删除字段 `deleted`（0-正常，1-删除）由 MyBatis-Plus 自动处理
+- 逻辑删除字段 `deleted` 使用 `DeletedEnum` 枚举（0-正常，1-删除）由 MyBatis-Plus `@TableLogic` 自动处理
 - 创建人/更新人由 `MyMetaObjectHandler` 自动填充
 - 实体分布：`SysUserEntity` 在 yolen-auth，菜单/角色/关联实体在 yolen-system，`BaseEntity` + `SysAuditLogEntity` 在 yolen-common
 

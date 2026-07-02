@@ -98,3 +98,6 @@ management:
 logging:
   file:
     path: ./log/gateway
+  level:
+    com.alibaba.nacos: WARN
+    com.alibaba.cloud.nacos: WARN

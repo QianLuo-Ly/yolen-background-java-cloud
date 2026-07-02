@@ -13,7 +13,7 @@ import java.util.List;
  * @Describe: 网关过滤器 + 访问日志配置
  */
 @Data
-@Component
+@Component("yolenGatewayProperties")
 @ConfigurationProperties(prefix = "gateway")
 public class GatewayProperties {
 

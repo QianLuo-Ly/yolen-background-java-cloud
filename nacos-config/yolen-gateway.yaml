@@ -84,3 +84,9 @@ management:
   endpoint:
     health:
       show-details: always
+
+# ========== 公共日志级别 ==========
+logging:
+  level:
+    com.alibaba.nacos: WARN
+    com.alibaba.cloud.nacos: WARN

@@ -31,9 +31,9 @@ graph TB
 
 | 模块 | 端口 | 文件数 | 职责 |
 |------|------|--------|------|
-| **yolen-common** | — | 41 | 18 个工具类 + 4 种业务异常 + 3 个 MyBatis 拦截器 + 统一响应体 + 全局异常处理 + 权限注解/AOP + 启动 Banner + 文件上传控制器 |
+| **yolen-common** | — | 46 | 19 个工具类 + 8 个 @ConfigurationProperties 配置类 + 4 种业务异常 + 3 个 MyBatis 拦截器 + 统一响应体 + 全局异常处理 + 权限注解/AOP + 启动 Banner + 文件上传控制器 |
 | **yolen-api** | — | 3 | Dubbo RPC 接口定义（`UserRpcService`、`SysRoleRpcService`）+ DTO |
-| **yolen-gateway** | 8080 | 2 | `AuthGlobalFilter`：JWT 鉴权 + 路由转发 + CORS + 白名单放行 |
+| **yolen-gateway** | 8080 | 6 | `AuthGlobalFilter`（JWT 鉴权）+ `AccessLogFilter`（访问日志）+ `XssFilter`（XSS 清洗）+ `GatewayProperties` 配置类 |
 | **yolen-auth** | 9001 | 8 | 登录/退出（`IAuthService`） + Dubbo RPC 暴露 `UserRpcServiceImpl` |
 | **yolen-system** | 9002 | 26 | 菜单 CRUD、角色管理、用户角色分配、角色菜单分配、权限查询；5 个 Service 接口 + 5 个 Impl + Dubbo RPC 暴露 `SysRoleRpcServiceImpl` |
 
@@ -42,7 +42,7 @@ graph TB
 | 类别 | 技术 | 版本 | 用途 |
 |------|------|------|------|
 | 基础框架 | Spring Boot | 3.5.16 | 应用框架 |
-| 微服务治理 | Spring Cloud + Alibaba | 2025.0.2 / 2025.0.0.0 | 服务注册/配置/网关 |
+| 微服务治理 | Spring Cloud + Alibaba | 2025.0.3 / 2025.0.0.0 | 服务注册/配置/网关 |
 | 注册 & 配置 | Nacos | — | 服务发现 + 配置中心 |
 | RPC 通信 | Apache Dubbo | 3.3.6 | 跨服务远程调用 |
 | ORM | MyBatis-Plus | 3.5.16 | 数据库操作 + 分页 + 逻辑删除 |
@@ -164,8 +164,7 @@ erDiagram
 
 - 🔹 **`application-common.yml` / `yolen-common.yaml`（公共层）**：数据库连接、MyBatis-Plus、Druid、JWT、BCrypt、安全白名单默认值、Dubbo 注册、API 文档等
 - 🔸 **`application.yml` / 服务专属 Nacos 配置**：端口、日志路径、Redis、Dubbo 应用名、自定义安全白名单等独有内容
-- 🟢 **`@ConfigurationProperties`**：`JwtProperties`、`CacheProperties`、`FileUploadProperties`
-- 🟠 **`@Value`**：白名单列表、慢SQL阈值、BCrypt强度等可变参数
+- 🟢 **`@ConfigurationProperties`**：`JwtProperties`、`CacheProperties`、`FileUploadProperties`、`AuditProperties`、`SlowSqlProperties`、`BCryptProperties`、`SecurityProperties`、`GatewayProperties`
 
 > Nacos 配置导入格式：`spring.config.import: optional:nacos:{dataId}`（Spring Cloud 2025.0+ 要求显式声明 dataId）
 

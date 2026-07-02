@@ -13,6 +13,17 @@
 - 🐛 修复 yolen-auth 缺失 `mysql-connector-j` 依赖导致 Druid 驱动加载失败
 - 📚 部署文档新增启动前必备步骤（MySQL 初始化 → Nacos → Redis）和服务启动顺序
 - 📋 Nacos 配置文件体系完善：4 个 dataId（`yolen-common/gateway/auth/system.yaml`）各司其职
+- 🔒 类型安全配置改造：全量 `@Value` 替换为 `@ConfigurationProperties`，新增 `AuditProperties`、`SlowSqlProperties`、`BCryptProperties`、`SecurityProperties`、`GatewayProperties` 5 个配置类 + `spring-boot-configuration-processor` 元数据支持
+- 📝 网关访问日志过滤器：新增 `AccessLogFilter` 记录请求方法/路径/状态码/耗时，支持跳过路径和文件后缀配置
+- 🛡️ 网关 XSS 过滤器：新增 `XssFilter` 对请求参数进行 XSS 清洗
+- 🗑️ 逻辑删除枚举化：`DeletedEnum` 替代硬编码 0/1，MyBatis-Plus `@TableLogic` 绑定枚举
+- 📖 API 文档统一升级：SpringDoc OpenAPI 3 规范，Knife4j 4.5 增强
+- 📨 RocketMQ 工具类：新增 `RocketMQUtil` 统一消息发送
+- 🔐 安全扩展名白名单：文件上传后缀白名单配置化管理
+- 🔧 gRPC 依赖版本锁定：统一 gRPC 相关 jar 版本管理
+- 🐛 修复 Gateway Bean 命名冲突：`GatewayProperties` 与 Spring Cloud Gateway 内置同名 Bean 冲突，指定 `@Component("yolenGatewayProperties")` 避让
+- 🐛 压制 Nacos 客户端日志：Gateway 模块补充 `com.alibaba.nacos: WARN` 日志级别配置
+- 📊 全局异常处理日志优化：统一异常日志输出格式
 
 ## v1.0.0 `2026-07-01`
 
