@@ -6,6 +6,7 @@ import com.yolen.common.core.exception.BadRequestException;
 import com.yolen.common.core.exception.BusinessException;
 import com.yolen.common.core.exception.ForbiddenException;
 import com.yolen.common.core.exception.UnauthorizedException;
+import com.yolen.common.core.util.RequestUtil;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -15,6 +16,9 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.io.PrintWriter;
+import java.io.StringWriter;
 
 /**
  * @Author: YoLen
@@ -29,7 +33,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BusinessException.class)
     @ResponseStatus(HttpStatus.OK)
     public Result<Void> handleBusinessException(BusinessException e) {
-        log.warn("业务异常: {}", e.getMessage());
+        logBanner("业务异常", e.getCode(), e.getMessage(), null);
         return Result.fail(e.getCode(), e.getMessage());
     }
 
@@ -37,7 +41,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BadRequestException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Result<Void> handleBadRequestException(BadRequestException e) {
-        log.warn("参数异常: {}", e.getMessage());
+        logBanner("参数异常", ResultCodeEnum.BAD_REQUEST.getCode(), e.getMessage(), null);
         return Result.fail(ResultCodeEnum.BAD_REQUEST.getCode(), e.getMessage());
     }
 
@@ -48,7 +52,7 @@ public class GlobalExceptionHandler {
         String msg = e.getBindingResult().getFieldErrors().stream()
                 .map(f -> f.getField() + ": " + f.getDefaultMessage())
                 .findFirst().orElse("参数校验失败");
-        log.warn("参数校验失败: {}", msg);
+        logBanner("参数校验失败", ResultCodeEnum.BAD_REQUEST.getCode(), msg, null);
         return Result.fail(ResultCodeEnum.BAD_REQUEST.getCode(), msg);
     }
 
@@ -59,7 +63,7 @@ public class GlobalExceptionHandler {
         String msg = e.getBindingResult().getFieldErrors().stream()
                 .map(f -> f.getField() + ": " + f.getDefaultMessage())
                 .findFirst().orElse("参数校验失败");
-        log.warn("参数校验失败: {}", msg);
+        logBanner("参数校验失败", ResultCodeEnum.BAD_REQUEST.getCode(), msg, null);
         return Result.fail(ResultCodeEnum.BAD_REQUEST.getCode(), msg);
     }
 
@@ -70,7 +74,7 @@ public class GlobalExceptionHandler {
         String msg = e.getConstraintViolations().stream()
                 .map(v -> v.getPropertyPath() + ": " + v.getMessage())
                 .findFirst().orElse("参数校验失败");
-        log.warn("参数校验失败: {}", msg);
+        logBanner("参数校验失败", ResultCodeEnum.BAD_REQUEST.getCode(), msg, null);
         return Result.fail(ResultCodeEnum.BAD_REQUEST.getCode(), msg);
     }
 
@@ -78,7 +82,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(UnauthorizedException.class)
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     public Result<Void> handleUnauthorizedException(UnauthorizedException e) {
-        log.warn("未授权: {}", e.getMessage());
+        logBanner("未授权", ResultCodeEnum.UNAUTHORIZED.getCode(), e.getMessage(), null);
         return Result.fail(ResultCodeEnum.UNAUTHORIZED.getCode(), e.getMessage());
     }
 
@@ -86,7 +90,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ForbiddenException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public Result<Void> handleForbiddenException(ForbiddenException e) {
-        log.warn("无权限: {}", e.getMessage());
+        logBanner("无权限", ResultCodeEnum.FORBIDDEN.getCode(), e.getMessage(), null);
         return Result.fail(ResultCodeEnum.FORBIDDEN.getCode(), e.getMessage());
     }
 
@@ -94,7 +98,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AccessDeniedException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public Result<Void> handleAccessDeniedException(AccessDeniedException e) {
-        log.warn("权限不足: {}", e.getMessage());
+        logBanner("权限不足", ResultCodeEnum.FORBIDDEN.getCode(), "权限不足", null);
         return Result.fail(ResultCodeEnum.FORBIDDEN.getCode(), "权限不足");
     }
 
@@ -102,7 +106,49 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public Result<Void> handleException(Exception e) {
-        log.error("系统异常", e);
+        StringWriter sw = new StringWriter();
+        e.printStackTrace(new PrintWriter(sw));
+        logBanner("系统异常", ResultCodeEnum.ERROR.getCode(), e.getMessage(), sw.toString());
         return Result.fail(ResultCodeEnum.ERROR.getCode(), ResultCodeEnum.ERROR.getMsg());
+    }
+
+    /**
+     * 控制台横幅打印异常摘要<br/>
+     * 预期内异常用 WARN 级别，系统异常（含堆栈）用 ERROR 级别
+     *
+     * @param type      异常类型描述
+     * @param status    HTTP 状态码
+     * @param message   异常消息
+     * @param stackTrace 堆栈信息（可为 null）
+     */
+    private void logBanner(String type, int status, String message, String stackTrace) {
+        String url = RequestUtil.getRequestUri();
+        String clientIp = RequestUtil.getClientIp();
+
+        if (stackTrace != null) {
+            log.error("""
+                            
+                            ╔══════════════════════════════════════════════════════════════╗
+                            ║                    💥 {} [{}]                           ║
+                            ╠══════════════════════════════════════════════════════════════╣
+                            ║ 请求URL : {}
+                            ║ 客户端IP: {}
+                            ║ 异常信息: {}
+                            ║ 堆栈    :
+                            {}
+                            ╚══════════════════════════════════════════════════════════════╝""",
+                    type, status, url, clientIp, message, stackTrace);
+        } else {
+            log.warn("""
+                            
+                            ╔══════════════════════════════════════════════════════════════╗
+                            ║                    ⚠ {} [{}]                           ║
+                            ╠══════════════════════════════════════════════════════════════╣
+                            ║ 请求URL : {}
+                            ║ 客户端IP: {}
+                            ║ 异常信息: {}
+                            ╚══════════════════════════════════════════════════════════════╝""",
+                    type, status, url, clientIp, message);
+        }
     }
 }
