@@ -99,6 +99,14 @@ dubbo:
     name: dubbo
     port: -1
 
+# ========== RocketMQ 消息队列 ==========
+rocketmq:
+  name-server: ${ROCKETMQ_NAMESRV:127.0.0.1:9876}
+  producer:
+    group: ${spring.application.name:yolen}
+    send-message-timeout: 3000
+    retry-times-when-send-failed: 2
+
 # ========== Knife4j API 文档 ==========
 springdoc:
   swagger-ui:

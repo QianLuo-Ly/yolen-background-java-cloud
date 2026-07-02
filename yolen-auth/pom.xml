@@ -4,31 +4,34 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
+    <!-- ==================== 父工程 ==================== -->
     <parent>
         <groupId>com.yolen</groupId>
         <artifactId>yolen-cloud</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
+    <!-- ==================== 模块坐标 ==================== -->
     <artifactId>yolen-auth</artifactId>
     <packaging>jar</packaging>
     <name>YoLen Auth</name>
+    <description>认证服务：登录注册、JWT 签发、用户管理</description>
 
-    <!-- ========== 认证服务 ========== -->
+    <!-- ==================== 依赖（版本由父 pom 统一管理） ==================== -->
     <dependencies>
-        <!-- Spring Boot Web -->
+        <!-- ===== 1. Spring Web ===== -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
-        <!-- 数据库驱动 -->
+        <!-- ===== 2. 数据层（连接池 + 驱动 + ORM 由 yolen-common 传递） ===== -->
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
         </dependency>
 
-        <!-- Nacos 注册 & 配置中心 -->
+        <!-- ===== 3. Nacos 服务治理（注册 + 配置） ===== -->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
@@ -38,7 +41,7 @@
             <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
         </dependency>
 
-        <!-- 内部模块 -->
+        <!-- ===== 4. 内部模块 ===== -->
         <dependency>
             <groupId>com.yolen</groupId>
             <artifactId>yolen-common</artifactId>
@@ -48,13 +51,13 @@
             <artifactId>yolen-api</artifactId>
         </dependency>
 
-        <!-- Dubbo RPC -->
+        <!-- ===== 5. 服务通信（RPC 消费者端） ===== -->
         <dependency>
             <groupId>org.apache.dubbo</groupId>
             <artifactId>dubbo-spring-boot-starter</artifactId>
         </dependency>
 
-        <!-- 工具库 -->
+        <!-- ===== 6. 工具库 ===== -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
@@ -62,6 +65,7 @@
         </dependency>
     </dependencies>
 
+    <!-- ==================== 构建 ==================== -->
     <build>
         <plugins>
             <plugin>

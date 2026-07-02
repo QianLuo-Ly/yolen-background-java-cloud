@@ -167,7 +167,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
                 .distinct()
                 .collect(Collectors.toList());
 
-        List<SysMenuEntity> menus = sysMenuMapper.selectBatchIds(menuIds);
+        List<SysMenuEntity> menus = sysMenuMapper.selectByIds(menuIds);
         return menus.stream()
                 .map(SysMenuEntity::getPermission)
                 .filter(Objects::nonNull)

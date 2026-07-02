@@ -36,9 +36,9 @@ public class MaskSerializer extends JsonSerializer<String> implements Contextual
     /** 地址保留后4位 */
     private static final int ADDRESS_SUFFIX_LEN = 4;
 
-    private MaskTypeEnum type;
-    private int prefixLen;
-    private int suffixLen;
+    private final MaskTypeEnum type;
+    private final int prefixLen;
+    private final int suffixLen;
 
     /** Jackson 反序列化需要的无参构造 */
     public MaskSerializer() {

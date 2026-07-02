@@ -21,15 +21,17 @@ public final class IpUtil {
     private static final String UNKNOWN = "unknown";
     private static final String LOCALHOST_V4 = "127.0.0.1";
     private static final String LOCALHOST_V6 = "0:0:0:0:0:0:0:1";
+    private static final String[] PROXY_HEADERS = {
+            "X-Forwarded-For", "X-Real-IP", "Proxy-Client-IP",
+            "WL-Proxy-Client-IP", "HTTP_CLIENT_IP", "HTTP_X_FORWARDED_FOR"
+    };
 
     /** 从HttpServletRequest获取客户端真实IP（穿透代理） */
     public static String getClientIp(HttpServletRequest request) {
         if (request == null) {
             return UNKNOWN;
         }
-        String ip = tryHeader(request, "X-Forwarded-For",
-                "X-Real-IP", "Proxy-Client-IP", "WL-Proxy-Client-IP",
-                "HTTP_CLIENT_IP", "HTTP_X_FORWARDED_FOR");
+        String ip = tryHeader(request);
         if (ip == null || ip.isEmpty() || UNKNOWN.equalsIgnoreCase(ip)) {
             ip = request.getRemoteAddr();
         }
@@ -52,7 +54,9 @@ public final class IpUtil {
 
     /** 标准化IPv6地址 */
     public static String normalizeIpv6(String ip) {
-        if (!isIpv6(ip)) return ip;
+        if (!isIpv6(ip)) {
+            return ip;
+        }
         try {
             return InetAddress.getByName(ip).getHostAddress();
         } catch (UnknownHostException e) {
@@ -63,7 +67,9 @@ public final class IpUtil {
 
     /** 判断是否为内网IP */
     public static boolean isInnerIp(String ip) {
-        if (ip == null || ip.isEmpty()) return false;
+        if (ip == null || ip.isEmpty()) {
+            return false;
+        }
         try {
             InetAddress addr = InetAddress.getByName(ip);
             return addr.isLoopbackAddress() || addr.isAnyLocalAddress()
@@ -91,7 +97,9 @@ public final class IpUtil {
     public static String getLocalIpv4() {
         try {
             for (InetAddress addr : InetAddress.getAllByName(InetAddress.getLocalHost().getHostName())) {
-                if (addr instanceof Inet4Address) return addr.getHostAddress();
+                if (addr instanceof Inet4Address) {
+                    return addr.getHostAddress();
+                }
             }
         } catch (UnknownHostException ignored) {}
         return LOCALHOST_V4;
@@ -101,7 +109,9 @@ public final class IpUtil {
     public static String getLocalIpv6() {
         try {
             for (InetAddress addr : InetAddress.getAllByName(InetAddress.getLocalHost().getHostName())) {
-                if (addr instanceof Inet6Address) return addr.getHostAddress();
+                if (addr instanceof Inet6Address) {
+                    return addr.getHostAddress();
+                }
             }
         } catch (UnknownHostException ignored) {}
         return "::1";
@@ -109,7 +119,9 @@ public final class IpUtil {
 
     /** 判断IP是否在CIDR网段内（如 192.168.1.0/24） */
     public static boolean inCidr(String ip, String cidr) {
-        if (ip == null || cidr == null || !cidr.contains("/")) return false;
+        if (ip == null || cidr == null || !cidr.contains("/")) {
+            return false;
+        }
         try {
             String[] parts = cidr.split("/");
             long mask = -1L << (32 - Integer.parseInt(parts[1]));
@@ -122,14 +134,10 @@ public final class IpUtil {
     // ---- private ----
 
     /**
-     * 从请求中依次尝试获取指定 Header 的值，返回第一个非空非 unknown 的值
-     *
-     * @param request HTTP 请求
-     * @param names   候选 Header 名称列表
-     * @return 第一个有效 Header 值，均为无效时返回 null
+     * 从请求中依次尝试获取代理 Header 的值，返回第一个非空非 unknown 的值
      */
-    private static String tryHeader(HttpServletRequest request, String... names) {
-        for (String name : names) {
+    private static String tryHeader(HttpServletRequest request) {
+        for (String name : PROXY_HEADERS) {
             String value = request.getHeader(name);
             if (value != null && !value.isEmpty() && !UNKNOWN.equalsIgnoreCase(value)) {
                 return value;

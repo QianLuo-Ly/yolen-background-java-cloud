@@ -4,43 +4,50 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
+    <!-- ==================== 父工程 ==================== -->
     <parent>
         <groupId>com.yolen</groupId>
         <artifactId>yolen-cloud</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
+    <!-- ==================== 模块坐标 ==================== -->
     <artifactId>yolen-gateway</artifactId>
     <packaging>jar</packaging>
     <name>YoLen Gateway</name>
+    <description>网关模块：统一鉴权、路由转发、限流熔断</description>
 
+    <!-- ==================== 依赖（版本由父 pom 统一管理） ==================== -->
     <dependencies>
-        <!-- Gateway（Spring Cloud 2025.0+ 模块更名：server-webflux） -->
+        <!-- ===== 1. 网关（Spring Cloud 2025.0+ 模块更名：server-webflux） ===== -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-gateway-server-webflux</artifactId>
         </dependency>
-        <!-- Nacos 服务发现 -->
+
+        <!-- ===== 2. Nacos 服务治理（注册 + 配置） ===== -->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
         </dependency>
-        <!-- Nacos 配置中心 -->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>
             <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
         </dependency>
-        <!-- Spring Cloud LoadBalancer -->
+
+        <!-- ===== 3. 负载均衡 ===== -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-loadbalancer</artifactId>
         </dependency>
-        <!-- 公共模块 -->
+
+        <!-- ===== 4. 内部模块 ===== -->
         <dependency>
             <groupId>com.yolen</groupId>
             <artifactId>yolen-common</artifactId>
         </dependency>
-        <!-- Lombok -->
+
+        <!-- ===== 5. 工具库 ===== -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
@@ -48,6 +55,7 @@
         </dependency>
     </dependencies>
 
+    <!-- ==================== 构建 ==================== -->
     <build>
         <plugins>
             <plugin>
