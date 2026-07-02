@@ -14,12 +14,6 @@ server:
 logging:
   file:
     path: ./log/system
-  level:
-    com.alibaba.nacos: WARN
-    com.alibaba.cloud.nacos: WARN
-    org.apache.dubbo: ERROR
-    org.apache.catalina: WARN
-    io.micrometer: ERROR
 
 # Dubbo（覆盖 application.name）
 dubbo:

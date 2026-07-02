@@ -30,7 +30,7 @@ public class SpringDocConfig {
     @Value("${springdoc.info.contact-name:YoLen}")
     private String contactName;
 
-    @Value("${springdoc.info.contact-email:yolen@1079468778.com}")
+    @Value("${springdoc.info.contact-email:1079468778@qq.com}")
     private String contactEmail;
 
     /**

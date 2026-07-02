@@ -7,8 +7,6 @@ spring:
     import: classpath:application-common.yml,optional:nacos:yolen-auth.yaml
   application:
     name: yolen-auth
-  datasource:
-    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/yolen_cloud?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
   data:
     redis:
       host: ${REDIS_HOST:127.0.0.1}
@@ -26,12 +24,6 @@ server:
 logging:
   file:
     path: ./log/auth
-  level:
-    com.alibaba.nacos: WARN
-    com.alibaba.cloud.nacos: WARN
-    org.apache.dubbo: ERROR
-    org.apache.catalina: WARN
-    io.micrometer: ERROR
 
 # Dubbo（覆盖 application.name）
 dubbo:

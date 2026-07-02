@@ -56,7 +56,7 @@ public class FileUploadProperties {
     private List<String> allowedVideoExtensions = new ArrayList<>();
 
     /** 危险扩展名黑名单 */
-    private List<String> dangerousExtensions = List.of("exe", "sh", "bat", "cmd", "js", "jsp", "php", "asp");
+    private List<String> dangerousExtensions = new ArrayList<>();
 
     // ======== 便捷查询方法 ========
 

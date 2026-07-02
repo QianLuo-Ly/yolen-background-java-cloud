@@ -162,6 +162,15 @@ file:
       - avi
       - mov
 
+# 公共日志级别
+logging:
+  level:
+    com.alibaba.nacos: WARN
+    com.alibaba.cloud.nacos: WARN
+    org.apache.dubbo: ERROR
+    org.apache.catalina: WARN
+    io.micrometer: ERROR
+
 # Actuator 监控端点
 management:
   endpoints:
