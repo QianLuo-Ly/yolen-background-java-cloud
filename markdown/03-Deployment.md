@@ -1,5 +1,15 @@
 # 🚢 03-Deployment — 运维部署
 
+## ⚠️ 启动前必备
+
+**服务启动前必须按顺序完成以下三步，否则启动必报错：**
+
+1. **初始化数据库**：执行 `sql/init.sql`（建 `yolen_cloud` 库 + 建表 + admin/admin123 管理员等种子数据）
+2. **启动 Nacos**：`127.0.0.1:8848`（服务注册 & 配置中心）
+3. **启动 Redis**：`127.0.0.1:6379`（缓存 & 分布式锁，默认无密码）
+
+> 默认 MySQL 密码 `123456`，Redis 无密码。可通过环境变量 `MYSQL_PASSWORD` / `REDIS_PASSWORD` 覆盖。
+
 ## 📋 前置依赖
 
 部署前确保以下中间件已就绪：
@@ -13,8 +23,8 @@
 ## 🗄️ 数据库初始化
 
 ```bash
-# 执行统一初始化脚本（幂等，含建库 + 建表 + 种子数据）
-mysql -u root -p < sql/init.sql
+# 执行统一初始化脚本（幂等，单库 yolen_cloud + 建表 + 种子数据）
+mysql -u root -p123456 < sql/init.sql
 
 # 种子数据：admin/admin123 管理员、admin 角色、20 条菜单树、角色-菜单关联
 ```
@@ -85,11 +95,16 @@ java -Xms256m -Xmx512m \
 
 ### 📋 Nacos 配置管理
 
-在 Nacos 控制台创建配置：
+`nacos-config/` 目录下有 4 个配置文件，需导入 Nacos 控制台：
 
-- **Data ID**：`yolen-auth.yaml`
-- **Group**：`DEFAULT_GROUP`
-- **内容**：可覆盖数据源、Redis 等环境敏感配置
+| Data ID | Group | 用途 |
+|---------|-------|------|
+| `yolen-common.yaml` | DEFAULT_GROUP | 全服务共享配置（数据库、Druid、MyBatis-Plus、JWT、BCrypt、安全白名单、Dubbo、API 文档等） |
+| `yolen-gateway.yaml` | DEFAULT_GROUP | 网关专属（路由规则、跨域、鉴权白名单、过滤器顺序） |
+| `yolen-auth.yaml` | DEFAULT_GROUP | 认证服务专属（Redis、Dubbo 应用名、安全白名单 `/login`） |
+| `yolen-system.yaml` | DEFAULT_GROUP | 系统服务专属（Dubbo 应用名） |
+
+> Nacos 配置通过 `spring.config.import: optional:nacos:{dataId}` 引入。本地启动时 Nacos 为 optional，缺失不影响启动。
 
 ## 📝 日志
 

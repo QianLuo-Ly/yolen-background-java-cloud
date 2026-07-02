@@ -41,14 +41,18 @@ yolen-api ◄──────── yolen-auth (RPC 实现)
 
 ## 🚀 启动顺序
 
+> ⚠️ **启动前必须先准备好以下基础设施**，否则服务会启动失败。
+
 ```
-1. Nacos      (127.0.0.1:8848)
-2. MySQL      (127.0.0.1:3306)
-3. Redis      (127.0.0.1:6379)
+1. MySQL      → 先执行 sql/init.sql 建库建表 + 种子数据
+2. Nacos      → 127.0.0.1:8848（服务注册 & 配置中心）
+3. Redis      → 127.0.0.1:6379（缓存 & 分布式锁）
 4. yolen-gateway  → :8080
-5. yolen-auth     → :9001  (依赖 MySQL + Redis)
-6. yolen-system   → :9002  (依赖 MySQL)
+5. yolen-auth     → :9001（依赖 MySQL + Redis）
+6. yolen-system   → :9002（依赖 MySQL）
 ```
+
+> 默认 MySQL 密码为 `123456`，可通过 `MYSQL_PASSWORD` 环境变量覆盖。默认 Redis 无密码。
 
 ## 📁 包结构规范
 

@@ -2,6 +2,18 @@
 
 ---
 
+## v1.1.0 `2026-07-02`
+
+- 🗄️ 数据库合并：`yolen_auth` + `yolen_system` 合并为单库 `yolen_cloud`，统一由 `sql/init.sql` 管理
+- ⚙️ 配置集中化：`datasource.url/username/password/driver`、`jwt`、`mybatis-plus.type-enums-package` 等公共配置提取到 `application-common.yml` / `yolen-common.yaml`
+- 🔧 网关适配 Spring Cloud 2025.0+：网关 starter 更名 `spring-cloud-starter-gateway-server-webflux`，属性前缀迁移至 `spring.cloud.gateway.server.webflux.*`
+- 🔌 Nacos 配置导入机制适配：`spring.config.import: optional:nacos:{dataId}` 显式声明（Spring Cloud 2025.0+）
+- 🔍 网关排除不必要自动配置：DataSource、MyBatis-Plus、Druid、Redis、Security 等非网关所需组件
+- 🐛 修复 Redisson 空密码 AUTH 错误（`${REDIS_PASSWORD:}` 空默认值注释为可选）
+- 🐛 修复 yolen-auth 缺失 `mysql-connector-j` 依赖导致 Druid 驱动加载失败
+- 📚 部署文档新增启动前必备步骤（MySQL 初始化 → Nacos → Redis）和服务启动顺序
+- 📋 Nacos 配置文件体系完善：4 个 dataId（`yolen-common/gateway/auth/system.yaml`）各司其职
+
 ## v1.0.0 `2026-07-01`
 
 - 🎉 项目骨架：Java 17 + Spring Boot 3.5 + Spring Cloud 2025 + Spring Cloud Alibaba 2025 微服务分布式架构

@@ -9,16 +9,15 @@ graph TB
     Auth["🔐 yolen-auth :9001<br/>登录认证 / Token 管理"]
     System["⚙️ yolen-system :9002<br/>菜单 / 角色 / 权限管理"]
     Nacos["📋 Nacos :8848<br/>注册中心 & 配置中心"]
-    MySQL_Auth[("🗄️ MySQL<br/>yolen_auth")]
-    MySQL_System[("🗄️ MySQL<br/>yolen_system")]
+    MySQL[("🗄️ MySQL<br/>yolen_cloud")]
     Redis[("⚡ Redis :6379<br/>缓存 / 分布式锁")]
 
     Client -->|"HTTP 请求"| Gateway
     Gateway -->|"/auth/**"| Auth
     Gateway -->|"/system/**"| System
     Auth <-->|"Dubbo RPC"| System
-    Auth --> MySQL_Auth
-    System --> MySQL_System
+    Auth --> MySQL
+    System --> MySQL
     Auth --> Redis
     System --> Redis
     Gateway -.->|"服务发现"| Nacos
@@ -109,9 +108,7 @@ sequenceDiagram
 
 > 数据库初始化由单一脚本 `sql/init.sql` 统一管理（幂等可重复执行），含建库 + 建表 + 种子数据。
 
-**yolen_auth（认证库）**：`sys_user`（含 admin/admin123 管理员） + `sys_audit_log`（操作审计）
-
-**yolen_system（系统库）**：`sys_menu`（含 20 条种子菜单树） + `sys_role`（含 admin 角色） + `sys_user_role` + `sys_role_menu`
+所有表统一在 **yolen_cloud** 单库下：`sys_user`（用户，admin/admin123 管理员）+ `sys_audit_log`（审计）+ `sys_menu`（20 条菜单树）+ `sys_role`（admin 角色）+ `sys_user_role` + `sys_role_menu`
 
 ```mermaid
 erDiagram
@@ -163,10 +160,14 @@ erDiagram
 
 ## ⚙️ 配置分层
 
-- 🔹 **bootstrap / Nacos 远程配置**：共享配置、环境相关
-- 🔸 **application.yml 本地配置**：端口、数据源、JWT 密钥、Dubbo 注册地址
+三层配置体系，公共项集中管理，各服务只保留独有内容：
+
+- 🔹 **`application-common.yml` / `yolen-common.yaml`（公共层）**：数据库连接、MyBatis-Plus、Druid、JWT、BCrypt、安全白名单默认值、Dubbo 注册、API 文档等
+- 🔸 **`application.yml` / 服务专属 Nacos 配置**：端口、日志路径、Redis、Dubbo 应用名、自定义安全白名单等独有内容
 - 🟢 **`@ConfigurationProperties`**：`JwtProperties`、`CacheProperties`、`FileUploadProperties`
 - 🟠 **`@Value`**：白名单列表、慢SQL阈值、BCrypt强度等可变参数
+
+> Nacos 配置导入格式：`spring.config.import: optional:nacos:{dataId}`（Spring Cloud 2025.0+ 要求显式声明 dataId）
 
 ---
 
