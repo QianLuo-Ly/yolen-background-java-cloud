@@ -1,7 +1,8 @@
 package com.yolen.gateway.filter;
 
+import com.yolen.gateway.config.GatewayProperties;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
@@ -30,7 +31,10 @@ import java.util.regex.Pattern;
  **/
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class XssFilter implements GlobalFilter, Ordered {
+
+    private final GatewayProperties gatewayProperties;
 
     /** 匹配 <script>...</script> 标签（大小写不敏感） */
     private static final Pattern SCRIPT_TAG = Pattern.compile("<\\s*script[^>]*>.*?</\\s*script[^>]*>",
@@ -52,12 +56,9 @@ public class XssFilter implements GlobalFilter, Ordered {
     private static final Pattern EXPRESSION = Pattern.compile("\\bexpression\\s*\\(",
             Pattern.CASE_INSENSITIVE);
 
-    @Value("${gateway.filter.xss-order:-150}")
-    private int xssOrder;
-
     @Override
     public int getOrder() {
-        return xssOrder;
+        return gatewayProperties.getFilter().getXssOrder();
     }
 
     @Override

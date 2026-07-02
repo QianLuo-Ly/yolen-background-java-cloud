@@ -1,7 +1,8 @@
 package com.yolen.common.core.util;
 
 import cn.hutool.crypto.digest.BCrypt;
-import org.springframework.beans.factory.annotation.Value;
+import com.yolen.common.core.config.BCryptProperties;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
@@ -10,13 +11,16 @@ import org.springframework.stereotype.Component;
  * @Describe: BCrypt密码工具 — 实例方法读 yml 中 bcrypt.strength 配置，静态方法保持独立可用
  **/
 @Component
+@RequiredArgsConstructor
 public class BCryptUtil {
 
     private static int staticStrength = 12;
 
-    @Value("${bcrypt.strength:12}")
-    public void setStrength(int strength) {
-        BCryptUtil.staticStrength = strength;
+    private final BCryptProperties bcryptProperties;
+
+    @jakarta.annotation.PostConstruct
+    void initStrength() {
+        staticStrength = bcryptProperties.getStrength();
     }
 
     /**

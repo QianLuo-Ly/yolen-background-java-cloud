@@ -61,18 +61,7 @@ jwt:
   expire: 604800000
   algorithm: HmacSHA256
 
-# 白名单（无需鉴权）
-auth:
-  white-list:
-    - /auth/login
-    - /auth/register
-    - /auth/captcha
-    - /swagger-ui.html
-    - /swagger-ui/
-    - /v3/
-    - /webjars/
-
-# 过滤器配置
+# 网关过滤器 + 白名单配置
 gateway:
   filter:
     auth-order: -100
@@ -87,6 +76,14 @@ gateway:
       - .css
       - .png
       - .jpg
+  white-list:
+    - /auth/login
+    - /auth/register
+    - /auth/captcha
+    - /swagger-ui.html
+    - /swagger-ui/
+    - /v3/
+    - /webjars/
 
 # Actuator 监控（Gateway 专属端点）
 management:

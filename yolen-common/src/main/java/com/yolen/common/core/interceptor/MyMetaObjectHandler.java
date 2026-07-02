@@ -1,11 +1,12 @@
 package com.yolen.common.core.interceptor;
 
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
+import com.yolen.common.core.config.AuditProperties;
 import com.yolen.common.core.util.DateUtils;
 import com.yolen.common.core.util.RequestUtil;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.reflection.MetaObject;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -17,7 +18,10 @@ import java.time.LocalDateTime;
  **/
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class MyMetaObjectHandler implements MetaObjectHandler {
+
+    private final AuditProperties auditProperties;
 
     /** 插入时自动填充：创建时间、更新时间、创建人、更新人 */
     @Override
@@ -35,9 +39,6 @@ public class MyMetaObjectHandler implements MetaObjectHandler {
         this.strictUpdateFill(metaObject, "updateBy", String.class, getCurrentUser());
     }
 
-    @Value("${audit.default-operator:system}")
-    private String defaultOperator;
-
     /**
      * 获取当前操作人：优先从请求头取用户名，未登录时使用配置的默认操作人
      *
@@ -45,6 +46,6 @@ public class MyMetaObjectHandler implements MetaObjectHandler {
      */
     private String getCurrentUser() {
         String username = RequestUtil.getCurrentUsername();
-        return username != null ? username : defaultOperator;
+        return username != null ? username : auditProperties.getDefaultOperator();
     }
 }

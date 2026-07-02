@@ -1,5 +1,6 @@
 package com.yolen.common.core.interceptor;
 
+import com.yolen.common.core.config.AuditProperties;
 import com.yolen.common.core.entity.SysAuditLogEntity;
 import com.yolen.common.core.mapper.SysAuditLogMapper;
 import com.yolen.common.core.util.DateUtils;
@@ -8,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.executor.Executor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
-import org.springframework.beans.factory.annotation.Value;
 import org.apache.ibatis.mapping.MappedStatement;
 import org.apache.ibatis.mapping.SqlCommandType;
 import org.apache.ibatis.plugin.Interceptor;
@@ -31,8 +31,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class AuditLogInterceptor implements Interceptor {
 
-    @Value("${audit.default-operator:system}")
-    private String defaultOperator;
+    private final AuditProperties auditProperties;
 
     private static final String AUDIT_LOG_TABLE_NAME = SysAuditLogEntity.class.getSimpleName();
 
@@ -102,7 +101,7 @@ public class AuditLogInterceptor implements Interceptor {
             log.setParams(args[1] != null ? args[1].toString() : "");
             log.setCostMs(cost);
             log.setOperator(RequestUtil.getCurrentUsername() != null
-                    ? RequestUtil.getCurrentUsername() : defaultOperator);
+                    ? RequestUtil.getCurrentUsername() : auditProperties.getDefaultOperator());
             log.setRequestUrl(RequestUtil.getRequestUri());
             mapper.insert(log);
         } catch (Exception e) {

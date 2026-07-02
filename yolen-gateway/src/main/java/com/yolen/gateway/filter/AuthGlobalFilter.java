@@ -5,9 +5,9 @@ import com.yolen.common.core.enums.ResultCodeEnum;
 import com.yolen.common.core.util.JsonUtil;
 import com.yolen.common.core.util.JwtUtil;
 import com.yolen.common.core.util.RequestUtil;
+import com.yolen.gateway.config.GatewayProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
@@ -36,12 +36,7 @@ import java.util.List;
 public class AuthGlobalFilter implements GlobalFilter, Ordered {
 
     private final JwtUtil jwtUtil;
-
-    @Value("${auth.white-list:/auth/login,/auth/register,/auth/captcha,/swagger-ui.html,/swagger-ui/,/v3/,/webjars/}")
-    private List<String> whiteList;
-
-    @Value("${gateway.filter.auth-order:-100}")
-    private int authOrder;
+    private final GatewayProperties gatewayProperties;
 
     /**
      * 过滤器执行优先级<br/>
@@ -51,7 +46,7 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
      */
     @Override
     public int getOrder() {
-        return authOrder;
+        return gatewayProperties.getFilter().getAuthOrder();
     }
 
     /**
@@ -103,7 +98,7 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
      * @return true 在白名单内
      */
     private boolean isWhiteListed(String path) {
-        return whiteList.stream().anyMatch(path::startsWith);
+        return gatewayProperties.getWhiteList().stream().anyMatch(path::startsWith);
     }
 
     /**

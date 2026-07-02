@@ -1,7 +1,9 @@
 package com.yolen.common.core.interceptor;
 
+import com.yolen.common.core.config.SlowSqlProperties;
 import com.yolen.common.core.util.DateUtils;
 import com.yolen.common.core.util.RequestUtil;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.executor.statement.StatementHandler;
 import org.apache.ibatis.plugin.Interceptor;
@@ -9,7 +11,6 @@ import org.apache.ibatis.plugin.Intercepts;
 import org.apache.ibatis.plugin.Invocation;
 import org.apache.ibatis.plugin.Signature;
 import org.apache.ibatis.session.ResultHandler;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.sql.Statement;
@@ -21,6 +22,7 @@ import java.sql.Statement;
  **/
 @Slf4j
 @Component
+@RequiredArgsConstructor
 @Intercepts({
         @Signature(type = StatementHandler.class, method = "query", args = {Statement.class, ResultHandler.class}),
         @Signature(type = StatementHandler.class, method = "update", args = {Statement.class}),
@@ -28,8 +30,7 @@ import java.sql.Statement;
 })
 public class SlowSqlInterceptor implements Interceptor {
 
-    @Value("${sql.slow-threshold-ms:1500}")
-    private long thresholdMs;
+    private final SlowSqlProperties slowSqlProperties;
 
     /** 拦截SQL执行，超过阈值则记录慢查询日志 */
     @Override
@@ -38,7 +39,7 @@ public class SlowSqlInterceptor implements Interceptor {
         Object result = invocation.proceed();
         long cost = DateUtils.elapsedMillis(start);
 
-        if (cost >= thresholdMs) {
+        if (cost >= slowSqlProperties.getSlowThresholdMs()) {
             StatementHandler handler = (StatementHandler) invocation.getTarget();
             String sql = handler.getBoundSql().getSql().replaceAll("\\s+", " ");
             String params = handler.getBoundSql().getParameterObject() != null
@@ -55,7 +56,7 @@ public class SlowSqlInterceptor implements Interceptor {
                             ║ 执行SQL : {}
                             ║ 参数    : {}
                             ╚══════════════════════════════════════════════════════════════╝""",
-                    url, cost, thresholdMs, sql, params);
+                    url, cost, slowSqlProperties.getSlowThresholdMs(), sql, params);
         }
         return result;
     }

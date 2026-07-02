@@ -45,18 +45,7 @@ spring:
               filters:
                 - StripPrefix=1
 
-# ========== 白名单（无需鉴权路径） ==========
-auth:
-  white-list:
-    - /auth/login
-    - /auth/register
-    - /auth/captcha
-    - /swagger-ui.html
-    - /swagger-ui/
-    - /v3/
-    - /webjars/
-
-# ========== 过滤器配置 ==========
+# ========== 网关过滤器 + 白名单配置 ==========
 gateway:
   filter:
     auth-order: -100
@@ -71,6 +60,14 @@ gateway:
       - .css
       - .png
       - .jpg
+  white-list:
+    - /auth/login
+    - /auth/register
+    - /auth/captcha
+    - /swagger-ui.html
+    - /swagger-ui/
+    - /v3/
+    - /webjars/
 
 # ========== JWT 认证（网关层校验 Token） ==========
 jwt:

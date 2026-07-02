@@ -1,7 +1,8 @@
 package com.yolen.gateway.filter;
 
+import com.yolen.gateway.config.GatewayProperties;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
@@ -22,22 +23,16 @@ import java.util.List;
  **/
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class AccessLogFilter implements GlobalFilter, Ordered {
 
     private static final String START_TIME_ATTR = "accessLogStartTime";
 
-    @Value("${gateway.filter.access-log-order:-190}")
-    private int accessLogOrder;
-
-    @Value("${gateway.access-log.skip-paths:/actuator}")
-    private List<String> skipPaths;
-
-    @Value("${gateway.access-log.skip-extensions:.ico,.js,.css,.png,.jpg}")
-    private List<String> skipExtensions;
+    private final GatewayProperties gatewayProperties;
 
     @Override
     public int getOrder() {
-        return accessLogOrder;
+        return gatewayProperties.getFilter().getAccessLogOrder();
     }
 
     @Override
@@ -98,12 +93,12 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
      * 静态资源、健康检查等无需记录
      */
     private boolean shouldSkip(String path) {
-        for (String skipPath : skipPaths) {
+        for (String skipPath : gatewayProperties.getAccessLog().getSkipPaths()) {
             if (path.startsWith(skipPath)) {
                 return true;
             }
         }
-        for (String ext : skipExtensions) {
+        for (String ext : gatewayProperties.getAccessLog().getSkipExtensions()) {
             if (path.endsWith(ext)) {
                 return true;
             }
