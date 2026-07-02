@@ -25,6 +25,12 @@
             <artifactId>spring-cloud-starter-gateway-server-webflux</artifactId>
         </dependency>
 
+        <!-- ===== 1.1 gRPC Netty 补充依赖（Nacos 传递引入 grpc-api，补齐 grpc-netty 防止 NoClassDefFoundError） ===== -->
+        <dependency>
+            <groupId>io.grpc</groupId>
+            <artifactId>grpc-netty</artifactId>
+        </dependency>
+
         <!-- ===== 2. Nacos 服务治理（注册 + 配置） ===== -->
         <dependency>
             <groupId>com.alibaba.cloud</groupId>

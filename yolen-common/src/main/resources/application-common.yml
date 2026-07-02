@@ -121,7 +121,7 @@ springdoc:
     version: 1.0.0
     description: YoLen 分布式微服务后台接口文档
     contact-name: YoLen
-    contact-email: yolen@1079468778.com
+    contact-email: 1079468778@qq.com
 
 # 文件上传配置
 file:
