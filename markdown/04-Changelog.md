@@ -24,6 +24,8 @@
 - 🐛 修复 Gateway Bean 命名冲突：`GatewayProperties` 与 Spring Cloud Gateway 内置同名 Bean 冲突，指定 `@Component("yolenGatewayProperties")` 避让
 - 🐛 压制 Nacos 客户端日志：Gateway 模块补充 `com.alibaba.nacos: WARN` 日志级别配置
 - 📊 全局异常处理日志优化：统一异常日志输出格式
+- 🔐 安全白名单配置独立化：`security.ignore-paths` 从 `application-common.yml` 移除，改由各服务 `application.yml` 独立定义（Spring Boot 3.5 `spring.config.import` 导入配置优先级高于主配置，导致 common 的白名单覆盖服务专属的）
+- 🔧 SecurityConfig 适配 Spring Security 6.5+：废弃的 `AntPathRequestMatcher` 替换为 `PathPatternRequestMatcher`（`org.springframework.security.web.servlet.util.matcher` 包）
 
 ## v1.0.0 `2026-07-01`
 

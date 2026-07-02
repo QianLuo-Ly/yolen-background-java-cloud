@@ -1,6 +1,5 @@
 package com.yolen.common.core.interceptor;
 
-import com.yolen.common.core.config.AuditProperties;
 import com.yolen.common.core.entity.SysAuditLogEntity;
 import com.yolen.common.core.mapper.SysAuditLogMapper;
 import com.yolen.common.core.util.DateUtils;
@@ -31,8 +30,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class AuditLogInterceptor implements Interceptor {
 
-    private final AuditProperties auditProperties;
-
+    private static final String DEFAULT_OPERATOR = "system";
     private static final String AUDIT_LOG_TABLE_NAME = SysAuditLogEntity.class.getSimpleName();
 
     private final SysAuditLogMapper sysAuditLogMapper;
@@ -101,7 +99,7 @@ public class AuditLogInterceptor implements Interceptor {
             log.setParams(args[1] != null ? args[1].toString() : "");
             log.setCostMs(cost);
             log.setOperator(RequestUtil.getCurrentUsername() != null
-                    ? RequestUtil.getCurrentUsername() : auditProperties.getDefaultOperator());
+                    ? RequestUtil.getCurrentUsername() : DEFAULT_OPERATOR);
             log.setRequestUrl(RequestUtil.getRequestUri());
             mapper.insert(log);
         } catch (Exception e) {

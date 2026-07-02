@@ -19,3 +19,11 @@ logging:
 dubbo:
   application:
     name: yolen-system
+
+# 安全白名单（无需认证即可访问的路径）
+security:
+  ignore-paths:
+    - /swagger-ui.html
+    - /swagger-ui/**
+    - /v3/**
+    - /webjars/**

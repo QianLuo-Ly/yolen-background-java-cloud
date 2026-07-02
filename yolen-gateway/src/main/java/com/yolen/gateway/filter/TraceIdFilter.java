@@ -1,8 +1,6 @@
 package com.yolen.gateway.filter;
 
 import com.yolen.common.core.util.StringUtils;
-import com.yolen.gateway.config.GatewayProperties;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
@@ -22,16 +20,13 @@ import reactor.core.publisher.Mono;
  **/
 @Slf4j
 @Component
-@RequiredArgsConstructor
 public class TraceIdFilter implements GlobalFilter, Ordered {
 
     public static final String TRACE_ID_HEADER = "X-Trace-Id";
 
-    private final GatewayProperties gatewayProperties;
-
     @Override
     public int getOrder() {
-        return gatewayProperties.getFilter().getTraceIdOrder();
+        return -200;
     }
 
     @Override

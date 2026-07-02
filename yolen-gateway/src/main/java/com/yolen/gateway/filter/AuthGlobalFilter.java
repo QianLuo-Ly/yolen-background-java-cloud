@@ -45,7 +45,7 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
      */
     @Override
     public int getOrder() {
-        return gatewayProperties.getFilter().getAuthOrder();
+        return -100;
     }
 
     /**

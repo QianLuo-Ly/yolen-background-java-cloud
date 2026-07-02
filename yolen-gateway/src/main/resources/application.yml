@@ -61,13 +61,8 @@ jwt:
   expire: 604800000
   algorithm: HmacSHA256
 
-# 网关过滤器 + 白名单配置
+# 网关白名单 + 访问日志
 gateway:
-  filter:
-    trace-id-order: -200
-    access-log-order: -190
-    xss-order: -150
-    auth-order: -100
   access-log:
     skip-paths:
       - /actuator

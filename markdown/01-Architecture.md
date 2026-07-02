@@ -162,8 +162,8 @@ erDiagram
 
 三层配置体系，公共项集中管理，各服务只保留独有内容：
 
-- 🔹 **`application-common.yml` / `yolen-common.yaml`（公共层）**：数据库连接、MyBatis-Plus、Druid、JWT、BCrypt、安全白名单默认值、Dubbo 注册、API 文档等
-- 🔸 **`application.yml` / 服务专属 Nacos 配置**：端口、日志路径、Redis、Dubbo 应用名、自定义安全白名单等独有内容
+- 🔹 **`application-common.yml` / `yolen-common.yaml`（公共层）**：数据库连接、MyBatis-Plus、Druid、JWT、BCrypt、Dubbo 注册、API 文档等
+- 🔸 **`application.yml` / 服务专属 Nacos 配置**：端口、日志路径、Redis、Dubbo 应用名、安全白名单等服务独有内容
 - 🟢 **`@ConfigurationProperties`**：`JwtProperties`、`CacheProperties`、`FileUploadProperties`、`AuditProperties`、`SlowSqlProperties`、`BCryptProperties`、`SecurityProperties`、`GatewayProperties`
 
 > Nacos 配置导入格式：`spring.config.import: optional:nacos:{dataId}`（Spring Cloud 2025.0+ 要求显式声明 dataId）

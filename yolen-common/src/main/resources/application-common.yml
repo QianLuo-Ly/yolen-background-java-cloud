@@ -59,42 +59,15 @@ mybatis-plus:
       logic-delete-value: 1
       logic-not-delete-value: 0
 
-# 缓存 Key 前缀
-cache:
-  token-key: "auth:token:"
-  perms-key: "auth:perms:"
-
-# 操作审计
-audit:
-  default-operator: system
-
 # 慢 SQL 阈值（毫秒）
 sql:
   slow-threshold-ms: 1500
-
-# BCrypt 密码编码强度
-bcrypt:
-  strength: 12
 
 # JWT 认证
 jwt:
   secret: ${JWT_SECRET:YoLen2024SecretKeyForJwtTokenGenerationMustBeLongEnough}
   expire: 604800000
   algorithm: HmacSHA256
-
-# 安全白名单（默认值，各模块可按需覆盖）
-security:
-  ignore-paths:
-    - /swagger-ui.html
-    - /swagger-ui/**
-    - /v3/**
-    - /webjars/**
-
-# OkHttp3 HTTP 客户端超时（秒）
-okhttp:
-  connect-timeout: 10
-  read-timeout: 30
-  write-timeout: 30
 
 # Dubbo RPC 基础配置（各模块需覆盖 application.name）
 dubbo:
@@ -161,6 +134,15 @@ file:
       - mp4
       - avi
       - mov
+    dangerous-extensions:
+      - exe
+      - sh
+      - bat
+      - cmd
+      - js
+      - jsp
+      - php
+      - asp
 
 # 公共日志级别
 logging:

@@ -86,12 +86,12 @@ java -Xms256m -Xmx512m \
 
 ## ⚙️ 配置覆盖
 
-配置文件优先级（由高到低）：
+配置文件优先级（由高到低，注意 Spring Boot 3.5+ `spring.config.import` 导入的配置优先级**高于**主配置文件）：
 
 1. **命令行参数** `--server.port=9001`
-2. **Nacos 远程配置** `yolen-auth.yaml`（Data ID = 服务名 + `-` + profile + `.yaml`）
-3. **本地 `application.yml`**（各模块独有配置）
-4. **`application-common.yml`**（yolen-common 资源目录，Nacos/MyBatis-Plus/Dubbo/文件上传等公共配置）
+2. **Nacos 远程配置** `yolen-{service}.yaml`（Data ID = 服务名 + `.yaml`）
+3. **`application-common.yml`**（yolen-common 资源目录，通过 `spring.config.import` 导入，优先级高于本地 application.yml）
+4. **本地 `application.yml`**（各模块独有配置，优先级最低）
 
 ### 📋 Nacos 配置管理
 
@@ -99,10 +99,10 @@ java -Xms256m -Xmx512m \
 
 | Data ID | Group | 用途 |
 |---------|-------|------|
-| `yolen-common.yaml` | DEFAULT_GROUP | 全服务共享配置（数据库、Druid、MyBatis-Plus、JWT、BCrypt、安全白名单、Dubbo、API 文档等） |
+| `yolen-common.yaml` | DEFAULT_GROUP | 全服务共享配置（数据库、Druid、MyBatis-Plus、JWT、BCrypt、Dubbo、API 文档等） |
 | `yolen-gateway.yaml` | DEFAULT_GROUP | 网关专属（路由规则、跨域、鉴权白名单、过滤器顺序） |
 | `yolen-auth.yaml` | DEFAULT_GROUP | 认证服务专属（Redis、Dubbo 应用名、安全白名单 `/login`） |
-| `yolen-system.yaml` | DEFAULT_GROUP | 系统服务专属（Dubbo 应用名） |
+| `yolen-system.yaml` | DEFAULT_GROUP | 系统服务专属（Dubbo 应用名、安全白名单） |
 
 > Nacos 配置通过 `spring.config.import: optional:nacos:{dataId}` 引入。本地启动时 Nacos 为 optional，缺失不影响启动。
 

@@ -1,46 +1,26 @@
 package com.yolen.common.core.util;
 
 import cn.hutool.crypto.digest.BCrypt;
-import com.yolen.common.core.config.BCryptProperties;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
 
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: BCrypt密码工具 — 实例方法读 yml 中 bcrypt.strength 配置，静态方法保持独立可用
+ * @Describe: BCrypt密码工具 — 加密强度固定为 12（安全常量，修改会导致已有密码失效）
  **/
-@Component
-@RequiredArgsConstructor
-public class BCryptUtil {
+public final class BCryptUtil {
 
-    private static int staticStrength = 12;
+    private static final int STRENGTH = 12;
 
-    private final BCryptProperties bcryptProperties;
-
-    @jakarta.annotation.PostConstruct
-    void initStrength() {
-        staticStrength = bcryptProperties.getStrength();
-    }
+    private BCryptUtil() {}
 
     /**
-     * BCrypt 加密明文密码（实例方法，使用 yml 中 bcrypt.strength 配置）
-     *
-     * @param rawPassword 明文密码
-     * @return 加密后的密文
-     */
-    public String encodeInstance(String rawPassword) {
-        return BCrypt.hashpw(rawPassword, BCrypt.gensalt(staticStrength));
-    }
-
-    /**
-     * BCrypt 加密明文密码（静态方法，使用默认或 yml 注入的强度）
+     * BCrypt 加密明文密码
      *
      * @param rawPassword 明文密码
      * @return 加密后的密文
      */
     public static String encode(String rawPassword) {
-        return BCrypt.hashpw(rawPassword, BCrypt.gensalt(staticStrength));
+        return BCrypt.hashpw(rawPassword, BCrypt.gensalt(STRENGTH));
     }
 
     /**

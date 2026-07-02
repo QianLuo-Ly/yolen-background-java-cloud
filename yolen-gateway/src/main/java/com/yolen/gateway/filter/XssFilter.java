@@ -58,7 +58,7 @@ public class XssFilter implements GlobalFilter, Ordered {
 
     @Override
     public int getOrder() {
-        return gatewayProperties.getFilter().getXssOrder();
+        return -150;
     }
 
     @Override

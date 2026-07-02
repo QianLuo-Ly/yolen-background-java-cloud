@@ -32,7 +32,7 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
 
     @Override
     public int getOrder() {
-        return gatewayProperties.getFilter().getAccessLogOrder();
+        return -190;
     }
 
     @Override
