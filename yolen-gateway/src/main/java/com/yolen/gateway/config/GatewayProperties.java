@@ -28,12 +28,14 @@ public class GatewayProperties {
 
     @Data
     public static class FilterOrders {
-        /** 鉴权过滤器优先级 */
-        private int authOrder = -100;
-        /** XSS过滤器优先级 */
-        private int xssOrder = -150;
+        /** 链路追踪过滤器优先级 */
+        private int traceIdOrder = -200;
         /** 访问日志过滤器优先级 */
         private int accessLogOrder = -190;
+        /** XSS过滤器优先级 */
+        private int xssOrder = -150;
+        /** 鉴权过滤器优先级 */
+        private int authOrder = -100;
     }
 
     @Data
