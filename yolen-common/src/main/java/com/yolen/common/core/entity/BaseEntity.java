@@ -3,6 +3,7 @@ package com.yolen.common.core.entity;
 import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableLogic;
+import com.yolen.common.core.enums.DeletedEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -35,5 +36,5 @@ public abstract class BaseEntity implements Serializable {
 
     @Schema(description = "逻辑删除 0=正常 1=删除")
     @TableLogic
-    private Integer deleted;
+    private DeletedEnum deleted;
 }
