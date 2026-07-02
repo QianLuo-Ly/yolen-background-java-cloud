@@ -27,7 +27,7 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
     /** 认证服务白名单路径（无需 JWT 即可访问） */
-    @Value("${security.ignore-paths:/login,/doc.html,/v3/**,/swagger-ui/**,/webjars/**}")
+    @Value("${security.ignore-paths:/login,/swagger-ui.html,/swagger-ui/**,/v3/**,/webjars/**}")
     private List<String> ignorePaths;
 
     @Bean

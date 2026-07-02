@@ -7,6 +7,7 @@ import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
+import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.server.ServerWebExchange;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -119,7 +120,7 @@ public class XssFilter implements GlobalFilter, Ordered {
     }
 
     private static MultiValueMap<String, String> mapToMultiValueMap(Map<String, String> map) {
-        org.springframework.util.LinkedMultiValueMap<String, String> result = new org.springframework.util.LinkedMultiValueMap<>();
+        LinkedMultiValueMap<String, String> result = new LinkedMultiValueMap<>();
         map.forEach(result::add);
         return result;
     }

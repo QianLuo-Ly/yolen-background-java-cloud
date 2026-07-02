@@ -14,10 +14,10 @@ import lombok.Data;
 public class AuthLoginDTO {
 
     @NotBlank
-    @Schema(description = "用户名", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "用户名", example = "admin", requiredMode = Schema.RequiredMode.REQUIRED)
     private String username;
 
     @NotBlank
-    @Schema(description = "密码", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "密码", example = "admin123", requiredMode = Schema.RequiredMode.REQUIRED)
     private String password;
 }

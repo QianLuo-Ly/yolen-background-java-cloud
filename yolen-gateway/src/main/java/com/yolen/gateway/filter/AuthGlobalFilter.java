@@ -37,7 +37,7 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
 
     private final JwtUtil jwtUtil;
 
-    @Value("${auth.white-list:/auth/login,/auth/register,/auth/captcha}")
+    @Value("${auth.white-list:/auth/login,/auth/register,/auth/captcha,/swagger-ui.html,/swagger-ui/,/v3/,/webjars/}")
     private List<String> whiteList;
 
     @Value("${gateway.filter.auth-order:-100}")

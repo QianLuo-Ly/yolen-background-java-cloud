@@ -7,11 +7,12 @@ spring:
     import: classpath:application-common.yml,optional:nacos:yolen-auth.yaml
   application:
     name: yolen-auth
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/yolen_cloud?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
   data:
     redis:
       host: ${REDIS_HOST:127.0.0.1}
       port: ${REDIS_PORT:6379}
-      # password: ${REDIS_PASSWORD:}  # 如果 Redis 有密码请取消注释并设置环境变量
       timeout: 3000ms
       lettuce:
         pool:
@@ -25,6 +26,12 @@ server:
 logging:
   file:
     path: ./log/auth
+  level:
+    com.alibaba.nacos: WARN
+    com.alibaba.cloud.nacos: WARN
+    org.apache.dubbo: ERROR
+    org.apache.catalina: WARN
+    io.micrometer: ERROR
 
 # Dubbo（覆盖 application.name）
 dubbo:
@@ -35,7 +42,7 @@ dubbo:
 security:
   ignore-paths:
     - /login
-    - /doc.html
-    - /v3/**
+    - /swagger-ui.html
     - /swagger-ui/**
+    - /v3/**
     - /webjars/**

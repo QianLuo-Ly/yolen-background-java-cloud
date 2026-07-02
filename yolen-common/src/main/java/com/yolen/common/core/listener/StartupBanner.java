@@ -29,8 +29,8 @@ public class StartupBanner implements ApplicationListener<ApplicationReadyEvent>
         String port = env.getProperty("server.port", env.getProperty("local.server.port", "?"));
         long uptime = ManagementFactory.getRuntimeMXBean().getUptime();
         String time = DateUtils.formatUptime(uptime);
-        String docPath = env.getProperty("springdoc.swagger-ui.path", "/doc.html");
-        String docUrl = "http://localhost:" + port + docPath;
+        boolean isReactive = "reactive".equalsIgnoreCase(env.getProperty("spring.main.web-application-type"));
+        String docUrl = isReactive ? "无" : "http://localhost:" + port + env.getProperty("springdoc.swagger-ui.path", "/swagger-ui.html");
 
         log.info("""
                         

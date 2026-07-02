@@ -1,8 +1,11 @@
 package com.yolen.common.core.config;
 
+import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -31,7 +34,8 @@ public class SpringDocConfig {
     private String contactEmail;
 
     /**
-     * 构建 OpenAPI 文档信息 Bean（标题、版本、联系方式从 yml 读取）
+     * 构建 OpenAPI 文档信息 Bean，包含 Bearer Token 认证方案<br/>
+     * Swagger UI 右上角会出现「Authorize」按钮，点击后粘贴 JWT Token 即可测试受保护接口
      *
      * @return OpenAPI 实例
      */
@@ -44,6 +48,14 @@ public class SpringDocConfig {
                         .description(description)
                         .contact(new Contact()
                                 .name(contactName)
-                                .email(contactEmail)));
+                                .email(contactEmail)))
+                .addSecurityItem(new SecurityRequirement().addList("Bearer"))
+                .components(new Components()
+                        .addSecuritySchemes("Bearer",
+                                new SecurityScheme()
+                                        .name("Bearer")
+                                        .type(SecurityScheme.Type.HTTP)
+                                        .scheme("bearer")
+                                        .bearerFormat("JWT")));
     }
 }

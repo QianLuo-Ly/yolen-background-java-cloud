@@ -80,9 +80,9 @@ bcrypt:
 # ========== 安全白名单（默认值，各模块可覆盖） ==========
 security:
   ignore-paths:
-    - /doc.html
-    - /v3/**
+    - /swagger-ui.html
     - /swagger-ui/**
+    - /v3/**
     - /webjars/**
 
 # ========== OkHttp3 HTTP 客户端超时（秒） ==========
@@ -93,6 +93,8 @@ okhttp:
 
 # ========== Dubbo RPC 基础配置（各模块需覆盖 application.name） ==========
 dubbo:
+  application:
+    qos-enable: false
   registry:
     address: nacos://127.0.0.1:8848
   protocol:
@@ -107,10 +109,10 @@ rocketmq:
     send-message-timeout: 3000
     retry-times-when-send-failed: 2
 
-# ========== Knife4j API 文档 ==========
+# ========== SpringDoc API 文档 ==========
 springdoc:
   swagger-ui:
-    path: /doc.html
+    path: /swagger-ui.html
   info:
     title: YoLen Cloud API
     version: 1.0.0

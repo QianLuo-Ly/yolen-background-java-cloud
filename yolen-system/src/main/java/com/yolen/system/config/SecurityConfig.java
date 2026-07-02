@@ -29,7 +29,7 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
     /** 系统服务白名单路径（无需鉴权即可访问，如 API 文档） */
-    @Value("${security.ignore-paths:/doc.html,/v3/**,/swagger-ui/**,/webjars/**}")
+    @Value("${security.ignore-paths:/swagger-ui.html,/swagger-ui/**,/v3/**,/webjars/**}")
     private List<String> ignorePaths;
 
     @Bean

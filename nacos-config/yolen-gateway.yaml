@@ -48,6 +48,10 @@ auth:
     - /auth/login
     - /auth/register
     - /auth/captcha
+    - /swagger-ui.html
+    - /swagger-ui/
+    - /v3/
+    - /webjars/
 
 # ========== 过滤器执行顺序 ==========
 gateway:
@@ -61,3 +65,8 @@ management:
     web:
       exposure:
         include: health,info,metrics,gateway
+
+# ========== 日志级别 ==========
+logging:
+  level:
+    com.alibaba.nacos: WARN
