@@ -1,0 +1,30 @@
+# ============================================
+# ⚙️ yolen-system.yaml — 系统服务配置
+# Nacos dataId: yolen-system.yaml
+# 存放系统服务的数据源、安全白名单等运行时可变配置
+# ============================================
+
+# ========== 数据源 ==========
+spring:
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/${MYSQL_DB_SYSTEM:yolen_system}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+# ========== MyBatis-Plus 枚举包（追加 system 枚举） ==========
+mybatis-plus:
+  type-enums-package: com.yolen.common.core.enums,com.yolen.system.enums
+
+# ========== Dubbo 应用名 ==========
+dubbo:
+  application:
+    name: yolen-system
+
+# ========== 安全白名单（系统服务专属） ==========
+security:
+  ignore-paths:
+    - /doc.html
+    - /v3/**
+    - /swagger-ui/**
+    - /webjars/**

@@ -175,7 +175,7 @@ http://localhost:9002/doc.html   # System 服务
 1. 📝 在父 pom `<modules>` 中添加新模块
 2. 📦 模块 pom 中依赖 `yolen-common`
 3. 🔌 如需 RPC，依赖 `yolen-api`
-4. 🌐 如需注册到网关，在 Gateway `application.yml` 的 `spring.cloud.gateway.routes` 添加路由规则
+4. 🌐 如需注册到网关，在 Gateway `application.yml` 的 `spring.cloud.gateway.server.webflux.routes` 添加路由规则
 
 ---
 

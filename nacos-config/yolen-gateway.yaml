@@ -1,0 +1,67 @@
+# ============================================
+# 🌐 yolen-gateway.yaml — 网关服务配置
+# Nacos dataId: yolen-gateway.yaml
+# 存放网关路由、跨域、鉴权等运行时可变配置
+# ============================================
+
+# ========== 网关路由规则 ==========
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          # 服务发现自动路由（按服务名转发）
+          discovery:
+            locator:
+              enabled: true
+              lower-case-service-id: true
+          # 跨域配置
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowedOriginPatterns: "*"
+                allowedMethods: "GET,POST,DELETE,PUT,OPTIONS"
+                allowedHeaders: "*"
+                allowCredentials: true
+          # 显式路由（精确匹配优先于自动路由）
+          routes:
+            # 登录微服务
+            - id: yolen-auth
+              uri: lb://yolen-auth
+              predicates:
+                - Path=/auth/**
+              filters:
+                - StripPrefix=1
+            # 系统微服务
+            - id: yolen-system
+              uri: lb://yolen-system
+              predicates:
+                - Path=/system/**
+              filters:
+                - StripPrefix=1
+
+# ========== JWT 认证（网关层校验 Token） ==========
+jwt:
+  secret: ${JWT_SECRET:YoLen2024SecretKeyForJwtTokenGenerationMustBeLongEnough}
+  expire: 604800000
+  algorithm: HmacSHA256
+
+# ========== 白名单（无需鉴权路径） ==========
+auth:
+  white-list:
+    - /auth/login
+    - /auth/register
+    - /auth/captcha
+
+# ========== 过滤器执行顺序 ==========
+gateway:
+  filter:
+    auth-order: -100
+    xss-order: -150
+
+# ========== Actuator 监控（Gateway 专属端点） ==========
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,gateway

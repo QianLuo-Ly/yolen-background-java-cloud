@@ -10,6 +10,8 @@ logging:
     path: ./log/gateway
 
 spring:
+  config:
+    import: optional:nacos:yolen-gateway.yaml
   application:
     name: yolen-gateway
   cloud:
@@ -20,18 +22,20 @@ spring:
         server-addr: 127.0.0.1:8848
         file-extension: yaml
     gateway:
-      discovery:
-        locator:
-          enabled: true
-          lower-case-service-id: true
-      globalcors:
-        cors-configurations:
-          '[/**]':
-            allowedOriginPatterns: "*"
-            allowedMethods: "GET,POST,DELETE,PUT,OPTIONS"
-            allowedHeaders: "*"
-            allowCredentials: true
-      routes:
+      server:
+        webflux:
+          discovery:
+            locator:
+              enabled: true
+              lower-case-service-id: true
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowedOriginPatterns: "*"
+                allowedMethods: "GET,POST,DELETE,PUT,OPTIONS"
+                allowedHeaders: "*"
+                allowCredentials: true
+          routes:
             # 登录微服务
             - id: yolen-auth
               uri: lb://yolen-auth

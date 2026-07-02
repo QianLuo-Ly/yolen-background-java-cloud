@@ -1,0 +1,53 @@
+# ============================================
+# 🔐 yolen-auth.yaml — 认证服务配置
+# Nacos dataId: yolen-auth.yaml
+# 存放认证服务的数据源、Redis、JWT 等运行时可变配置
+# ============================================
+
+# ========== 数据源 ==========
+spring:
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/${MYSQL_DB_AUTH:yolen_auth}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  # ========== Redis 缓存 ==========
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+
+# ========== MyBatis-Plus 枚举包 ==========
+mybatis-plus:
+  type-enums-package: com.yolen.common.core.enums
+
+# ========== Dubbo 应用名 ==========
+dubbo:
+  application:
+    name: yolen-auth
+
+# ========== JWT 认证 ==========
+jwt:
+  secret: ${JWT_SECRET:YoLen2024SecretKeyForJwtTokenGenerationMustBeLongEnough}
+  expire: 604800000
+  algorithm: HmacSHA256
+
+# ========== BCrypt 密码编码强度 ==========
+bcrypt:
+  strength: 12
+
+# ========== 安全白名单（认证服务专属） ==========
+security:
+  ignore-paths:
+    - /login
+    - /doc.html
+    - /v3/**
+    - /swagger-ui/**
+    - /webjars/**

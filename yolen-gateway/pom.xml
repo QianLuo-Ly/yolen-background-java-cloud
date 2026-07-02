@@ -15,10 +15,10 @@
     <name>YoLen Gateway</name>
 
     <dependencies>
-        <!-- Gateway -->
+        <!-- Gateway（Spring Cloud 2025.0+ 模块更名：server-webflux） -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
-            <artifactId>spring-cloud-starter-gateway</artifactId>
+            <artifactId>spring-cloud-starter-gateway-server-webflux</artifactId>
         </dependency>
         <!-- Nacos 服务发现 -->
         <dependency>
