@@ -7,16 +7,11 @@ spring:
     import: classpath:application-common.yml,optional:nacos:yolen-auth.yaml
   application:
     name: yolen-auth
-  datasource:
-    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/${MYSQL_DB_AUTH:yolen_auth}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
-    username: ${MYSQL_USER:root}
-    password: ${MYSQL_PASSWORD:root}
-    driver-class-name: com.mysql.cj.jdbc.Driver
   data:
     redis:
       host: ${REDIS_HOST:127.0.0.1}
       port: ${REDIS_PORT:6379}
-      password: ${REDIS_PASSWORD:}
+      # password: ${REDIS_PASSWORD:}  # 如果 Redis 有密码请取消注释并设置环境变量
       timeout: 3000ms
       lettuce:
         pool:
@@ -31,24 +26,10 @@ logging:
   file:
     path: ./log/auth
 
-# MyBatis-Plus 枚举包（覆盖公共配置）
-mybatis-plus:
-  type-enums-package: com.yolen.common.core.enums
-
 # Dubbo（覆盖 application.name）
 dubbo:
   application:
     name: yolen-auth
-
-# JWT 认证
-jwt:
-  secret: ${JWT_SECRET:YoLen2024SecretKeyForJwtTokenGenerationMustBeLongEnough}
-  expire: 604800000
-  algorithm: HmacSHA256
-
-# BCrypt 密码编码强度
-bcrypt:
-  strength: 12
 
 # 安全白名单（无需认证即可访问的路径）
 security:

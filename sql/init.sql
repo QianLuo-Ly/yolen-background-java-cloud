@@ -1,14 +1,13 @@
 -- =====================================================
--- YoLen Cloud 初始化SQL（全量建库 + 建表 + 基础数据）
+-- YoLen Cloud 初始化SQL（单库建表 + 基础数据）
 -- 执行方式: mysql -u root -p < init.sql
 -- 特性: 幂等，可重复执行（INSERT IGNORE / CREATE TABLE IF NOT EXISTS）
 -- =====================================================
 
--- ==================== yolen_auth（认证服务） ====================
-CREATE DATABASE IF NOT EXISTS `yolen_auth` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-USE `yolen_auth`;
+CREATE DATABASE IF NOT EXISTS `yolen_cloud` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE `yolen_cloud`;
 
--- 系统用户表
+-- ==================== 系统用户表（auth） ====================
 CREATE TABLE IF NOT EXISTS `sys_user` (
     `id`          BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
     `username`    VARCHAR(64)  NOT NULL COMMENT '用户名',
@@ -48,11 +47,7 @@ CREATE TABLE IF NOT EXISTS `sys_audit_log` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='操作审计日志';
 
 
--- ==================== yolen_system（系统服务） ====================
-CREATE DATABASE IF NOT EXISTS `yolen_system` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-USE `yolen_system`;
-
--- 系统菜单表
+-- ==================== 系统菜单（system） ====================
 CREATE TABLE IF NOT EXISTS `sys_menu` (
     `id`          BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
     `parent_id`   BIGINT       DEFAULT 0 COMMENT '父菜单ID',

@@ -2,7 +2,12 @@ package com.yolen.gateway;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
+import org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration;
+import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
+import com.baomidou.mybatisplus.autoconfigure.MybatisPlusAutoConfiguration;
+import com.alibaba.druid.spring.boot3.autoconfigure.DruidDataSourceAutoConfigure;
 
 /**
  * @Author: YoLen
@@ -10,7 +15,13 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
  * @Describe: 网关服务启动类
  **/
 @EnableDiscoveryClient
-@SpringBootApplication(scanBasePackages = "com.yolen")
+@SpringBootApplication(scanBasePackages = "com.yolen", exclude = {
+        DataSourceAutoConfiguration.class,
+        MybatisPlusAutoConfiguration.class,
+        DruidDataSourceAutoConfigure.class,
+        RedisAutoConfiguration.class,
+        SecurityAutoConfiguration.class
+})
 public class GatewayApplication {
 
     public static void main(String[] args) {

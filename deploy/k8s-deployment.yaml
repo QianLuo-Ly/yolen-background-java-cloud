@@ -129,7 +129,7 @@ spec:
             - name: SERVER_PORT
               value: "9001"
             - name: SPRING_DATASOURCE_URL
-              value: "jdbc:mysql://mysql-service:3306/yolen_auth?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai"
+              value: "jdbc:mysql://mysql-service:3306/yolen_cloud?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai"
           envFrom:
             - configMapRef:
                 name: yolen-config
@@ -194,7 +194,7 @@ spec:
             - name: SERVER_PORT
               value: "9002"
             - name: SPRING_DATASOURCE_URL
-              value: "jdbc:mysql://mysql-service:3306/yolen_system?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai"
+              value: "jdbc:mysql://mysql-service:3306/yolen_cloud?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai"
           envFrom:
             - configMapRef:
                 name: yolen-config

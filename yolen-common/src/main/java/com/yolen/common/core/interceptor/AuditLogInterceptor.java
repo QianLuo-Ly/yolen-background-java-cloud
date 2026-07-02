@@ -7,6 +7,7 @@ import com.yolen.common.core.util.RequestUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.executor.Executor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.beans.factory.annotation.Value;
 import org.apache.ibatis.mapping.MappedStatement;
 import org.apache.ibatis.mapping.SqlCommandType;
@@ -26,6 +27,7 @@ import org.springframework.stereotype.Component;
 @Intercepts({
         @Signature(type = Executor.class, method = "update", args = {MappedStatement.class, Object.class})
 })
+@ConditionalOnBean(SysAuditLogMapper.class)
 @RequiredArgsConstructor
 public class AuditLogInterceptor implements Interceptor {
 

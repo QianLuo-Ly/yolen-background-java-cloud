@@ -11,8 +11,11 @@ spring:
         server-addr: ${NACOS_ADDR:127.0.0.1:8848}
       config:
         server-addr: ${NACOS_ADDR:127.0.0.1:8848}
-        file-extension: yaml
   datasource:
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/${MYSQL_DB:yolen_cloud}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:123456}
+    driver-class-name: com.mysql.cj.jdbc.Driver
     type: com.alibaba.druid.pool.DruidDataSource
     druid:
       # 连接池
@@ -46,9 +49,10 @@ spring:
         url-pattern: /*
         exclusions: '*.js,*.gif,*.jpg,*.png,*.css,*.ico,/druid/*'
 
-# MyBatis-Plus 基础配置（type-enums-package 由各模块覆盖）
+# MyBatis-Plus 基础配置
 mybatis-plus:
   mapper-locations: classpath*:/mapper/**/*.xml
+  type-enums-package: com.yolen.common.core.enums,com.yolen.system.enums
   global-config:
     db-config:
       logic-delete-field: deleted
@@ -71,6 +75,12 @@ sql:
 # BCrypt 密码编码强度
 bcrypt:
   strength: 12
+
+# JWT 认证
+jwt:
+  secret: ${JWT_SECRET:YoLen2024SecretKeyForJwtTokenGenerationMustBeLongEnough}
+  expire: 604800000
+  algorithm: HmacSHA256
 
 # 安全白名单（默认值，各模块可按需覆盖）
 security:

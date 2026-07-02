@@ -10,6 +10,8 @@ logging:
     path: ./log/gateway
 
 spring:
+  main:
+    web-application-type: reactive
   config:
     import: optional:nacos:yolen-gateway.yaml
   application:
@@ -20,7 +22,6 @@ spring:
         server-addr: 127.0.0.1:8848
       config:
         server-addr: 127.0.0.1:8848
-        file-extension: yaml
     gateway:
       server:
         webflux:

@@ -6,6 +6,8 @@
 
 # ========== 网关路由规则 ==========
 spring:
+  main:
+    web-application-type: reactive
   cloud:
     gateway:
       server:
@@ -39,12 +41,6 @@ spring:
                 - Path=/system/**
               filters:
                 - StripPrefix=1
-
-# ========== JWT 认证（网关层校验 Token） ==========
-jwt:
-  secret: ${JWT_SECRET:YoLen2024SecretKeyForJwtTokenGenerationMustBeLongEnough}
-  expire: 604800000
-  algorithm: HmacSHA256
 
 # ========== 白名单（无需鉴权路径） ==========
 auth:

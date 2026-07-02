@@ -7,11 +7,6 @@ spring:
     import: classpath:application-common.yml,optional:nacos:yolen-system.yaml
   application:
     name: yolen-system
-  datasource:
-    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/${MYSQL_DB_SYSTEM:yolen_system}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
-    username: ${MYSQL_USER:root}
-    password: ${MYSQL_PASSWORD:root}
-    driver-class-name: com.mysql.cj.jdbc.Driver
 
 server:
   port: 9002
@@ -20,19 +15,7 @@ logging:
   file:
     path: ./log/system
 
-# MyBatis-Plus 枚举包（覆盖公共配置，追加 system 枚举）
-mybatis-plus:
-  type-enums-package: com.yolen.common.core.enums,com.yolen.system.enums
-
 # Dubbo（覆盖 application.name）
 dubbo:
   application:
     name: yolen-system
-
-# 安全白名单（无需认证即可访问的路径，如 API 文档）
-security:
-  ignore-paths:
-    - /doc.html
-    - /v3/**
-    - /swagger-ui/**
-    - /webjars/**
