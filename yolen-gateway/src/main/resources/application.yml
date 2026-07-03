@@ -9,7 +9,9 @@ spring:
   main:
     web-application-type: reactive
   config:
-    import: optional:nacos:yolen-gateway.yaml
+    import:
+      - optional:nacos:yolen-common.yaml
+      - optional:nacos:yolen-gateway.yaml
   application:
     name: yolen-gateway
   cloud:
@@ -26,11 +28,13 @@ spring:
             locator:
               enabled: true
               lower-case-service-id: true
-          # 跨域配置
+          # 跨域配置（allowCredentials=true 时不可用通配符，须列出明确域名）
           globalcors:
             cors-configurations:
               '[/**]':
-                allowedOriginPatterns: "*"
+                allowedOriginPatterns:
+                  - "http://localhost:*"
+                  - "https://*.yolen.com"
                 allowedMethods: "GET,POST,DELETE,PUT,OPTIONS"
                 allowedHeaders: "*"
                 allowCredentials: true
@@ -54,12 +58,6 @@ spring:
 # 请求体大小限制
 spring.http.codecs:
   max-in-memory-size: 10MB
-
-# JWT 认证（网关层校验 Token）
-jwt:
-  secret: ${JWT_SECRET:YoLen2024SecretKeyForJwtTokenGenerationMustBeLongEnough}
-  expire: 604800000
-  algorithm: HmacSHA256
 
 # 网关白名单 + 访问日志
 gateway:

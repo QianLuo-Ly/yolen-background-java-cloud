@@ -52,7 +52,7 @@ spring:
 # MyBatis-Plus 基础配置
 mybatis-plus:
   mapper-locations: classpath*:/mapper/**/*.xml
-  type-enums-package: com.yolen.common.enums,com.yolen.system.enums
+  type-enums-package: com.yolen.common.enums,com.yolen.framework.enums,com.yolen.system.enums
   global-config:
     db-config:
       logic-delete-field: deleted
@@ -68,6 +68,17 @@ jwt:
   secret: ${JWT_SECRET:YoLen2024SecretKeyForJwtTokenGenerationMustBeLongEnough}
   expire: 604800000
   algorithm: HmacSHA256
+
+# 缓存配置（权限TTL、防暴力破解参数）
+cache:
+  token-key: "auth:token:"
+  perms-key: "auth:perms:"
+  login-fail-key: "auth:login:fail:"
+  login-lock-key: "auth:login:lock:"
+  perm-ttl: 1800
+  login-fail-max: 5
+  login-fail-window: 900
+  login-lock-ttl: 900
 
 # Dubbo RPC 基础配置（各模块需覆盖 application.name）
 dubbo:

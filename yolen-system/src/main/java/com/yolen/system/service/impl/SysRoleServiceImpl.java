@@ -40,7 +40,7 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRoleEntity
     @Transactional(readOnly = true)
     public SysRoleVO getRoleById(Long id) {
         SysRoleEntity entity = this.getById(id);
-        return BeanConvertUtil.toVO(entity, SysRoleVO.class);
+        return BeanConvertUtil.convert(entity, SysRoleVO.class);
     }
 
     @Override
@@ -48,21 +48,21 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRoleEntity
     public PageResult<SysRoleVO> pageRoles(int current, int size) {
         Page<SysRoleEntity> page = this.page(new Page<>(current, size),
                 new LambdaQueryWrapper<SysRoleEntity>().orderByAsc(SysRoleEntity::getSort));
-        List<SysRoleVO> records = BeanConvertUtil.toList(page.getRecords(), SysRoleVO.class);
+        List<SysRoleVO> records = BeanConvertUtil.convertList(page.getRecords(), SysRoleVO.class);
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void addRole(SysRoleAddDTO dto) {
-        SysRoleEntity entity = BeanConvertUtil.toVO(dto, SysRoleEntity.class);
+        SysRoleEntity entity = BeanConvertUtil.convert(dto, SysRoleEntity.class);
         this.save(entity);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateRole(SysRoleUpdateDTO dto) {
-        SysRoleEntity entity = BeanConvertUtil.toVO(dto, SysRoleEntity.class);
+        SysRoleEntity entity = BeanConvertUtil.convert(dto, SysRoleEntity.class);
         this.updateById(entity);
     }
 

@@ -36,20 +36,20 @@ public class SysUserRpcServiceImpl implements SysUserRpcService {
     @Override
     public SysUserRpcDTO getById(Long id) {
         SysUserEntity entity = sysUserMapper.selectById(id);
-        return BeanConvertUtil.toVO(entity, SysUserRpcDTO.class);
+        return BeanConvertUtil.convert(entity, SysUserRpcDTO.class);
     }
 
     @Override
     public PageResult<SysUserRpcVO> pageUsers(int current, int size) {
         Page<SysUserEntity> page = sysUserMapper.selectPage(new Page<>(current, size), null);
-        List<SysUserRpcVO> records = BeanConvertUtil.toList(page.getRecords(), SysUserRpcVO.class);
+        List<SysUserRpcVO> records = BeanConvertUtil.convertList(page.getRecords(), SysUserRpcVO.class);
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void addUser(SysUserAddRpcDTO dto) {
-        SysUserEntity entity = BeanConvertUtil.toVO(dto, SysUserEntity.class);
+        SysUserEntity entity = BeanConvertUtil.convert(dto, SysUserEntity.class);
         entity.setPassword(BCryptUtil.encode(dto.getPassword()));
         sysUserMapper.insert(entity);
     }
@@ -57,7 +57,7 @@ public class SysUserRpcServiceImpl implements SysUserRpcService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateUser(SysUserUpdateRpcDTO dto) {
-        SysUserEntity entity = BeanConvertUtil.toVO(dto, SysUserEntity.class);
+        SysUserEntity entity = BeanConvertUtil.convert(dto, SysUserEntity.class);
         if (StringUtils.isNotBlank(dto.getPassword())) {
             entity.setPassword(BCryptUtil.encode(dto.getPassword()));
         } else {
@@ -76,6 +76,6 @@ public class SysUserRpcServiceImpl implements SysUserRpcService {
     public SysUserAuthRpcDTO getByUsernameForAuth(String username) {
         SysUserEntity entity = sysUserMapper.selectOne(
                 new LambdaQueryWrapper<SysUserEntity>().eq(SysUserEntity::getUsername, username));
-        return BeanConvertUtil.toVO(entity, SysUserAuthRpcDTO.class);
+        return BeanConvertUtil.convert(entity, SysUserAuthRpcDTO.class);
     }
 }

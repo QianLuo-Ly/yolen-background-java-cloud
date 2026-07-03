@@ -24,7 +24,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 认证服务实现 — 登录校验(通过RPC) / token管理 / 权限缓存
+ * @Describe: 认证服务实现 — 登录校验(通过RPC) / 防暴力破解 / token管理 / 权限缓存
  */
 @Service
 @RequiredArgsConstructor
@@ -45,18 +45,23 @@ public class AuthServiceImpl implements IAuthService {
 
     /**
      * 用户登录认证<br/>
-     * 通过 Dubbo RPC 调用 system 服务查询用户 → 校验密码 → 检查状态 → 签发 JWT → 缓存权限
+     * 通过 Dubbo RPC 调用 system 服务查询用户 → 校验锁定状态 → 校验密码 → 检查状态 → 签发 JWT → 缓存权限
      */
     @Override
     public Map<String, Object> login(String username, String password) {
+        // 0. 防暴力破解：检查是否已被锁定
+        checkLoginLocked(username);
+
         // 1. 通过RPC查询用户（含密码哈希）
         SysUserAuthRpcDTO user = sysUserRpcService.getByUsernameForAuth(username);
         if (user == null) {
+            recordLoginFailure(username);
             throw new BadRequestException("用户名或密码错误");
         }
 
         // 2. 密码校验
         if (!BCryptUtil.matches(password, user.getPassword())) {
+            recordLoginFailure(username);
             throw new BadRequestException("用户名或密码错误");
         }
 
@@ -65,15 +70,20 @@ public class AuthServiceImpl implements IAuthService {
             throw new ForbiddenException("账号已被禁用");
         }
 
-        // 4. 生成JWT令牌，存入Redis
-        String token = jwtUtil.generateToken(String.valueOf(user.getId()));
-        redisUtil.set(cacheProperties.getTokenKey() + user.getId(), token, jwtProperties.getExpire(), TimeUnit.MILLISECONDS);
+        // 登录成功，清除失败计数
+        clearLoginFailure(username);
 
-        // 5. 通过Dubbo RPC获取用户权限，缓存到Redis
+        // 4. 生成JWT令牌，存入Redis
+        String userId = String.valueOf(user.getId());
+        String token = jwtUtil.generateToken(userId);
+        redisUtil.set(cacheProperties.getTokenKey() + userId, token,
+                jwtProperties.getExpire(), TimeUnit.MILLISECONDS);
+
+        // 5. 通过Dubbo RPC获取用户权限，缓存到Redis（过期时间独立于JWT）
         Set<String> perms = sysRoleRpcService.getUserPermissions(user.getId());
         if (perms != null && !perms.isEmpty()) {
-            redisUtil.set(cacheProperties.getPermsKey() + user.getId(), String.join(",", perms),
-                    jwtProperties.getExpire(), TimeUnit.MILLISECONDS);
+            redisUtil.set(cacheProperties.getPermsKey() + userId, String.join(",", perms),
+                    cacheProperties.getPermTtl(), TimeUnit.SECONDS);
         }
 
         Map<String, Object> result = new HashMap<>();
@@ -94,5 +104,35 @@ public class AuthServiceImpl implements IAuthService {
     public void logout(Long userId) {
         redisUtil.delete(cacheProperties.getTokenKey() + userId);
         redisUtil.delete(cacheProperties.getPermsKey() + userId);
+    }
+
+    // ==================== 防暴力破解 ====================
+
+    /** 检查账号是否被锁定 */
+    private void checkLoginLocked(String username) {
+        String lockKey = cacheProperties.getLoginLockKey() + username;
+        if (redisUtil.hasKey(lockKey)) {
+            long remain = redisUtil.getExpire(lockKey, TimeUnit.SECONDS);
+            throw new ForbiddenException("账号已被锁定，请" + remain + "秒后重试");
+        }
+    }
+
+    /** 记录登录失败，超过阈值则锁定 */
+    private void recordLoginFailure(String username) {
+        String failKey = cacheProperties.getLoginFailKey() + username;
+        Long count = redisUtil.incr(failKey);
+        if (count == 1) {
+            redisUtil.expire(failKey, cacheProperties.getLoginFailWindow(), TimeUnit.SECONDS);
+        }
+        if (count >= cacheProperties.getLoginFailMax()) {
+            String lockKey = cacheProperties.getLoginLockKey() + username;
+            redisUtil.set(lockKey, "locked", cacheProperties.getLoginLockTtl(), TimeUnit.SECONDS);
+            redisUtil.delete(failKey);
+        }
+    }
+
+    /** 登录成功清除失败计数 */
+    private void clearLoginFailure(String username) {
+        redisUtil.delete(cacheProperties.getLoginFailKey() + username);
     }
 }

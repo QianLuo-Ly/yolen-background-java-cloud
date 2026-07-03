@@ -1,6 +1,5 @@
 package com.yolen.common.response;
 
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -12,24 +11,19 @@ import java.util.List;
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 分页结果封装
+ * @Describe: 分页结果封装（纯 POJO，无框架依赖）
  **/
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-@Schema(description = "分页结果")
 public class PageResult<T> implements Serializable {
 
-    @Schema(description = "总数")
     private long total;
 
-    @Schema(description = "当前页")
     private long current;
 
-    @Schema(description = "每页大小")
     private long size;
 
-    @Schema(description = "数据列表")
     private List<T> records;
 
     /**

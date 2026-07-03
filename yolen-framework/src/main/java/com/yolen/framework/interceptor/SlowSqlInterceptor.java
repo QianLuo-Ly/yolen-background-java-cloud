@@ -3,6 +3,7 @@ package com.yolen.framework.interceptor;
 import com.yolen.framework.config.SlowSqlProperties;
 import com.yolen.common.util.DateUtils;
 import com.yolen.framework.util.RequestUtil;
+import com.yolen.framework.util.SensitiveMaskUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.executor.statement.StatementHandler;
@@ -43,7 +44,7 @@ public class SlowSqlInterceptor implements Interceptor {
             StatementHandler handler = (StatementHandler) invocation.getTarget();
             String sql = handler.getBoundSql().getSql().replaceAll("\\s+", " ");
             String params = handler.getBoundSql().getParameterObject() != null
-                    ? handler.getBoundSql().getParameterObject().toString() : "";
+                    ? SensitiveMaskUtil.mask(handler.getBoundSql().getParameterObject().toString()) : "";
             String url = RequestUtil.getRequestUri();
 
             log.warn("""

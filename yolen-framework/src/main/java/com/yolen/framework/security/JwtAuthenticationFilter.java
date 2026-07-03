@@ -83,11 +83,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     /** 从 Redis 加载用户权限标识集合 */
     private Set<SimpleGrantedAuthority> loadAuthorities(String userId) {
         try {
-            Object cached = redisUtil.get(cacheProperties.getPermsKey() + userId);
-            if (cached == null) {
+            String cached = redisUtil.get(cacheProperties.getPermsKey() + userId);
+            if (cached == null || cached.isEmpty()) {
                 return Collections.emptySet();
             }
-            return Arrays.stream(cached.toString().split(","))
+            return Arrays.stream(cached.split(","))
                     .filter(StringUtils::hasText)
                     .map(SimpleGrantedAuthority::new)
                     .collect(Collectors.toSet());

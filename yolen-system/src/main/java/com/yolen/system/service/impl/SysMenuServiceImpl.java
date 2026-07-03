@@ -13,7 +13,10 @@ import com.yolen.system.entity.SysRoleMenuEntity;
 import com.yolen.system.mapper.SysMenuMapper;
 import com.yolen.system.mapper.SysRoleMenuMapper;
 import com.yolen.system.service.ISysMenuService;
-import com.yolen.system.service.ISysRoleMenuService;
+import com.yolen.framework.config.CacheProperties;
+import com.yolen.framework.util.RedisUtil;
+import com.yolen.system.entity.SysUserRoleEntity;
+import com.yolen.system.mapper.SysUserRoleMapper;
 import com.yolen.system.vo.SysMenuVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -33,6 +36,9 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
 
     private final SysRoleMenuMapper sysRoleMenuMapper;
     private final ISysRoleMenuService sysRoleMenuService;
+    private final SysUserRoleMapper sysUserRoleMapper;
+    private final RedisUtil redisUtil;
+    private final CacheProperties cacheProperties;
 
     // ==================== 菜单标准CRUD ====================
 
@@ -40,7 +46,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
     @Transactional(readOnly = true)
     public SysMenuVO getMenuById(Long id) {
         SysMenuEntity entity = this.getById(id);
-        return BeanConvertUtil.toVO(entity, SysMenuVO.class);
+        return BeanConvertUtil.convert(entity, SysMenuVO.class);
     }
 
     @Override
@@ -48,21 +54,21 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
     public PageResult<SysMenuVO> pageMenus(int current, int size) {
         Page<SysMenuEntity> page = this.page(new Page<>(current, size),
                 new LambdaQueryWrapper<SysMenuEntity>().orderByAsc(SysMenuEntity::getSort));
-        List<SysMenuVO> records = BeanConvertUtil.toList(page.getRecords(), SysMenuVO.class);
+        List<SysMenuVO> records = BeanConvertUtil.convertList(page.getRecords(), SysMenuVO.class);
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void addMenu(SysMenuAddDTO dto) {
-        SysMenuEntity entity = BeanConvertUtil.toVO(dto, SysMenuEntity.class);
+        SysMenuEntity entity = BeanConvertUtil.convert(dto, SysMenuEntity.class);
         this.save(entity);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateMenu(SysMenuUpdateDTO dto) {
-        SysMenuEntity entity = BeanConvertUtil.toVO(dto, SysMenuEntity.class);
+        SysMenuEntity entity = BeanConvertUtil.convert(dto, SysMenuEntity.class);
         this.updateById(entity);
     }
 
@@ -89,7 +95,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
     public List<SysMenuVO> listAll() {
         List<SysMenuEntity> list = this.list(new LambdaQueryWrapper<SysMenuEntity>()
                 .orderByAsc(SysMenuEntity::getSort));
-        return BeanConvertUtil.toList(list, SysMenuVO.class);
+        return BeanConvertUtil.convertList(list, SysMenuVO.class);
     }
 
     /**
@@ -102,7 +108,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
     @Transactional(readOnly = true)
     public SysMenuVO getVOById(Long id) {
         SysMenuEntity entity = this.getById(id);
-        return BeanConvertUtil.toVO(entity, SysMenuVO.class);
+        return BeanConvertUtil.convert(entity, SysMenuVO.class);
     }
 
     /**
@@ -125,6 +131,12 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
                 return entity;
             }).collect(Collectors.toList());
             sysRoleMenuService.saveBatch(entities);
+        }
+        // 清理该角色下所有用户的权限缓存
+        List<SysUserRoleEntity> userRoles = sysUserRoleMapper.selectList(
+                new LambdaQueryWrapper<SysUserRoleEntity>().eq(SysUserRoleEntity::getRoleId, roleId));
+        for (SysUserRoleEntity ur : userRoles) {
+            redisUtil.delete(cacheProperties.getPermsKey() + ur.getUserId());
         }
     }
 }

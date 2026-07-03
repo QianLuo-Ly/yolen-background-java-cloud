@@ -1,26 +1,22 @@
 package com.yolen.common.response;
 
 import com.yolen.common.enums.ResultCodeEnum;
-import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 统一响应体
+ * @Describe: 统一响应体（纯 POJO，无框架依赖，留在 common 层供所有模块共用）
  */
 @Getter
 @Setter
 public class Result<T> {
 
-    @Schema(description = "状态码")
     private int code;
 
-    @Schema(description = "消息")
     private String msg;
 
-    @Schema(description = "数据")
     private T data;
 
     private Result(int code, String msg, T data) {

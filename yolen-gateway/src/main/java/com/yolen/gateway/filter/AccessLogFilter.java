@@ -6,13 +6,16 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * @Author: YoLen
@@ -29,6 +32,8 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
     private static final String START_TIME_ATTR = "accessLogStartTime";
 
     private final GatewayProperties gatewayProperties;
+    private Set<String> skipExtensionSet;
+    private int lastExtensionHash;
 
     @Override
     public int getOrder() {
@@ -59,10 +64,11 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
             long duration = startTime != null ? System.currentTimeMillis() - startTime : 0;
             int status = response.getStatusCode() != null ? response.getStatusCode().value() : 0;
 
-            // 根据状态码选择日志级别
-            if (status >= 500) {
+            // 根据状态码系列选择日志级别
+            HttpStatus.Series series = HttpStatus.Series.valueOf(status);
+            if (series == HttpStatus.Series.SERVER_ERROR) {
                 log.error("[{}] {} {} {} → {} ({}ms)", traceId, clientIp, method, fullPath, status, duration);
-            } else if (status >= 400) {
+            } else if (series == HttpStatus.Series.CLIENT_ERROR) {
                 log.warn("[{}] {} {} {} → {} ({}ms)", traceId, clientIp, method, fullPath, status, duration);
             } else {
                 log.info("[{}] {} {} {} → {} ({}ms)", traceId, clientIp, method, fullPath, status, duration);
@@ -90,7 +96,7 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
 
     /**
      * 判断是否跳过日志记录<br/>
-     * 静态资源、健康检查等无需记录
+     * 静态资源、健康检查等无需记录。路径前缀匹配，扩展名用 HashSet O(1) 判断
      */
     private boolean shouldSkip(String path) {
         for (String skipPath : gatewayProperties.getAccessLog().getSkipPaths()) {
@@ -98,11 +104,14 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
                 return true;
             }
         }
-        for (String ext : gatewayProperties.getAccessLog().getSkipExtensions()) {
-            if (path.endsWith(ext)) {
-                return true;
-            }
+        // 扩展名用 HashSet O(1) 判断，列表变化时自动刷新
+        List<String> exts = gatewayProperties.getAccessLog().getSkipExtensions();
+        int hash = exts.hashCode();
+        if (skipExtensionSet == null || lastExtensionHash != hash) {
+            skipExtensionSet = new HashSet<>(exts);
+            lastExtensionHash = hash;
         }
-        return false;
+        int dotIdx = path.lastIndexOf('.');
+        return dotIdx > 0 && skipExtensionSet.contains(path.substring(dotIdx));
     }
 }

@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 实体转换工具
+ * @Describe: Bean 属性拷贝工具，语义化命名：convert 表示单个转换，convertList/Set/Page 表示集合转换
  **/
 @Slf4j
 public class BeanConvertUtil {
@@ -32,7 +32,7 @@ public class BeanConvertUtil {
      * @param <T>         目标类型
      * @return 目标对象，source 为 null 时返回 null
      */
-    public static <S, T> T toVO(S source, Class<T> targetClass) {
+    public static <S, T> T convert(S source, Class<T> targetClass) {
         if (source == null) {
             return null;
         }
@@ -41,8 +41,8 @@ public class BeanConvertUtil {
             BeanUtils.copyProperties(source, target);
             return target;
         } catch (Exception e) {
-            log.error("实体转VO失败: {} → {}", source.getClass().getSimpleName(), targetClass.getSimpleName(), e);
-            throw new BusinessException("实体转VO失败", e);
+            log.error("Bean转换失败: {} → {}", source.getClass().getSimpleName(), targetClass.getSimpleName(), e);
+            throw new BusinessException("Bean转换失败", e);
         }
     }
 
@@ -55,12 +55,12 @@ public class BeanConvertUtil {
      * @param <T>         目标类型
      * @return 目标列表，空列表返回 emptyList
      */
-    public static <S, T> List<T> toList(List<S> sourceList, Class<T> targetClass) {
+    public static <S, T> List<T> convertList(List<S> sourceList, Class<T> targetClass) {
         if (sourceList == null || sourceList.isEmpty()) {
             return Collections.emptyList();
         }
         return sourceList.stream()
-                .map(s -> toVO(s, targetClass))
+                .map(s -> convert(s, targetClass))
                 .collect(Collectors.toList());
     }
 
@@ -74,7 +74,7 @@ public class BeanConvertUtil {
      * @param <T>         目标类型
      * @return 目标列表
      */
-    public static <S, T> List<T> toList(List<S> sourceList, Class<T> targetClass, Function<S, T> converter) {
+    public static <S, T> List<T> convertList(List<S> sourceList, Class<T> targetClass, Function<S, T> converter) {
         if (sourceList == null || sourceList.isEmpty()) {
             return Collections.emptyList();
         }
@@ -90,12 +90,12 @@ public class BeanConvertUtil {
      * @param <T>         目标类型
      * @return 目标集合
      */
-    public static <S, T> Set<T> toSet(List<S> sourceList, Class<T> targetClass) {
+    public static <S, T> Set<T> convertSet(List<S> sourceList, Class<T> targetClass) {
         if (sourceList == null || sourceList.isEmpty()) {
             return Collections.emptySet();
         }
         return sourceList.stream()
-                .map(s -> toVO(s, targetClass))
+                .map(s -> convert(s, targetClass))
                 .collect(Collectors.toSet());
     }
 
@@ -122,11 +122,11 @@ public class BeanConvertUtil {
      * @param <T>         目标 VO 类型
      * @return 转换后的统一分页结果
      */
-    public static <S, T> PageResult<T> toPage(IPage<S> page, Class<T> targetClass) {
+    public static <S, T> PageResult<T> convertPage(IPage<S> page, Class<T> targetClass) {
         if (page == null) {
             return PageResult.empty();
         }
-        List<T> records = toList(page.getRecords(), targetClass);
+        List<T> records = convertList(page.getRecords(), targetClass);
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);
     }
 }

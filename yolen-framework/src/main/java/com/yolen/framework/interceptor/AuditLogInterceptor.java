@@ -4,6 +4,7 @@ import com.yolen.framework.entity.SysAuditLogEntity;
 import com.yolen.framework.mapper.SysAuditLogMapper;
 import com.yolen.common.util.DateUtils;
 import com.yolen.framework.util.RequestUtil;
+import com.yolen.framework.util.SensitiveMaskUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.executor.Executor;
@@ -15,6 +16,8 @@ import org.apache.ibatis.plugin.Intercepts;
 import org.apache.ibatis.plugin.Invocation;
 import org.apache.ibatis.plugin.Signature;
 import org.springframework.stereotype.Component;
+
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @Author: YoLen
@@ -36,6 +39,9 @@ public class AuditLogInterceptor implements Interceptor {
     private final SysAuditLogMapper sysAuditLogMapper;
 
     private static final ThreadLocal<Boolean> AUDIT_GUARD = ThreadLocal.withInitial(() -> false);
+
+    /** className → simpleName 缓存，避免每次增删改时反射获取表名 */
+    private static final ConcurrentHashMap<String, String> TABLE_NAME_CACHE = new ConcurrentHashMap<>();
 
     /**
      * 拦截增删改操作，构造审计日志并写入数据库。
@@ -96,7 +102,7 @@ public class AuditLogInterceptor implements Interceptor {
             log.setOperation(ms.getSqlCommandType().name());
             log.setTableName(getTableName(ms));
             log.setSqlText(ms.getBoundSql(args[1]).getSql().replaceAll("\\s+", " "));
-            log.setParams(args[1] != null ? args[1].toString() : "");
+            log.setParams(args[1] != null ? SensitiveMaskUtil.mask(args[1].toString()) : "");
             log.setCostMs(cost);
             log.setOperator(RequestUtil.getCurrentUsername() != null
                     ? RequestUtil.getCurrentUsername() : DEFAULT_OPERATOR);
@@ -108,7 +114,7 @@ public class AuditLogInterceptor implements Interceptor {
     }
 
     /**
-     * 从 MappedStatement ID 提取表名（Mapper 全限定类名的 SimpleName）
+     * 从 MappedStatement ID 提取表名（Mapper 全限定类名的 SimpleName），结果缓存
      *
      * @param ms MyBatis MappedStatement
      * @return 表名，无法解析时返回 "Unknown"
@@ -116,12 +122,13 @@ public class AuditLogInterceptor implements Interceptor {
     private String getTableName(MappedStatement ms) {
         String id = ms.getId();
         String className = id.substring(0, id.lastIndexOf("."));
-        try {
-            Class<?> clazz = Class.forName(className);
-            return clazz.getSimpleName();
-        } catch (ClassNotFoundException e) {
-            return "Unknown";
-        }
+        return TABLE_NAME_CACHE.computeIfAbsent(className, cn -> {
+            try {
+                return Class.forName(cn).getSimpleName();
+            } catch (ClassNotFoundException e) {
+                return "Unknown";
+            }
+        });
     }
 
     /**

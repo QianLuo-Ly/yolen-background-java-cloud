@@ -77,7 +77,7 @@ com.yolen.{module}
 
 ```
 com.yolen.common
-├── enums/         # 公共枚举（ResultCodeEnum、UserStatusEnum、DeletedEnum、MaskTypeEnum）
+├── enums/         # 公共枚举（ResultCodeEnum、UserStatusEnum、MaskTypeEnum）
 ├── response/      # Result<T> + PageResult<T> 统一响应体
 └── util/          # 8 个纯工具类（BCryptUtil、DateUtils、HttpUtil、IdGeneratorUtils、JsonUtil、QrCodeUtil、StringUtils、TreeUtils）
 ```
@@ -90,6 +90,7 @@ com.yolen.framework
 ├── aspect/        # AOP 切面（PermissionAspect）
 ├── config/        # @ConfigurationProperties 配置类（8 个）
 ├── controller/    # 公共控制器（文件上传/下载）
+├── enums/         # 框架层枚举（DeletedEnum，供所有业务模块共用）
 ├── entity/        # 公共实体（BaseEntity） + 审计日志
 ├── exception/     # 4 种业务异常
 ├── handler/       # GlobalExceptionHandler
@@ -99,7 +100,7 @@ com.yolen.framework
 ├── plugin/        # MybatisPlusConfig 分页插件
 ├── security/      # JwtAuthenticationFilter
 ├── serializer/    # MaskSerializer 脱敏序列化器
-└── util/          # 10 个 Spring 依赖工具类（AesUtil、BeanConvertUtil、FileUploadUtil、IpUtil、JwtUtil、PageUtils、RedisUtil、RedissonLockUtil、RequestUtil、RocketMQUtil）
+└── util/          # 10 个 Spring 依赖工具类（AesUtil、BeanConvertUtil(convert/convertList/convertSet)、FileUploadUtil、IpUtil、JwtUtil、PageUtils、RedisUtil、RedissonLockUtil、RequestUtil、RocketMQUtil）
 ```
 
 ## 📐 核心约定
@@ -163,15 +164,19 @@ public class SysRoleRpcServiceImpl implements SysRoleRpcService { ... }
 | Key 模式 | 用途 | 实现 |
 |----------|------|------|
 | `auth:token:{userId}` | 用户 Token | `CacheProperties.tokenKey` |
-| `auth:perms:{userId}` | 用户权限集合 | `CacheProperties.permsKey` |
+| `auth:perms:{userId}` | 用户权限集合 | `CacheProperties.permsKey`（角色/菜单变更时主动清理） |
+| `auth:login:fail:{username}` | 登录失败计数 | `CacheProperties.loginFailKey` |
+| `auth:login:lock:{username}` | 登录锁定标记 | `CacheProperties.loginLockKey` |
 
-> Key 前缀通过 `CacheProperties` 配置类统一管理，禁止硬编码。
+> Key 前缀与 TTL 通过 `CacheProperties` 配置类统一管理，禁止硬编码。权限缓存过期时间（`perm-ttl`）独立于 JWT，默认 30 分钟。
 
 ### 🔐 JWT
 
 - 签名算法：HmacSHA256（可通过 `jwt.algorithm` 配置）
 - 过期时间：604800000ms（7天，可通过 `jwt.expire` 配置）
-- 密钥通过 `jwt.secret` 配置
+- 密钥通过 `jwt.secret` 配置，由 Nacos `yolen-common.yaml` 统一管理（Gateway + 业务服务共享同一份，消除配置重复）
+- 权限缓存 TTL 独立配置（`cache.perm-ttl`，默认 1800s），短于 JWT 过期时间，权限变更后最多 30 分钟生效
+- 登录防暴力破解：15 分钟内失败 5 次锁定 15 分钟（可通过 `cache.login-fail-*` 配置）
 
 ## 📚 接口文档
 

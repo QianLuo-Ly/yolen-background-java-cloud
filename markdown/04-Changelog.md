@@ -4,13 +4,27 @@
 
 ## v1.2.0 `2026-07-03`
 
-- 🧩 **模块拆分**：`yolen-common` 拆分为 `yolen-common`（13 个纯工具类，零框架依赖）+ `yolen-framework`（36 个框架基础设施，含配置类/异常/拦截器/安全过滤器等）
+- 🧩 **模块拆分**：`yolen-common` 拆分为 `yolen-common`（12 个纯工具类，零框架依赖）+ `yolen-framework`（37 个框架基础设施，含配置类/异常/拦截器/安全过滤器等）
 - 📦 依赖精简：`yolen-common` 仅保留 jackson-databind、slf4j-api、mybatis-plus-annotation 等 6 个轻量依赖
 - 🔗 引用修正：全量 `com.yolen.framework.util.*` → `com.yolen.common.util.*` 包路径迁移（DateUtils、JsonUtil、StringUtils 等归入 common）
 - 🐛 修复 `swagger-annotations:2.2.28` 与 `springdoc-openapi:2.8.17`（swagger-api:2.2.47）版本不一致导致 `/v3/api-docs` 500 错误
 - 🐛 修复 yolen-api 缺失 `jakarta.validation-api` 依赖导致 DTO 校验注解编译失败
 - 📝 文档同步：架构设计、开发指南同步模块拆分后结构
 - 🔧 `application-common.yml` 从 yolen-common 迁移至 yolen-framework（公共配置归属 Spring 模块，IDEA 恢复小绿叶图标）
+- 🛡️ 安全加固：修复 CORS `allowCredentials: true` + `allowedOriginPatterns: "*"` 违规组合，改为明确域名列表（`localhost:*` / `*.yolen.com`）
+- 🔒 防暴力破解：登录接口新增 Redis 计数限流，15 分钟内失败 5 次锁定 15 分钟，可通过 `cache.login-fail-*` 配置
+- 📦 DeletedEnum 归属调整：从 `yolen-common` 迁移至 `yolen-framework`（供所有业务模块共用，`type-enums-package` 同步新增 `com.yolen.framework.enums`）
+- ⏱️ 权限缓存 TTL 独立：权限缓存过期时间与 JWT 解耦（`cache.perm-ttl` 默认 1800s），角色变更后最多 30 分钟生效
+- 🔧 JWT 配置统一：Gateway 移除本地 `jwt.*` 重复配置，统一由 Nacos `yolen-common.yaml` 管理
+- ⚡ AuditLogInterceptor 性能优化：className→simpleName 加入 `ConcurrentHashMap` 缓存，消除每次增删改的 `Class.forName()` 反射开销
+- 🧹 RedisUtil 类型规范：`JwtAuthenticationFilter.loadAuthorities()` `Object cached` → `String cached`，消灭不必要的 `.toString()`
+- 📦 Result/PageResult 纯净化：移除 `io.swagger.v3.oas.annotations.media.Schema` 依赖，common 层彻底零框架依赖
+- 🔄 BeanConvertUtil 语义化重命名：`toVO()` → `convert()`，`toList()` → `convertList()`，`toSet()` → `convertSet()`，`toPage()` → `convertPage()`
+- 🧹 角色变更实时生效：`SysUserServiceImpl.assignRoles()` / `SysMenuServiceImpl.assignMenus()` 主动清理 Redis 权限缓存，无需等待 TTL 过期
+- 🔗 REST 风格优化：`SysUserController.assignRoles` `POST /user/assignRoles?userId=X` → `PUT /user/{userId}/roles`
+- ⚡ AccessLogFilter 性能优化：跳过扩展名判断改用 HashSet O(1) 查表
+- 🧹 AccessLogFilter 日志级别判断消除魔法数字：`status >= 500/400` → `HttpStatus.Series.SERVER_ERROR/CLIENT_ERROR`
+- 🔒 日志参数脱敏：新增 `SensitiveMaskUtil`，`SlowSqlInterceptor` / `AuditLogInterceptor` 中的 SQL 参数自动屏蔽密码、手机号等敏感字段值
 
 ## v1.1.0 `2026-07-02`
 

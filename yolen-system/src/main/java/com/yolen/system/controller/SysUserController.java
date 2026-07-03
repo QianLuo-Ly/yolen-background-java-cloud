@@ -72,10 +72,10 @@ public class SysUserController {
 
     // ==================== 用户业务 ====================
 
-    @PostMapping("/assignRoles")
+    @PutMapping("/{userId}/roles")
     @PreAuthorize("hasAuthority('sys:user:assignRole')")
     @Operation(summary = "为用户分配角色")
-    public Result<Void> assignRoles(@RequestParam Long userId, @RequestBody List<Long> roleIds) {
+    public Result<Void> assignRoles(@PathVariable Long userId, @RequestBody List<Long> roleIds) {
         sysUserService.assignRoles(userId, roleIds);
         return Result.ok();
     }

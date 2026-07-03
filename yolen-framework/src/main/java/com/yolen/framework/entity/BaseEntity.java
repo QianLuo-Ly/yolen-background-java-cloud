@@ -3,7 +3,7 @@ package com.yolen.framework.entity;
 import com.baomidou.mybatisplus.annotation.FieldFill;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableLogic;
-import com.yolen.common.enums.DeletedEnum;
+import com.yolen.framework.enums.DeletedEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

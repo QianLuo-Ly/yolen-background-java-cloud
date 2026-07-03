@@ -20,11 +20,13 @@ spring:
             locator:
               enabled: true
               lower-case-service-id: true
-          # 跨域配置
+          # 跨域配置（allowCredentials=true 时不可用通配符，须列出明确域名）
           globalcors:
             cors-configurations:
               '[/**]':
-                allowedOriginPatterns: "*"
+                allowedOriginPatterns:
+                  - "http://localhost:*"
+                  - "https://*.yolen.com"
                 allowedMethods: "GET,POST,DELETE,PUT,OPTIONS"
                 allowedHeaders: "*"
                 allowCredentials: true
@@ -65,11 +67,6 @@ gateway:
     - /v3/
     - /webjars/
 
-# ========== JWT 认证（网关层校验 Token） ==========
-jwt:
-  secret: ${JWT_SECRET:YoLen2024SecretKeyForJwtTokenGenerationMustBeLongEnough}
-  expire: 604800000
-  algorithm: HmacSHA256
 
 # ========== Actuator 监控（Gateway 专属端点） ==========
 management:
