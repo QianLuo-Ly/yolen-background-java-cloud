@@ -1,7 +1,7 @@
 package com.yolen.system.controller;
 
-import com.yolen.common.core.response.PageResult;
-import com.yolen.common.core.response.Result;
+import com.yolen.common.response.PageResult;
+import com.yolen.common.response.Result;
 import com.yolen.system.dto.SysMenuAddDTO;
 import com.yolen.system.dto.SysMenuUpdateDTO;
 import com.yolen.system.service.ISysMenuService;

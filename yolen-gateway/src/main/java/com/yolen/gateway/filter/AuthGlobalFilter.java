@@ -1,10 +1,10 @@
 package com.yolen.gateway.filter;
 
-import com.yolen.common.core.response.Result;
-import com.yolen.common.core.enums.ResultCodeEnum;
-import com.yolen.common.core.util.JsonUtil;
-import com.yolen.common.core.util.JwtUtil;
-import com.yolen.common.core.util.RequestUtil;
+import com.yolen.common.response.Result;
+import com.yolen.common.enums.ResultCodeEnum;
+import com.yolen.common.util.JsonUtil;
+import com.yolen.framework.util.JwtUtil;
+import com.yolen.framework.util.RequestUtil;
 import com.yolen.gateway.config.GatewayProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

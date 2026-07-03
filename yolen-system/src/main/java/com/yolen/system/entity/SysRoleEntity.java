@@ -3,7 +3,7 @@ package com.yolen.system.entity;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.yolen.common.core.entity.BaseEntity;
+import com.yolen.framework.entity.BaseEntity;
 import com.yolen.system.enums.RoleStatusEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;

@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.yolen.api.dto.SysUserAddRpcDTO;
 import com.yolen.api.dto.SysUserUpdateRpcDTO;
 import com.yolen.api.vo.SysUserRpcVO;
-import com.yolen.common.core.response.PageResult;
+import com.yolen.common.response.PageResult;
 import com.yolen.system.entity.SysUserEntity;
 
 import java.util.List;

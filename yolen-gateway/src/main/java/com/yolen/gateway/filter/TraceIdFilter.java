@@ -1,6 +1,6 @@
 package com.yolen.gateway.filter;
 
-import com.yolen.common.core.util.StringUtils;
+import com.yolen.common.util.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;

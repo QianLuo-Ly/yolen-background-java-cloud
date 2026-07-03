@@ -1,6 +1,6 @@
 package com.yolen.api.dto;
 
-import com.yolen.common.core.enums.UserStatusEnum;
+import com.yolen.common.enums.UserStatusEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

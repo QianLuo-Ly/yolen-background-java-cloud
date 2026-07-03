@@ -1,7 +1,7 @@
 package com.yolen.system.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.yolen.common.core.response.PageResult;
+import com.yolen.common.response.PageResult;
 import com.yolen.system.dto.SysRoleAddDTO;
 import com.yolen.system.dto.SysRoleUpdateDTO;
 import com.yolen.system.entity.SysRoleEntity;

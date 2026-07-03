@@ -1,7 +1,7 @@
 package com.yolen.gateway.handler;
 
-import com.yolen.common.core.response.Result;
-import com.yolen.common.core.util.JsonUtil;
+import com.yolen.common.response.Result;
+import com.yolen.common.util.JsonUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.boot.web.reactive.error.ErrorWebExceptionHandler;

@@ -50,7 +50,7 @@
         <!-- ===== 4. 内部模块 ===== -->
         <dependency>
             <groupId>com.yolen</groupId>
-            <artifactId>yolen-common</artifactId>
+            <artifactId>yolen-framework</artifactId>
         </dependency>
 
         <!-- ===== 5. 工具库 ===== -->

@@ -52,7 +52,7 @@ spring:
 # MyBatis-Plus 基础配置
 mybatis-plus:
   mapper-locations: classpath*:/mapper/**/*.xml
-  type-enums-package: com.yolen.common.core.enums,com.yolen.system.enums
+  type-enums-package: com.yolen.common.enums,com.yolen.system.enums
   global-config:
     db-config:
       logic-delete-field: deleted

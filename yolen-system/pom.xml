@@ -25,7 +25,7 @@
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
-        <!-- ===== 2. 数据层（声明式引入，连接池 + ORM 由 yolen-common 传递） ===== -->
+        <!-- ===== 2. 数据层（声明式引入，连接池 + ORM 由 yolen-framework 传递） ===== -->
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
@@ -48,7 +48,7 @@
         <!-- ===== 4. 内部模块 ===== -->
         <dependency>
             <groupId>com.yolen</groupId>
-            <artifactId>yolen-common</artifactId>
+            <artifactId>yolen-framework</artifactId>
         </dependency>
         <dependency>
             <groupId>com.yolen</groupId>

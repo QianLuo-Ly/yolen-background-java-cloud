@@ -1,0 +1,63 @@
+package com.yolen.framework.interceptor;
+
+import com.yolen.framework.config.SlowSqlProperties;
+import com.yolen.common.util.DateUtils;
+import com.yolen.framework.util.RequestUtil;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.executor.statement.StatementHandler;
+import org.apache.ibatis.plugin.Interceptor;
+import org.apache.ibatis.plugin.Intercepts;
+import org.apache.ibatis.plugin.Invocation;
+import org.apache.ibatis.plugin.Signature;
+import org.apache.ibatis.session.ResultHandler;
+import org.springframework.stereotype.Component;
+
+import java.sql.Statement;
+
+/**
+ * @Author: YoLen
+ * @Date: 2026/07/01 10:00
+ * @Describe: 慢SQL检测拦截器 — 超过阈值的SQL记录warn日志
+ **/
+@Slf4j
+@Component
+@RequiredArgsConstructor
+@Intercepts({
+        @Signature(type = StatementHandler.class, method = "query", args = {Statement.class, ResultHandler.class}),
+        @Signature(type = StatementHandler.class, method = "update", args = {Statement.class}),
+        @Signature(type = StatementHandler.class, method = "batch", args = {Statement.class})
+})
+public class SlowSqlInterceptor implements Interceptor {
+
+    private final SlowSqlProperties slowSqlProperties;
+
+    /** 拦截SQL执行，超过阈值则记录慢查询日志 */
+    @Override
+    public Object intercept(Invocation invocation) throws Throwable {
+        long start = DateUtils.currentTimeMillis();
+        Object result = invocation.proceed();
+        long cost = DateUtils.elapsedMillis(start);
+
+        if (cost >= slowSqlProperties.getSlowThresholdMs()) {
+            StatementHandler handler = (StatementHandler) invocation.getTarget();
+            String sql = handler.getBoundSql().getSql().replaceAll("\\s+", " ");
+            String params = handler.getBoundSql().getParameterObject() != null
+                    ? handler.getBoundSql().getParameterObject().toString() : "";
+            String url = RequestUtil.getRequestUri();
+
+            log.warn("""
+                            
+                            ╔══════════════════════════════════════════════════════════════╗
+                            ║                    🐢 慢 SQL 告警                            ║
+                            ╠══════════════════════════════════════════════════════════════╣
+                            ║ 请求URL : {}
+                            ║ 执行耗时: {}ms (阈值: {}ms)
+                            ║ 执行SQL : {}
+                            ║ 参数    : {}
+                            ╚══════════════════════════════════════════════════════════════╝""",
+                    url, cost, slowSqlProperties.getSlowThresholdMs(), sql, params);
+        }
+        return result;
+    }
+}

@@ -5,7 +5,7 @@ import com.yolen.api.dto.SysUserUpdateRpcDTO;
 import com.yolen.api.dto.SysUserAuthRpcDTO;
 import com.yolen.api.dto.SysUserRpcDTO;
 import com.yolen.api.vo.SysUserRpcVO;
-import com.yolen.common.core.response.PageResult;
+import com.yolen.common.response.PageResult;
 
 /**
  * @Author: YoLen

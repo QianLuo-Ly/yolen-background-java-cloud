@@ -25,7 +25,13 @@
             <artifactId>yolen-common</artifactId>
         </dependency>
 
-        <!-- ===== 2. 工具库 ===== -->
+        <!-- ===== 2. Jakarta Validation（DTO 校验注解：@NotBlank, @NotNull 等） ===== -->
+        <dependency>
+            <groupId>jakarta.validation</groupId>
+            <artifactId>jakarta.validation-api</artifactId>
+        </dependency>
+
+        <!-- ===== 3. 工具库 ===== -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>

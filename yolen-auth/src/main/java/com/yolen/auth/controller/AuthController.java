@@ -2,10 +2,10 @@ package com.yolen.auth.controller;
 
 import com.yolen.auth.dto.AuthLoginDTO;
 import com.yolen.auth.service.IAuthService;
-import com.yolen.common.core.response.Result;
-import com.yolen.common.core.enums.ResultCodeEnum;
-import com.yolen.common.core.util.JwtUtil;
-import com.yolen.common.core.util.RequestUtil;
+import com.yolen.common.response.Result;
+import com.yolen.common.enums.ResultCodeEnum;
+import com.yolen.framework.util.JwtUtil;
+import com.yolen.framework.util.RequestUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
