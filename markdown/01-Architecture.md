@@ -32,7 +32,7 @@ graph TB
 | 模块 | 端口 | 文件数 | 职责 |
 |------|------|--------|------|
 | **yolen-common** | — | 12 | 纯工具包（零框架依赖）：7 个工具类 + 3 个公共枚举 + 统一响应体（Result / PageResult） |
-| **yolen-framework** | — | 38 | 框架基础设施：12 个工具类（Spring 依赖）+ 8 个配置类 + 1 个框架层枚举 + 4 种业务异常 + 全局异常处理 + 权限注解/AOP + 3 个 MyBatis 拦截器 + 审计日志 + 启动 Banner + 文件上传控制器 + 数据脱敏 + JWT 过滤器 |
+| **yolen-framework** | — | 39 | 框架基础设施：12 个工具类（Spring 依赖）+ 8 个配置类 + 1 个框架层枚举 + 4 种业务异常 + 全局异常处理 + 权限注解/AOP + 3 个 MyBatis 拦截器 + 审计日志 + 启动 Banner + 文件上传控制器 + 数据脱敏 + JWT 过滤器 + Flyway 迁移脚本 |
 | **yolen-api** | — | 7 | Dubbo RPC 接口定义（`UserRpcService`、`SysRoleRpcService`）+ DTO + VO |
 | **yolen-gateway** | 8080 | 7 | `AuthGlobalFilter`（JWT 鉴权）+ `AccessLogFilter`（访问日志）+ `XssFilter`（XSS 清洗）+ `GatewayProperties` 配置类 + 全局异常兜底 |
 | **yolen-auth** | 9001 | 6 | 登录/退出（`IAuthService`） + Dubbo RPC 暴露 `UserRpcServiceImpl` |
@@ -108,7 +108,7 @@ sequenceDiagram
 
 ## 🗃️ 数据模型
 
-> 数据库初始化由单一脚本 `sql/init.sql` 统一管理（幂等可重复执行），含建库 + 建表 + 种子数据。
+> 数据库变更由 Flyway 管理，迁移脚本位于 `yolen-framework/src/main/resources/db/migration/`，启动时自动执行。
 
 所有表统一在 **yolen_cloud** 单库下：`sys_user`（用户，admin/admin123 管理员）+ `sys_audit_log`（审计）+ `sys_menu`（20 条菜单树）+ `sys_role`（admin 角色）+ `sys_user_role` + `sys_role_menu`
 

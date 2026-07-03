@@ -2,6 +2,10 @@
 
 ---
 
+## v1.3.0 `2026-07-03`
+
+- 🗄️ Flyway 数据库版本迁移：引入 `flyway-core` + `flyway-mysql`，`init.sql` 拆为 `db/migration/V1.0.0__init_schema.sql` + `V1.0.1__seed_data.sql`，启动即自动建表
+
 ## v1.2.0 `2026-07-03`
 
 - 🧩 **模块拆分**：`yolen-common` 拆分为 `yolen-common`（12 个纯工具类，零框架依赖）+ `yolen-framework`（37 个框架基础设施，含配置类/异常/拦截器/安全过滤器等）

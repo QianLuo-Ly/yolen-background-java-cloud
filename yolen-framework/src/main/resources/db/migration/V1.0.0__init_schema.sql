@@ -1,13 +1,8 @@
 -- =====================================================
--- YoLen Cloud 初始化SQL（单库建表 + 基础数据）
--- 执行方式: mysql -u root -p < init.sql
--- 特性: 幂等，可重复执行（INSERT IGNORE / CREATE TABLE IF NOT EXISTS）
+-- Flyway V1.0.0 — 初始化表结构
 -- =====================================================
 
-CREATE DATABASE IF NOT EXISTS `yolen_cloud` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-USE `yolen_cloud`;
-
--- ==================== 系统用户表（auth） ====================
+-- 系统用户表
 CREATE TABLE IF NOT EXISTS `sys_user` (
     `id`          BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
     `username`    VARCHAR(64)  NOT NULL COMMENT '用户名',
@@ -24,10 +19,6 @@ CREATE TABLE IF NOT EXISTS `sys_user` (
     PRIMARY KEY (`id`),
     UNIQUE KEY `uk_username` (`username`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='系统用户';
-
--- 初始管理员 (密码: admin123，BCrypt强度=12)
-INSERT IGNORE INTO `sys_user` (`id`, `username`, `password`, `nickname`, `email`, `status`)
-VALUES (1, 'admin', '$2a$12$WvmTy8qeRVMa1AS94ENOpOgNlj5fk2maPTfnc4yelqco3JENwztxS', '超级管理员', 'admin@yolen.com', 0);
 
 -- 操作审计日志表
 CREATE TABLE IF NOT EXISTS `sys_audit_log` (
@@ -46,8 +37,7 @@ CREATE TABLE IF NOT EXISTS `sys_audit_log` (
     KEY `idx_create_time` (`create_time`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='操作审计日志';
 
-
--- ==================== 系统菜单（system） ====================
+-- 系统菜单表
 CREATE TABLE IF NOT EXISTS `sys_menu` (
     `id`          BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
     `parent_id`   BIGINT       DEFAULT 0 COMMENT '父菜单ID',
@@ -66,33 +56,6 @@ CREATE TABLE IF NOT EXISTS `sys_menu` (
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='系统菜单';
 
--- ========== 菜单种子数据 ==========
--- 目录: type=0  菜单: type=1  按钮: type=2
-INSERT IGNORE INTO `sys_menu` (`id`, `parent_id`, `name`, `path`, `component`, `icon`, `sort`, `type`, `permission`) VALUES
--- 一级：系统管理
-(1,  0,  '系统管理',   '/system',       NULL,                 'setting',   1, 0, NULL),
--- 二级：用户管理
-(2,  1,  '用户管理',   '/system/user',  'system/user/index',   'user',      1, 1, 'sys:user:list'),
-(10, 2,  '新增用户',   NULL,            NULL,                  NULL,        1, 2, 'sys:user:add'),
-(11, 2,  '编辑用户',   NULL,            NULL,                  NULL,        2, 2, 'sys:user:edit'),
-(12, 2,  '删除用户',   NULL,            NULL,                  NULL,        3, 2, 'sys:user:delete'),
--- 二级：角色管理
-(3,  1,  '角色管理',   '/system/role',  'system/role/index',   'team',      2, 1, 'sys:role:list'),
-(13, 3,  '新增角色',   NULL,            NULL,                  NULL,        1, 2, 'sys:role:add'),
-(14, 3,  '编辑角色',   NULL,            NULL,                  NULL,        2, 2, 'sys:role:edit'),
-(15, 3,  '删除角色',   NULL,            NULL,                  NULL,        3, 2, 'sys:role:delete'),
--- 二级：菜单管理
-(4,  1,  '菜单管理',   '/system/menu',  'system/menu/index',   'menu',      3, 1, 'sys:menu:list'),
-(16, 4,  '新增菜单',   NULL,            NULL,                  NULL,        1, 2, 'sys:menu:add'),
-(17, 4,  '编辑菜单',   NULL,            NULL,                  NULL,        2, 2, 'sys:menu:edit'),
-(18, 4,  '删除菜单',   NULL,            NULL,                  NULL,        3, 2, 'sys:menu:delete'),
--- 一级：运维监控
-(20, 0,  '运维监控',   '/ops',          NULL,                  'monitor',   2, 0, NULL),
--- 二级：审计日志
-(21, 20, '审计日志',   '/ops/audit',    'ops/audit/index',     'file',      1, 1, 'ops:audit:list'),
--- 二级：在线用户
-(22, 20, '在线用户',   '/ops/online',   'ops/online/index',    'online',    2, 1, 'ops:online:list');
-
 -- 角色表
 CREATE TABLE IF NOT EXISTS `sys_role` (
     `id`          BIGINT       NOT NULL AUTO_INCREMENT COMMENT '角色ID',
@@ -109,10 +72,6 @@ CREATE TABLE IF NOT EXISTS `sys_role` (
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='角色表';
 
--- 超级管理员角色
-INSERT IGNORE INTO `sys_role` (`id`, `role_name`, `role_code`, `status`, `sort`, `remark`)
-VALUES (1, '超级管理员', 'admin', 0, 0, '系统内置，拥有所有权限');
-
 -- 用户角色关联表
 CREATE TABLE IF NOT EXISTS `sys_user_role` (
     `id`      BIGINT NOT NULL AUTO_INCREMENT COMMENT 'ID',
@@ -123,9 +82,6 @@ CREATE TABLE IF NOT EXISTS `sys_user_role` (
     KEY `idx_role_id` (`role_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户角色关联';
 
--- admin ←→ 超级管理员
-INSERT IGNORE INTO `sys_user_role` (`id`, `user_id`, `role_id`) VALUES (1, 1, 1);
-
 -- 角色菜单关联表
 CREATE TABLE IF NOT EXISTS `sys_role_menu` (
     `id`      BIGINT NOT NULL AUTO_INCREMENT COMMENT 'ID',
@@ -135,7 +91,3 @@ CREATE TABLE IF NOT EXISTS `sys_role_menu` (
     KEY `idx_role_id` (`role_id`),
     KEY `idx_menu_id` (`menu_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='角色菜单关联';
-
--- 超级管理员 ←→ 全部菜单
-INSERT IGNORE INTO `sys_role_menu` (`role_id`, `menu_id`)
-SELECT 1, `id` FROM `sys_menu` WHERE `deleted` = 0;
