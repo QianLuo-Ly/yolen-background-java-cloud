@@ -4,7 +4,7 @@
 
 **服务启动前必须按顺序完成以下三步，否则启动必报错：**
 
-1. **初始化数据库**：执行 `sql/init.sql`（建 `yolen_cloud` 库 + 建表 + admin/admin123 管理员等种子数据）
+1. **初始化数据库**：应用启动时 Flyway 自动执行 `db/migration/` 下的迁移脚本（建 `yolen_cloud` 库 + 建表 + admin/admin123 管理员等种子数据）
 2. **启动 Nacos**：`127.0.0.1:8848`（服务注册 & 配置中心）
 3. **启动 Redis**：`127.0.0.1:6379`（缓存 & 分布式锁，默认无密码）
 
@@ -22,12 +22,8 @@
 
 ## 🗄️ 数据库初始化
 
-```bash
-# 执行统一初始化脚本（幂等，单库 yolen_cloud + 建表 + 种子数据）
-mysql -u root -p123456 < sql/init.sql
-
-# 种子数据：admin/admin123 管理员、admin 角色、20 条菜单树、角色-菜单关联
-```
+> 数据库变更由 Flyway 管理，应用启动时自动执行 `yolen-framework/src/main/resources/db/migration/` 下的迁移脚本。
+> 首次启动即为最新表结构 + 种子数据（admin/admin123 管理员、admin 角色、20 条菜单树、角色-菜单关联）。无需手动执行 SQL。
 
 ## 📦 构建打包
 
@@ -43,7 +39,17 @@ yolen-system/target/yolen-system-1.0.0-SNAPSHOT.jar
 
 ## ▶️ 启动服务
 
-### 🚀 方式一：启动脚本（推荐，自动杀旧进程）
+### 🚀 方式一：Windows 脚本（双击即用，推荐本地演示）
+
+```cmd
+# 先确保已打包
+mvn clean package -DskipTests
+
+# 双击 deploy\start.cmd  →  一键后台启动全部服务
+# 双击 deploy\stop.cmd   →  一键停止全部服务
+```
+
+### 🐧 方式二：Linux 脚本（自动杀旧进程）
 
 ```bash
 # 一键启动全部微服务（自动杀旧进程 + 按序启动）
@@ -57,7 +63,7 @@ bash deploy/start.sh system
 
 > 脚本自动查找 `target/*.jar`，按端口 + jar 名双重检测并杀掉旧进程，再启动新服务。
 
-### ☕ 方式二：java -jar（手动）
+### ☕ 方式三：java -jar（手动）
 
 ```bash
 # 按顺序启动
@@ -66,7 +72,7 @@ java -jar yolen-auth/target/yolen-auth-1.0.0-SNAPSHOT.jar &
 java -jar yolen-system/target/yolen-system-1.0.0-SNAPSHOT.jar &
 ```
 
-### 🔨 方式三：Maven 插件（本地开发）
+### 🔨 方式四：Maven 插件（IDE 开发）
 
 ```bash
 # 各模块目录下执行
@@ -122,13 +128,13 @@ log/
 
 ## 💚 健康检查
 
-Actuator 已默认开启，端点：`health` `info` `metrics`（Gateway 额外开启 `gateway`）。
+Actuator 已默认开启，端点：`health` `info`（Gateway 额外开启 `gateway`）。
 
-| 服务 | 健康检查 | 指标 |
-|------|----------|------|
-| Gateway | `http://localhost:8080/actuator/health` | `http://localhost:8080/actuator/metrics` |
-| Auth | `http://localhost:9001/actuator/health` | `http://localhost:9001/actuator/metrics` |
-| System | `http://localhost:9002/actuator/health` | `http://localhost:9002/actuator/metrics` |
+| 服务 | 健康检查 |
+|------|----------|
+| Gateway | `http://localhost:8080/actuator/health` |
+| Auth | `http://localhost:9001/actuator/health` |
+| System | `http://localhost:9002/actuator/health` |
 
 ### 🩺 Druid SQL 监控面板
 
@@ -165,7 +171,7 @@ docker-compose -f deploy/docker-compose.yml ps
 docker-compose -f deploy/docker-compose.yml down
 ```
 
-> 首次启动会自动执行 `sql/init.sql` 初始化数据库。
+> 首次启动 Flyway 会自动建表并插入种子数据。
 
 ## ☸️ K8s 部署
 

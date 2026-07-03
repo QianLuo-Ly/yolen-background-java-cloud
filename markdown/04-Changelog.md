@@ -2,12 +2,13 @@
 
 ---
 
-## v1.3.0 `2026-07-03`
-
-- 🗄️ Flyway 数据库版本迁移：引入 `flyway-core` + `flyway-mysql`，`init.sql` 拆为 `db/migration/V1.0.0__init_schema.sql` + `V1.0.1__seed_data.sql`，启动即自动建表
-
 ## v1.2.0 `2026-07-03`
 
+- 🗄️ Flyway 数据库版本迁移：引入 `flyway-core` + `flyway-mysql`，`init.sql` 拆为 `db/migration/V1.0.0__init_schema.sql` + `V1.0.1__seed_data.sql`，启动即自动建表
+- 🛡️ Actuator 端点收紧：移除 `metrics` 端点暴露，`health.show-details` 改为 `when-authorized`（需登录查看详情）
+- 🐳 docker-compose 清理：移除已删除 `init.sql` 的 volume 挂载，MySQL 初始化由 Flyway 接管
+- 🧹 Entity 去除 @Schema：BaseEntity + 5 个 Sys*Entity 的 `@Schema` 注解统一替换为 Javadoc 注释，与 Result/PageResult 风格一致
+- 🚀 Windows 启停脚本：新增 `deploy/start.cmd`（一键后台启动）+ `deploy/stop.cmd`（一键停止），双击即用
 - 🧩 **模块拆分**：`yolen-common` 拆分为 `yolen-common`（12 个纯工具类，零框架依赖）+ `yolen-framework`（37 个框架基础设施，含配置类/异常/拦截器/安全过滤器等）
 - 📦 依赖精简：`yolen-common` 仅保留 jackson-databind、slf4j-api、mybatis-plus-annotation 等 6 个轻量依赖
 - 🔗 引用修正：全量 `com.yolen.framework.util.*` → `com.yolen.common.util.*` 包路径迁移（DateUtils、JsonUtil、StringUtils 等归入 common）
