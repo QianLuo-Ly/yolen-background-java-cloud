@@ -90,7 +90,7 @@ java -Xms256m -Xmx512m \
 
 1. **命令行参数** `--server.port=9001`
 2. **Nacos 远程配置** `yolen-{service}.yaml`（Data ID = 服务名 + `.yaml`）
-3. **`application-common.yml`**（yolen-common 资源目录，通过 `spring.config.import` 导入，优先级高于本地 application.yml）
+3. **`application-common.yml`**（yolen-framework 资源目录，通过 `spring.config.import` 导入，优先级高于本地 application.yml）
 4. **本地 `application.yml`**（各模块独有配置，优先级最低）
 
 ### 📋 Nacos 配置管理

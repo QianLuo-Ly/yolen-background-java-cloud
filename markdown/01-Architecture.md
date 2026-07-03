@@ -27,15 +27,16 @@ graph TB
 
 ## 📦 模块职责
 
-### 模块总览（80 个 Java 类）
+### 模块总览（104 个 Java 类）
 
 | 模块 | 端口 | 文件数 | 职责 |
 |------|------|--------|------|
-| **yolen-common** | — | 46 | 19 个工具类 + 8 个 @ConfigurationProperties 配置类 + 4 种业务异常 + 3 个 MyBatis 拦截器 + 统一响应体 + 全局异常处理 + 权限注解/AOP + 启动 Banner + 文件上传控制器 |
-| **yolen-api** | — | 3 | Dubbo RPC 接口定义（`UserRpcService`、`SysRoleRpcService`）+ DTO |
-| **yolen-gateway** | 8080 | 6 | `AuthGlobalFilter`（JWT 鉴权）+ `AccessLogFilter`（访问日志）+ `XssFilter`（XSS 清洗）+ `GatewayProperties` 配置类 |
-| **yolen-auth** | 9001 | 8 | 登录/退出（`IAuthService`） + Dubbo RPC 暴露 `UserRpcServiceImpl` |
-| **yolen-system** | 9002 | 26 | 菜单 CRUD、角色管理、用户角色分配、角色菜单分配、权限查询；5 个 Service 接口 + 5 个 Impl + Dubbo RPC 暴露 `SysRoleRpcServiceImpl` |
+| **yolen-common** | — | 13 | 纯工具包（零框架依赖）：7 个工具类 + 4 个公共枚举 + 统一响应体（Result / PageResult） |
+| **yolen-framework** | — | 36 | 框架基础设施：11 个工具类（Spring 依赖）+ 8 个配置类 + 4 种业务异常 + 全局异常处理 + 权限注解/AOP + 3 个 MyBatis 拦截器 + 审计日志 + 启动 Banner + 文件上传控制器 + 数据脱敏 + JWT 过滤器 |
+| **yolen-api** | — | 7 | Dubbo RPC 接口定义（`UserRpcService`、`SysRoleRpcService`）+ DTO + VO |
+| **yolen-gateway** | 8080 | 7 | `AuthGlobalFilter`（JWT 鉴权）+ `AccessLogFilter`（访问日志）+ `XssFilter`（XSS 清洗）+ `GatewayProperties` 配置类 + 全局异常兜底 |
+| **yolen-auth** | 9001 | 6 | 登录/退出（`IAuthService`） + Dubbo RPC 暴露 `UserRpcServiceImpl` |
+| **yolen-system** | 9002 | 35 | 菜单 CRUD、角色管理、用户角色分配、角色菜单分配、权限查询；5 个 Service 接口 + 5 个 Impl + Dubbo RPC 暴露 `SysRoleRpcServiceImpl` |
 
 ## 🔧 技术选型
 
@@ -50,8 +51,9 @@ graph TB
 | 缓存 & 锁 | Redis + Redisson | 4.6.1 | 缓存 + 分布式锁 |
 | 连接池 | Druid | 1.2.28 | 连接池 + SQL 监控 + 防火墙 |
 | 认证 | JWT (jjwt) | 0.13.0 | 无状态令牌 |
-| 接口文档 | Knife4j (SpringDoc) | 4.5.0 | OpenAPI 文档 |
-| HTTP 客户端 | OkHttp | 5.4.0 | 服务间 HTTP 调用 |
+| 接口文档 | Knife4j (SpringDoc) | 2.8.17 | OpenAPI 文档 |
+| HTTP 客户端 | OkHttp | 4.12.0 | HTTP 调用 |
+| 消息队列 | RocketMQ | 2.3.6 | 分布式消息 |
 | 工具库 | Hutool | 5.8.44 | JSON/文件/加密/二维码等 |
 
 ## 🔗 调用链路
@@ -162,9 +164,9 @@ erDiagram
 
 三层配置体系，公共项集中管理，各服务只保留独有内容：
 
-- 🔹 **`application-common.yml` / `yolen-common.yaml`（公共层）**：数据库连接、MyBatis-Plus、Druid、JWT、BCrypt、Dubbo 注册、API 文档等
+- 🔹 **`application-common.yml` / `yolen-common.yaml`（公共层，位于 yolen-framework）**：数据库连接、MyBatis-Plus、Druid、JWT、BCrypt、Dubbo 注册、API 文档等
 - 🔸 **`application.yml` / 服务专属 Nacos 配置**：端口、日志路径、Redis、Dubbo 应用名、安全白名单等服务独有内容
-- 🟢 **`@ConfigurationProperties`**：`JwtProperties`、`CacheProperties`、`FileUploadProperties`、`AuditProperties`、`SlowSqlProperties`、`BCryptProperties`、`SecurityProperties`、`GatewayProperties`
+- 🟢 **`@ConfigurationProperties`（yolen-framework）**：`JwtProperties`、`CacheProperties`、`FileUploadProperties`、`AuditProperties`、`SlowSqlProperties`、`BCryptProperties`、`SecurityProperties`、`GatewayProperties`
 
 > Nacos 配置导入格式：`spring.config.import: optional:nacos:{dataId}`（Spring Cloud 2025.0+ 要求显式声明 dataId）
 

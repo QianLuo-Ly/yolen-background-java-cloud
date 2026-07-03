@@ -27,17 +27,17 @@ mysql -u root -p < sql/init.sql
 ## 🧩 模块依赖关系
 
 ```
-yolen-common ◄── yolen-gateway
-     ▲             yolen-auth
-     │             yolen-system
-     │
-yolen-api ◄──────── yolen-auth (RPC 实现)
-     ▲              yolen-system (RPC 调用)
+yolen-common  ◄── yolen-framework ◄── yolen-gateway
+     ▲              ▲                   yolen-auth
+     │              │                   yolen-system
+     │              │
+yolen-api ◄─────────┘ (RPC 接口)
 ```
 
-- `yolen-common` 被所有模块依赖（工具类、统一响应体、异常）
+- `yolen-common` 纯工具包（零框架依赖），被所有模块依赖
+- `yolen-framework` 框架基础设施（依赖 Spring），被 gateway/auth/system 依赖
 - `yolen-api` 定义 RPC 接口，auth 和 system 共同依赖
-- Gateway 仅依赖 `yolen-common`（不需要数据库和 RPC）
+- Gateway 依赖 `yolen-framework`（JWT 鉴权 + 工具类）
 
 ## 🚀 启动顺序
 
@@ -73,23 +73,33 @@ com.yolen.{module}
 └── {Module}Application.java  # 启动类
 ```
 
-### yolen-common 公共模块
+### yolen-common 纯工具模块
 
 ```
-com.yolen.common.core
-├── annotation/    # 自定义注解（RequirePermission）
+com.yolen.common
+├── enums/         # 公共枚举（ResultCodeEnum、UserStatusEnum、DeletedEnum、MaskTypeEnum）
+├── response/      # Result<T> + PageResult<T> 统一响应体
+└── util/          # 7 个纯工具类（DateUtils、HttpUtil、IdGeneratorUtils、JsonUtil、QrCodeUtil、StringUtils、TreeUtils）
+```
+
+### yolen-framework 框架模块
+
+```
+com.yolen.framework
+├── annotation/    # 自定义注解（RequirePermission、Mask）
 ├── aspect/        # AOP 切面（PermissionAspect）
 ├── config/        # @ConfigurationProperties 配置类（8 个）
 ├── controller/    # 公共控制器（文件上传/下载）
 ├── entity/        # 公共实体（BaseEntity） + 审计日志
-├── enums/         # 公共枚举（ResultCodeEnum、UserStatusEnum、DeletedEnum）
 ├── exception/     # 4 种业务异常
 ├── handler/       # GlobalExceptionHandler
 ├── interceptor/   # MyBatis 拦截器（审计/慢SQL/自动填充）
 ├── listener/      # StartupBanner
 ├── mapper/        # 公共 Mapper（审计日志）
-├── response/      # Result + PageResult 统一响应体
-└── util/          # 19 个工具类
+├── plugin/        # MybatisPlusConfig 分页插件
+├── security/      # JwtAuthenticationFilter
+├── serializer/    # MaskSerializer 脱敏序列化器
+└── util/          # 11 个 Spring 依赖工具类（AesUtil、BCryptUtil、BeanConvertUtil、FileUploadUtil、IpUtil、JwtUtil、PageUtils、RedisUtil、RedissonLockUtil、RequestUtil、RocketMQUtil）
 ```
 
 ## 📐 核心约定
@@ -119,7 +129,7 @@ Result.fail(ResultCodeEnum.BAD_REQUEST, "参数错误")
 - 所有实体继承 `BaseEntity`（自动获得 `id`、`createTime`、`updateTime`）
 - 逻辑删除字段 `deleted` 使用 `DeletedEnum` 枚举（0-正常，1-删除）由 MyBatis-Plus `@TableLogic` 自动处理
 - 创建人/更新人由 `MyMetaObjectHandler` 自动填充
-- 实体分布：`SysUserEntity` 在 yolen-auth，菜单/角色/关联实体在 yolen-system，`BaseEntity` + `SysAuditLogEntity` 在 yolen-common
+- 实体分布：`SysUserEntity` 在 yolen-auth，菜单/角色/关联实体在 yolen-system，`BaseEntity` + `SysAuditLogEntity` 在 yolen-framework
 
 ### 🔌 Service 层规范
 
@@ -177,7 +187,7 @@ http://localhost:9002/doc.html   # System 服务
 ## ➕ 新增业务模块
 
 1. 📝 在父 pom `<modules>` 中添加新模块
-2. 📦 模块 pom 中依赖 `yolen-common`
+2. 📦 模块 pom 中依赖 `yolen-common`（工具类 + 响应体）和 `yolen-framework`（如需框架能力）
 3. 🔌 如需 RPC，依赖 `yolen-api`
 4. 🌐 如需注册到网关，在 Gateway `application.yml` 的 `spring.cloud.gateway.server.webflux.routes` 添加路由规则
 

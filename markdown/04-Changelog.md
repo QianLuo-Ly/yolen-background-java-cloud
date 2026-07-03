@@ -2,6 +2,16 @@
 
 ---
 
+## v1.2.0 `2026-07-03`
+
+- 🧩 **模块拆分**：`yolen-common` 拆分为 `yolen-common`（13 个纯工具类，零框架依赖）+ `yolen-framework`（36 个框架基础设施，含配置类/异常/拦截器/安全过滤器等）
+- 📦 依赖精简：`yolen-common` 仅保留 jackson-databind、slf4j-api、mybatis-plus-annotation 等 6 个轻量依赖
+- 🔗 引用修正：全量 `com.yolen.framework.util.*` → `com.yolen.common.util.*` 包路径迁移（DateUtils、JsonUtil、StringUtils 等归入 common）
+- 🐛 修复 `swagger-annotations:2.2.28` 与 `springdoc-openapi:2.8.17`（swagger-api:2.2.47）版本不一致导致 `/v3/api-docs` 500 错误
+- 🐛 修复 yolen-api 缺失 `jakarta.validation-api` 依赖导致 DTO 校验注解编译失败
+- 📝 文档同步：架构设计、开发指南同步模块拆分后结构
+- 🔧 `application-common.yml` 从 yolen-common 迁移至 yolen-framework（公共配置归属 Spring 模块，IDEA 恢复小绿叶图标）
+
 ## v1.1.0 `2026-07-02`
 
 - 🗄️ 数据库合并：`yolen_auth` + `yolen_system` 合并为单库 `yolen_cloud`，统一由 `sql/init.sql` 管理
