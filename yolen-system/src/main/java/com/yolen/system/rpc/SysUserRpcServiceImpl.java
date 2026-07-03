@@ -9,7 +9,7 @@ import com.yolen.api.dto.SysUserRpcDTO;
 import com.yolen.api.service.SysUserRpcService;
 import com.yolen.api.vo.SysUserRpcVO;
 import com.yolen.common.response.PageResult;
-import com.yolen.framework.util.BCryptUtil;
+import com.yolen.common.util.BCryptUtil;
 import com.yolen.framework.util.BeanConvertUtil;
 import com.yolen.common.util.StringUtils;
 import com.yolen.system.entity.SysUserEntity;

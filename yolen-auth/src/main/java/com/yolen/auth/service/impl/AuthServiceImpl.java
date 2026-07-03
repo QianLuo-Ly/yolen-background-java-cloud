@@ -9,7 +9,7 @@ import com.yolen.framework.config.JwtProperties;
 import com.yolen.common.enums.UserStatusEnum;
 import com.yolen.framework.exception.BadRequestException;
 import com.yolen.framework.exception.ForbiddenException;
-import com.yolen.framework.util.BCryptUtil;
+import com.yolen.common.util.BCryptUtil;
 import com.yolen.framework.util.JwtUtil;
 import com.yolen.framework.util.RedisUtil;
 import lombok.RequiredArgsConstructor;

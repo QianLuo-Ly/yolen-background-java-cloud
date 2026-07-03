@@ -79,7 +79,7 @@ com.yolen.{module}
 com.yolen.common
 ├── enums/         # 公共枚举（ResultCodeEnum、UserStatusEnum、DeletedEnum、MaskTypeEnum）
 ├── response/      # Result<T> + PageResult<T> 统一响应体
-└── util/          # 7 个纯工具类（DateUtils、HttpUtil、IdGeneratorUtils、JsonUtil、QrCodeUtil、StringUtils、TreeUtils）
+└── util/          # 8 个纯工具类（BCryptUtil、DateUtils、HttpUtil、IdGeneratorUtils、JsonUtil、QrCodeUtil、StringUtils、TreeUtils）
 ```
 
 ### yolen-framework 框架模块
@@ -99,7 +99,7 @@ com.yolen.framework
 ├── plugin/        # MybatisPlusConfig 分页插件
 ├── security/      # JwtAuthenticationFilter
 ├── serializer/    # MaskSerializer 脱敏序列化器
-└── util/          # 11 个 Spring 依赖工具类（AesUtil、BCryptUtil、BeanConvertUtil、FileUploadUtil、IpUtil、JwtUtil、PageUtils、RedisUtil、RedissonLockUtil、RequestUtil、RocketMQUtil）
+└── util/          # 10 个 Spring 依赖工具类（AesUtil、BeanConvertUtil、FileUploadUtil、IpUtil、JwtUtil、PageUtils、RedisUtil、RedissonLockUtil、RequestUtil、RocketMQUtil）
 ```
 
 ## 📐 核心约定

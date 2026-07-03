@@ -1,4 +1,4 @@
-package com.yolen.framework.util;
+package com.yolen.common.util;
 
 import cn.hutool.crypto.digest.BCrypt;
 
@@ -32,18 +32,5 @@ public final class BCryptUtil {
      */
     public static boolean matches(String rawPassword, String encodedPassword) {
         return BCrypt.checkpw(rawPassword, encodedPassword);
-    }
-
-    /**
-     * 命令行入口：对输入的明文密码进行 BCrypt 加密并输出密文
-     *
-     * @param args 命令行参数，args[0] 为明文密码
-     */
-    public static void main(String[] args) {
-        if (args.length == 0) {
-            System.out.println("用法: BCryptUtil <明文密码>");
-            return;
-        }
-        System.out.println(encode(args[0]));
     }
 }
