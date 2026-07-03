@@ -8,10 +8,12 @@ import com.yolen.framework.config.CacheProperties;
 import com.yolen.framework.config.JwtProperties;
 import com.yolen.common.enums.UserStatusEnum;
 import com.yolen.framework.exception.BadRequestException;
+import com.yolen.framework.exception.BusinessException;
 import com.yolen.framework.exception.ForbiddenException;
 import com.yolen.common.util.BCryptUtil;
 import com.yolen.framework.util.JwtUtil;
 import com.yolen.framework.util.RedisUtil;
+import lombok.extern.slf4j.Slf4j;
 import lombok.RequiredArgsConstructor;
 import org.apache.dubbo.config.annotation.DubboReference;
 import org.springframework.stereotype.Service;
@@ -26,6 +28,7 @@ import java.util.concurrent.TimeUnit;
  * @Date: 2026/07/01 10:00
  * @Describe: 认证服务实现 — 登录校验(通过RPC) / 防暴力破解 / token管理 / 权限缓存
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements IAuthService {
@@ -53,7 +56,12 @@ public class AuthServiceImpl implements IAuthService {
         checkLoginLocked(username);
 
         // 1. 通过RPC查询用户（含密码哈希）
-        SysUserAuthRpcDTO user = sysUserRpcService.getByUsernameForAuth(username);
+        SysUserAuthRpcDTO user;
+        try {
+            user = sysUserRpcService.getByUsernameForAuth(username);
+        } catch (Exception e) {
+            throw new BusinessException("系统服务暂不可用，请稍后重试");
+        }
         if (user == null) {
             recordLoginFailure(username);
             throw new BadRequestException("用户名或密码错误");
@@ -80,7 +88,13 @@ public class AuthServiceImpl implements IAuthService {
                 jwtProperties.getExpire(), TimeUnit.MILLISECONDS);
 
         // 5. 通过Dubbo RPC获取用户权限，缓存到Redis（过期时间独立于JWT）
-        Set<String> perms = sysRoleRpcService.getUserPermissions(user.getId());
+        Set<String> perms;
+        try {
+            perms = sysRoleRpcService.getUserPermissions(user.getId());
+        } catch (Exception e) {
+            log.error("获取用户权限失败", e);
+            throw new BusinessException("系统服务暂不可用，请稍后重试");
+        }
         if (perms != null && !perms.isEmpty()) {
             redisUtil.set(cacheProperties.getPermsKey() + userId, String.join(",", perms),
                     cacheProperties.getPermTtl(), TimeUnit.SECONDS);

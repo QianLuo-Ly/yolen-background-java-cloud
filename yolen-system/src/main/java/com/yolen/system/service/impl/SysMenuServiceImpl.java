@@ -17,6 +17,7 @@ import com.yolen.framework.config.CacheProperties;
 import com.yolen.framework.util.RedisUtil;
 import com.yolen.system.entity.SysUserRoleEntity;
 import com.yolen.system.mapper.SysUserRoleMapper;
+import com.yolen.system.service.ISysRoleMenuService;
 import com.yolen.system.vo.SysMenuVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
