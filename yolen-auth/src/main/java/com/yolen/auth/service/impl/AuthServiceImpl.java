@@ -52,10 +52,10 @@ public class AuthServiceImpl implements IAuthService {
      */
     @Override
     public Map<String, Object> login(String username, String password) {
-        // 0. 防暴力破解：检查是否已被锁定
+        // 1. 防暴力破解：检查是否已被锁定
         checkLoginLocked(username);
 
-        // 1. 通过RPC查询用户（含密码哈希）
+        // 2. 通过RPC查询用户（含密码哈希）
         SysUserAuthRpcDTO user;
         try {
             user = sysUserRpcService.getByUsernameForAuth(username);
@@ -67,27 +67,27 @@ public class AuthServiceImpl implements IAuthService {
             throw new BadRequestException("用户名或密码错误");
         }
 
-        // 2. 密码校验
+        // 3. 密码校验
         if (!BCryptUtil.matches(password, user.getPassword())) {
             recordLoginFailure(username);
             throw new BadRequestException("用户名或密码错误");
         }
 
-        // 3. 状态校验
+        // 4. 状态校验
         if (UserStatusEnum.DISABLED.equals(user.getStatus())) {
             throw new ForbiddenException("账号已被禁用");
         }
 
-        // 登录成功，清除失败计数
+        // 5. 登录成功，清除失败计数
         clearLoginFailure(username);
 
-        // 4. 生成JWT令牌，存入Redis
+        // 6. 生成JWT令牌，存入Redis
         String userId = String.valueOf(user.getId());
         String token = jwtUtil.generateToken(userId);
         redisUtil.set(cacheProperties.getTokenKey() + userId, token,
                 jwtProperties.getExpire(), TimeUnit.MILLISECONDS);
 
-        // 5. 通过Dubbo RPC获取用户权限，缓存到Redis（过期时间独立于JWT）
+        // 7. 通过Dubbo RPC获取用户权限，缓存到Redis（过期时间独立于JWT）
         Set<String> perms;
         try {
             perms = sysRoleRpcService.getUserPermissions(user.getId());
