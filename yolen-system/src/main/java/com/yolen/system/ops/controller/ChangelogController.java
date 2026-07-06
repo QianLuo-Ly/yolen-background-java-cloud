@@ -1,7 +1,7 @@
 package com.yolen.system.ops.controller;
 
 import com.yolen.common.response.Result;
-import com.yolen.system.service.IChangelogService;
+import com.yolen.system.ops.service.IChangelogService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -11,8 +11,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * @Author: YoLen
- * @Date: 2026/07/06 16:57
- * @Describe: 更新日志控制器
+ * @Date: 2026/07/06
+ * @Describe: 更新日志控制器 — 委托 Service 层读取 markdown 文档
  */
 @RestController
 @RequestMapping("/changelog")

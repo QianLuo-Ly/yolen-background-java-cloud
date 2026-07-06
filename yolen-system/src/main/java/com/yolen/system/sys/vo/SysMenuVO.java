@@ -43,6 +43,6 @@ public class SysMenuVO implements Serializable {
     @Schema(description = "权限标识")
     private String permission;
 
-    @Schema(description = "子菜�?)
+    @Schema(description = "子菜单")
     private List<SysMenuVO> children;
 }

@@ -18,7 +18,7 @@ import java.util.List;
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 菜单管理控制�?�?菜单CRUD / 菜单角色分配
+ * @Describe: 菜单管理控制器 — 菜单CRUD / 菜单角色分配
  **/
 @RestController
 @RequestMapping("/menu")
@@ -38,7 +38,7 @@ public class SysMenuController {
 
     @GetMapping("/tree")
     @PreAuthorize("hasAuthority('sys:menu:list')")
-    @Operation(summary = "查询菜单�?)
+    @Operation(summary = "查询菜单树")
     public Result<List<SysMenuVO>> tree() {
         return Result.ok(sysMenuService.listTree());
     }
@@ -76,7 +76,7 @@ public class SysMenuController {
 
     @PostMapping("/assignToRole")
     @PreAuthorize("hasAuthority('sys:menu:assign')")
-    @Operation(summary = "为角色分配菜�?)
+    @Operation(summary = "为角色分配菜单")
     public Result<Void> assignMenus(@RequestParam Long roleId, @RequestBody List<Long> menuIds) {
         sysMenuService.assignMenus(roleId, menuIds);
         return Result.ok();

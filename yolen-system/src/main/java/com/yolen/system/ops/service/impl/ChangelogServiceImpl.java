@@ -1,8 +1,6 @@
 package com.yolen.system.ops.service.impl;
 
-import com.yolen.framework.exception.BusinessException;
 import com.yolen.system.ops.service.IChangelogService;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
@@ -10,22 +8,21 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * @Author: YoLen
- * @Date: 2026/07/06 16:57
- * @Describe: 鏇存柊鏃ュ織鏈嶅姟瀹炵幇 鈥?璇诲彇 classpath 涓嬬殑 markdown 鏂囨。
+ * @Date: 2026/07/06
+ * @Describe: 更新日志服务实现 — 读取 classpath 下的 markdown 文档
  */
-@Slf4j
 @Service
 public class ChangelogServiceImpl implements IChangelogService {
+
+    private static final String CHANGELOG_PATH = "markdown/04-Changelog.md";
 
     @Override
     public String getChangelog() {
         try {
-            ClassPathResource resource = new ClassPathResource("markdown/04-Changelog.md");
+            ClassPathResource resource = new ClassPathResource(CHANGELOG_PATH);
             return resource.getContentAsString(StandardCharsets.UTF_8);
         } catch (Exception e) {
-            log.error("璇诲彇鏇存柊鏃ュ織鏂囦欢澶辫触", e);
-            throw new BusinessException("璇诲彇鏇存柊鏃ュ織澶辫触锛岃�绋嶅悗閲嶈瘯");
+            throw new RuntimeException("读取更新日志文件失败", e);
         }
     }
-
 }

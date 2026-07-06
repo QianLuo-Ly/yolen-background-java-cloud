@@ -37,7 +37,7 @@ import java.util.stream.Collectors;
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 系统用户服务实现 �?用户CRUD / 角色分配 / 权限查询
+ * @Describe: 系统用户服务实现 — 用户CRUD / 角色分配 / 权限查询
  **/
 @Service
 @RequiredArgsConstructor
@@ -71,7 +71,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void addUser(SysUserAddRpcDTO dto) {
-        // 用户名唯一性校�?
+        // 用户名唯一性校验
         if (this.count(new LambdaQueryWrapper<SysUserEntity>()
                 .eq(SysUserEntity::getUsername, dto.getUsername())) > 0) {
             throw new BadRequestException("用户名已存在");
@@ -102,11 +102,11 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
     // ==================== 用户业务 ====================
 
     /**
-     * 为用户分配角�?br/>
+     * 为用户分配角色<br/>
      * 先删除用户已有的所有角色关联，再批量插入新的关联（保证原子性）
      *
      * @param userId  用户 ID
-     * @param roleIds 角色 ID 列表，为空时仅清�?
+     * @param roleIds 角色 ID 列表，为空时仅清空
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -122,13 +122,13 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
             }).collect(Collectors.toList());
             sysUserRoleService.saveBatch(entities);
         }
-        // 清理该用户的权限缓存，下次请求时重新�?DB 加载
+        // 清理该用户的权限缓存，下次请求时重新从 DB 加载
         redisUtil.delete(cacheProperties.getPermsKey() + userId);
     }
 
     /**
      * 获取用户权限标识集合<br/>
-     * 查询链路：用�?�?角色关联 �?过滤启用角色 �?角色菜单关联 �?菜单权限标识
+     * 查询链路：用户 → 角色关联 → 过滤启用角色 → 角色菜单关联 → 菜单权限标识
      *
      * @param userId 用户 ID
      * @return 权限标识集合，无权限时返回空集合
@@ -136,7 +136,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
     @Override
     @Transactional(readOnly = true)
     public Set<String> getUserPermissions(Long userId) {
-        // 1. 查用户角色关�?
+        // 1. 查用户角色关联
         List<SysUserRoleEntity> userRoles = sysUserRoleMapper.selectList(
                 new LambdaQueryWrapper<SysUserRoleEntity>()
                         .eq(SysUserRoleEntity::getUserId, userId));
@@ -159,7 +159,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
             return Collections.emptySet();
         }
 
-        // 3. 查角色菜单关�?
+        // 3. 查角色菜单关联
         List<SysRoleMenuEntity> roleMenus = sysRoleMenuMapper.selectList(
                 new LambdaQueryWrapper<SysRoleMenuEntity>()
                         .in(SysRoleMenuEntity::getRoleId, enabledRoleIds));
@@ -167,7 +167,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
             return Collections.emptySet();
         }
 
-        // 4. 查菜单权限标�?
+        // 4. 查菜单权限标识
         List<Long> menuIds = roleMenus.stream()
                 .map(SysRoleMenuEntity::getMenuId)
                 .distinct()

@@ -25,7 +25,7 @@ public class SysRoleVO implements Serializable {
     @Schema(description = "角色编码")
     private String roleCode;
 
-    @Schema(description = "状�?)
+    @Schema(description = "状态")
     private RoleStatusEnum status;
 
     @Schema(description = "排序")

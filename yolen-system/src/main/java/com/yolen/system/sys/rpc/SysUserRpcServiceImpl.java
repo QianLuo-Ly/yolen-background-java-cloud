@@ -24,7 +24,7 @@ import java.util.List;
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 用户RPC服务实现 �?供auth等服务通过Dubbo操作用户数据
+ * @Describe: 用户RPC服务实现 — 供auth等服务通过Dubbo操作用户数据
  */
 @Component
 @DubboService

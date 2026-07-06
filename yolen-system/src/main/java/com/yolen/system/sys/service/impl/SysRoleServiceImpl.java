@@ -25,7 +25,7 @@ import java.util.List;
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 角色服务实现 �?角色标准CRUD
+ * @Describe: 角色服务实现 — 角色标准CRUD
  */
 @Service
 @RequiredArgsConstructor
@@ -72,12 +72,12 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRoleEntity
         // 检查是否有用户绑定了该角色
         if (sysUserRoleMapper.selectCount(new LambdaQueryWrapper<SysUserRoleEntity>()
                 .eq(SysUserRoleEntity::getRoleId, id)) > 0) {
-            throw new BadRequestException("该角色下仍有用户关联，请先解�?);
+            throw new BadRequestException("该角色下仍有用户关联，请先解除");
         }
         // 检查是否有菜单分配给该角色
         if (sysRoleMenuMapper.selectCount(new LambdaQueryWrapper<SysRoleMenuEntity>()
                 .eq(SysRoleMenuEntity::getRoleId, id)) > 0) {
-            throw new BadRequestException("该角色下仍有菜单关联，请先解�?);
+            throw new BadRequestException("该角色下仍有菜单关联，请先解除");
         }
         this.removeById(id);
     }

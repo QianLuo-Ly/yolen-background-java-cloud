@@ -7,7 +7,8 @@ import lombok.Getter;
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 角色状态枚�? **/
+ * @Describe: 角色状态枚举
+ **/
 @Getter
 @AllArgsConstructor
 public enum RoleStatusEnum {

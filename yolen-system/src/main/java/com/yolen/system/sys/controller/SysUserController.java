@@ -19,7 +19,7 @@ import java.util.Set;
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 用户管理控制�?�?用户CRUD / 角色分配 / 权限查询
+ * @Describe: 用户管理控制器 — 用户CRUD / 角色分配 / 权限查询
  **/
 @RestController
 @RequestMapping("/user")
@@ -74,7 +74,7 @@ public class SysUserController {
 
     @PutMapping("/{userId}/roles")
     @PreAuthorize("hasAuthority('sys:user:assignRole')")
-    @Operation(summary = "为用户分配角�?)
+    @Operation(summary = "为用户分配角色")
     public Result<Void> assignRoles(@PathVariable Long userId, @RequestBody List<Long> roleIds) {
         sysUserService.assignRoles(userId, roleIds);
         return Result.ok();

@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 角色控制�?�?角色标准CRUD
+ * @Describe: 角色控制器 — 角色标准CRUD
  */
 @RestController
 @RequestMapping("/role")

@@ -17,7 +17,7 @@ import java.io.Serializable;
 @Schema(description = "新增菜单")
 public class SysMenuAddDTO implements Serializable {
 
-    @Schema(description = "父菜单ID�?=顶级菜单")
+    @Schema(description = "父菜单ID，0=顶级菜单")
     private Long parentId;
 
     @NotBlank

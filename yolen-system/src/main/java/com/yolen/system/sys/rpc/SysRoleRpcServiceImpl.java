@@ -11,7 +11,8 @@ import java.util.Set;
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 角色权限RPC实现 �?向auth等服务暴露权限查询接�? **/
+ * @Describe: 角色权限RPC实现 — 向auth等服务暴露权限查询接口
+ **/
 @Component
 @DubboService
 @RequiredArgsConstructor
@@ -20,7 +21,8 @@ public class SysRoleRpcServiceImpl implements SysRoleRpcService {
     private final ISysUserService sysUserService;
 
     /**
-     * Dubbo RPC 实现：查询用户权限集�?     *
+     * Dubbo RPC 实现：查询用户权限集合
+     *
      * @param userId 用户 ID
      * @return 权限标识集合
      */

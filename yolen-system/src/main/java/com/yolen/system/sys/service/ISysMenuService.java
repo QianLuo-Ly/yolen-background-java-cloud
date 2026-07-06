@@ -36,16 +36,16 @@ public interface ISysMenuService extends IService<SysMenuEntity> {
     // ==================== 菜单业务 ====================
 
     /**
-     * 查询全部菜单（按排序升序�?
+     * 查询全部菜单（按排序升序）
      *
      * @return 菜单 VO 列表
      */
     List<SysMenuVO> listAll();
 
     /**
-     * 查询菜单树（�?parentId 层级嵌套，同级按 sort 升序�?
+     * 查询菜单树（按 parentId 层级嵌套，同级按 sort 升序）
      *
-     * @return 树形菜单列表（仅含根节点�?
+     * @return 树形菜单列表（仅含根节点）
      */
     List<SysMenuVO> listTree();
 
@@ -58,11 +58,11 @@ public interface ISysMenuService extends IService<SysMenuEntity> {
     SysMenuVO getVOById(Long id);
 
     /**
-     * 为角色分配菜单权�?br/>
+     * 为角色分配菜单权限<br/>
      * 先删除角色已有的所有菜单关联，再批量插入新的关联（保证原子性）
      *
      * @param roleId  角色 ID
-     * @param menuIds 菜单 ID 列表，为空时仅清�?
+     * @param menuIds 菜单 ID 列表，为空时仅清空
      */
     void assignMenus(Long roleId, List<Long> menuIds);
 }

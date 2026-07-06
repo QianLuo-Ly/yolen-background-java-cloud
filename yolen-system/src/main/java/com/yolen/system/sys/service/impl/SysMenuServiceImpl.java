@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 菜单服务实现 �?菜单CRUD / 菜单角色分配
+ * @Describe: 菜单服务实现 — 菜单CRUD / 菜单角色分配
  */
 @Service
 @RequiredArgsConstructor
@@ -79,7 +79,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
         // 检查是否有角色引用了该菜单
         if (sysRoleMenuMapper.selectCount(new LambdaQueryWrapper<SysRoleMenuEntity>()
                 .eq(SysRoleMenuEntity::getMenuId, id)) > 0) {
-            throw new BadRequestException("该菜单下仍有角色关联，请先解�?);
+            throw new BadRequestException("该菜单下仍有角色关联，请先解除");
         }
         this.removeById(id);
     }
@@ -109,10 +109,10 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
     }
 
     /**
-     * 递归构建菜单�?
+     * 递归构建菜单树
      *
      * @param all      全部菜单 VO
-     * @param parentId 当前层级父节�?ID
+     * @param parentId 当前层级父节点 ID
      * @return 该层级子节点列表
      */
     private List<SysMenuVO> buildTree(List<SysMenuVO> all, Long parentId) {
@@ -126,10 +126,10 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
     }
 
     /**
-     * 根据菜单 ID 查询菜单并转�?VO 返回
+     * 根据菜单 ID 查询菜单并转为 VO 返回
      *
      * @param id 菜单 ID
-     * @return 菜单 VO，不存在时返�?null
+     * @return 菜单 VO，不存在时返回 null
      */
     @Override
     @Transactional(readOnly = true)
@@ -139,11 +139,11 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
     }
 
     /**
-     * 为角色分配菜单权�?br/>
+     * 为角色分配菜单权限<br/>
      * 先删除角色已有的所有菜单关联，再批量插入新的关联（保证原子性）
      *
      * @param roleId  角色 ID
-     * @param menuIds 菜单 ID 集合，为空时仅清�?
+     * @param menuIds 菜单 ID 集合，为空时仅清空
      */
     @Override
     @Transactional(rollbackFor = Exception.class)

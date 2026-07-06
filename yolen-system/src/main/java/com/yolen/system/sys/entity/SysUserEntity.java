@@ -22,7 +22,7 @@ public class SysUserEntity extends BaseEntity {
     /** 用户ID */
     private Long id;
 
-    /** 用户�?*/
+    /** 用户名 */
     private String username;
 
     /** 密码(BCrypt) */
@@ -31,12 +31,12 @@ public class SysUserEntity extends BaseEntity {
     /** 昵称 */
     private String nickname;
 
-    /** 手机�?*/
+    /** 手机号 */
     private String phone;
 
     /** 邮箱 */
     private String email;
 
-    /** 状�?*/
+    /** 状态 */
     private UserStatusEnum status;
 }

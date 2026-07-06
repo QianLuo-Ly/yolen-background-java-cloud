@@ -24,7 +24,7 @@ public class SysRoleAddDTO implements Serializable {
     @Schema(description = "角色编码", requiredMode = Schema.RequiredMode.REQUIRED)
     private String roleCode;
 
-    @Schema(description = "状�?0=启用 1=禁用")
+    @Schema(description = "状态 0=启用 1=禁用")
     private RoleStatusEnum status;
 
     @Schema(description = "排序")

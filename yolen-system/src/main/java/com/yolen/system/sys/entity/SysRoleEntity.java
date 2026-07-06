@@ -28,7 +28,7 @@ public class SysRoleEntity extends BaseEntity {
     /** 角色编码 */
     private String roleCode;
 
-    /** 状�?*/
+    /** 状态 */
     private RoleStatusEnum status;
 
     /** 排序 */
