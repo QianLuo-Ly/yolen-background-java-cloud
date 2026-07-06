@@ -15,3 +15,5 @@ security:
     - /swagger-ui/**
     - /v3/**
     - /webjars/**
+    - /changelog
+    - /ops/server-info
