@@ -1,6 +1,8 @@
 package com.yolen.api.vo;
 
+import com.yolen.common.enums.MaskTypeEnum;
 import com.yolen.common.enums.UserStatusEnum;
+import com.yolen.framework.annotation.Mask;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
@@ -26,9 +28,11 @@ public class SysUserRpcVO implements Serializable {
     private String nickname;
 
     @Schema(description = "手机号")
+    @Mask(type = MaskTypeEnum.MOBILE)
     private String phone;
 
     @Schema(description = "邮箱")
+    @Mask(type = MaskTypeEnum.EMAIL)
     private String email;
 
     @Schema(description = "状态")

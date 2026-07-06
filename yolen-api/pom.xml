@@ -24,6 +24,11 @@
             <groupId>com.yolen</groupId>
             <artifactId>yolen-common</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.yolen</groupId>
+            <artifactId>yolen-framework</artifactId>
+            <scope>provided</scope>
+        </dependency>
 
         <!-- ===== 2. Jakarta Validation（DTO 校验注解：@NotBlank, @NotNull 等） ===== -->
         <dependency>

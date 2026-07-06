@@ -2,6 +2,15 @@
 
 ---
 
+## v1.2.1 `2026-07-06`
+
+- 🕐 LocalDateTime 序列化全局配置：新增 `JacksonConfig`，统一 `yyyy-MM-dd HH:mm:ss` 格式，消除前端显示的 `T` 分隔符
+- 🗄️ 种子数据完善：Flyway `V1.0.2__fix_seed_audit_fields.sql`，补充 `sys_user`/`sys_menu`/`sys_role` 种子数据的 `create_by` / `update_by` 审计字段
+- 🌳 菜单树接口：新增 `GET /menu/tree`，后端递归构建树形结构（`children` 嵌套），同级按 `sort` 升序
+- 🔒 用户数据脱敏：`SysUserRpcVO` 的 `phone` / `email` 字段添加 `@Mask` 注解，Jackson 序列化时自动脱敏（手机号 → `138****5678`，邮箱 → `zh****@qq.com`）
+- 📦 yolen-api 依赖补充：新增 `yolen-framework`（`provided` 范围），支撑 `@Mask` 等框架注解在 API 模块的编译
+- 🐛 修复 Dubbo `register-mode=all` 导致 Nacos 双注册冲突：改为 `register-mode: interface`，仅接口级注册，网关不再误路由到 Dubbo 端口
+
 ## v1.2.0 `2026-07-03`
 
 - 🗄️ Flyway 数据库版本迁移：引入 `flyway-core` + `flyway-mysql`，`init.sql` 拆为 `db/migration/V1.0.0__init_schema.sql` + `V1.0.1__seed_data.sql`，启动即自动建表
