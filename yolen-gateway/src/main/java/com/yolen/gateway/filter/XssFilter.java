@@ -1,6 +1,5 @@
 package com.yolen.gateway.filter;
 
-import com.yolen.gateway.config.GatewayProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
@@ -33,8 +32,6 @@ import java.util.regex.Pattern;
 @Component
 @RequiredArgsConstructor
 public class XssFilter implements GlobalFilter, Ordered {
-
-    private final GatewayProperties gatewayProperties;
 
     /** 匹配 <script>...</script> 标签（大小写不敏感） */
     private static final Pattern SCRIPT_TAG = Pattern.compile("<\\s*script[^>]*>.*?</\\s*script[^>]*>",

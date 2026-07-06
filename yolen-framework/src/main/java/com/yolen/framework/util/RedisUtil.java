@@ -138,10 +138,9 @@ public class RedisUtil {
      * @param key     Redis Key
      * @param timeout 过期时长
      * @param unit    时间单位
-     * @return true=设置成功
      */
-    public Boolean expire(String key, long timeout, TimeUnit unit) {
-        return redisTemplate.expire(key, timeout, unit);
+    public void expire(String key, long timeout, TimeUnit unit) {
+        redisTemplate.expire(key, timeout, unit);
     }
 
     /**

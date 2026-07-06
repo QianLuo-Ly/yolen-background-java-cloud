@@ -41,6 +41,7 @@
         <druid.version>1.2.28</druid.version>                 <!-- Druid  连接池（SQL 监控 + 防火墙） -->
 
         <!-- ▪ 工具库 -->
+        <javassist.version>3.30.2-GA</javassist.version>   <!-- Javassist  字节码增强（传递依赖版本锁定） -->
         <hutool.version>5.8.44</hutool.version>   <!-- Hutool  常用工具集（JSON、文件、加密等） -->
         <lombok.version>1.18.46</lombok.version>   <!-- Lombok  简化 POJO 代码 -->
         <jjwt.version>0.13.0</jjwt.version>        <!-- JJWT  JWT 令牌生成与校验 -->
@@ -83,6 +84,13 @@
                 <version>${spring-cloud-alibaba.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+
+            <!-- ===== 1.1 字节码工具（传递依赖版本锁定，避免旧版解析失败） ===== -->
+            <dependency>
+                <groupId>org.javassist</groupId>
+                <artifactId>javassist</artifactId>
+                <version>${javassist.version}</version>
             </dependency>
 
             <!-- ===== 2. 内部模块（项目自身） ===== -->
