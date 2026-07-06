@@ -99,6 +99,32 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
         return BeanConvertUtil.convertList(list, SysMenuVO.class);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<SysMenuVO> listTree() {
+        List<SysMenuEntity> all = this.list(new LambdaQueryWrapper<SysMenuEntity>()
+                .orderByAsc(SysMenuEntity::getSort));
+        List<SysMenuVO> vos = BeanConvertUtil.convertList(all, SysMenuVO.class);
+        return buildTree(vos, 0L);
+    }
+
+    /**
+     * 递归构建菜单树
+     *
+     * @param all      全部菜单 VO
+     * @param parentId 当前层级父节点 ID
+     * @return 该层级子节点列表
+     */
+    private List<SysMenuVO> buildTree(List<SysMenuVO> all, Long parentId) {
+        List<SysMenuVO> children = all.stream()
+                .filter(vo -> parentId.equals(vo.getParentId()))
+                .collect(Collectors.toList());
+        for (SysMenuVO child : children) {
+            child.setChildren(buildTree(all, child.getId()));
+        }
+        return children;
+    }
+
     /**
      * 根据菜单 ID 查询菜单并转为 VO 返回
      *

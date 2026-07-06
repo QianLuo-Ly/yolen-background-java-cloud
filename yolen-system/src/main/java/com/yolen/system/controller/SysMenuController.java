@@ -36,6 +36,13 @@ public class SysMenuController {
         return Result.ok(sysMenuService.pageMenus(current, size));
     }
 
+    @GetMapping("/tree")
+    @PreAuthorize("hasAuthority('sys:menu:list')")
+    @Operation(summary = "查询菜单树")
+    public Result<List<SysMenuVO>> tree() {
+        return Result.ok(sysMenuService.listTree());
+    }
+
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('sys:menu:list')")
     @Operation(summary = "菜单详情")

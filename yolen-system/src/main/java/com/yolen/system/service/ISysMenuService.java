@@ -43,6 +43,13 @@ public interface ISysMenuService extends IService<SysMenuEntity> {
     List<SysMenuVO> listAll();
 
     /**
+     * 查询菜单树（按 parentId 层级嵌套，同级按 sort 升序）
+     *
+     * @return 树形菜单列表（仅含根节点）
+     */
+    List<SysMenuVO> listTree();
+
+    /**
      * 根据 ID 查询菜单视图对象
      *
      * @param id 菜单 ID

@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * @Author: YoLen
@@ -41,4 +42,7 @@ public class SysMenuVO implements Serializable {
 
     @Schema(description = "权限标识")
     private String permission;
+
+    @Schema(description = "子菜单")
+    private List<SysMenuVO> children;
 }
