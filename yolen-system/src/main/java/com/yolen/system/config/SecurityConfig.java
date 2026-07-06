@@ -17,7 +17,7 @@ import org.springframework.security.web.servlet.util.matcher.PathPatternRequestM
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 系统管理服务安全配置 — 全部接口需 JWT 认证 + 方法级权限控制
+ * @Describe: 系统管理服务安全配置 �?全部接口需 JWT 认证 + 方法级权限控�?
  */
 @Configuration
 @EnableWebSecurity

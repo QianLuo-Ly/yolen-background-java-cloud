@@ -1,0 +1,30 @@
+package com.yolen.system.ops.controller;
+
+import com.yolen.common.response.Result;
+import com.yolen.system.service.IChangelogService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * @Author: YoLen
+ * @Date: 2026/07/06 16:57
+ * @Describe: 更新日志控制器
+ */
+@RestController
+@RequestMapping("/changelog")
+@RequiredArgsConstructor
+@Tag(name = "更新日志", description = "更新日志相关接口")
+public class ChangelogController {
+
+    private final IChangelogService changelogService;
+
+    @GetMapping
+    @Operation(summary = "获取更新日志（Markdown 原文）")
+    public Result<String> changelog() {
+        return Result.ok(changelogService.getChangelog());
+    }
+}

@@ -8,8 +8,7 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 系统服务启动类
- **/
+ * @Describe: 系统服务启动�? **/
 @EnableDubbo
 @EnableDiscoveryClient
 @SpringBootApplication(scanBasePackages = "com.yolen")

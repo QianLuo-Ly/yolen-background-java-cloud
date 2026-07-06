@@ -1,0 +1,42 @@
+package com.yolen.system.sys.entity;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.yolen.framework.entity.BaseEntity;
+import com.yolen.common.enums.UserStatusEnum;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+/**
+ * @Author: YoLen
+ * @Date: 2026/07/01 10:00
+ * @Describe: 系统用户实体
+ **/
+@Data
+@EqualsAndHashCode(callSuper = true)
+@TableName("sys_user")
+public class SysUserEntity extends BaseEntity {
+
+    @TableId(type = IdType.AUTO)
+    /** 用户ID */
+    private Long id;
+
+    /** 用户�?*/
+    private String username;
+
+    /** 密码(BCrypt) */
+    private String password;
+
+    /** 昵称 */
+    private String nickname;
+
+    /** 手机�?*/
+    private String phone;
+
+    /** 邮箱 */
+    private String email;
+
+    /** 状�?*/
+    private UserStatusEnum status;
+}
