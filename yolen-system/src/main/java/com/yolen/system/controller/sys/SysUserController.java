@@ -1,4 +1,4 @@
-package com.yolen.system.controller;
+package com.yolen.system.controller.sys;
 
 import com.yolen.api.dto.SysUserAddRpcDTO;
 import com.yolen.api.dto.SysUserUpdateRpcDTO;

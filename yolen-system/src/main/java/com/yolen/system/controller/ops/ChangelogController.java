@@ -1,4 +1,4 @@
-package com.yolen.system.controller;
+package com.yolen.system.controller.ops;
 
 import com.yolen.common.response.Result;
 import io.swagger.v3.oas.annotations.Operation;
