@@ -27,6 +27,7 @@ dubbo:
 security:
   ignore-paths:
     - /login
+    - /auth/login
     - /swagger-ui.html
     - /swagger-ui/**
     - /v3/**

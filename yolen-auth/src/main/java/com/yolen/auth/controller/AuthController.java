@@ -22,7 +22,7 @@ import java.util.Map;
  * @Describe: 登录控制器 — 登录 / 获取用户信息 / 退出
  */
 @RestController
-@RequestMapping("/")
+@RequestMapping({"/", "/auth"})
 @RequiredArgsConstructor
 @Tag(name = "登录管理", description = "登录相关接口")
 public class AuthController {

@@ -26,7 +26,7 @@ spring:
           # 服务发现自动路由（按服务名转发）
           discovery:
             locator:
-              enabled: true
+              enabled: false
               lower-case-service-id: true
           # 跨域配置（allowCredentials=true 时不可用通配符，须列出明确域名）
           globalcors:
@@ -46,14 +46,14 @@ spring:
               predicates:
                 - Path=/auth/**
               filters:
-                - StripPrefix=1
+                - RewritePath=/auth/(?<remaining>.*), /$\{remaining}
             # 系统微服务
             - id: yolen-system
               uri: lb://yolen-system
               predicates:
                 - Path=/system/**
               filters:
-                - StripPrefix=1
+                - RewritePath=/system/(?<remaining>.*), /$\{remaining}
 
 # 请求体大小限制
 spring.http.codecs:

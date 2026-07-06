@@ -29,8 +29,10 @@ out/
 # OS
 .DS_Store
 
-# Log file
+# Log
+log/
 *.log
+*.log.gz
 
 # BlueJ files
 *.ctxt
