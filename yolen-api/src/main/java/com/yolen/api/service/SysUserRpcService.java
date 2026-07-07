@@ -4,6 +4,7 @@ import com.yolen.api.dto.SysUserAddRpcDTO;
 import com.yolen.api.dto.SysUserUpdateRpcDTO;
 import com.yolen.api.dto.SysUserAuthRpcDTO;
 import com.yolen.api.dto.SysUserRpcDTO;
+import com.yolen.api.dto.SysLoginLogRpcDTO;
 import com.yolen.api.vo.SysUserRpcVO;
 import com.yolen.common.response.PageResult;
 
@@ -31,4 +32,7 @@ public interface SysUserRpcService {
 
     /** 根据用户名查询（含密码哈希，仅供auth登录校验） */
     SysUserAuthRpcDTO getByUsernameForAuth(String username);
+
+    /** 记录登录日志 */
+    void recordLoginLog(SysLoginLogRpcDTO dto);
 }

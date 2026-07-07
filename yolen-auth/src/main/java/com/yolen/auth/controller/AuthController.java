@@ -22,7 +22,7 @@ import java.util.Map;
  * @Describe: 登录控制器 — 登录 / 获取用户信息 / 退出
  */
 @RestController
-@RequestMapping({"/", "/auth"})
+@RequestMapping("/auth")
 @RequiredArgsConstructor
 @Tag(name = "登录管理", description = "登录相关接口")
 public class AuthController {
@@ -32,8 +32,8 @@ public class AuthController {
 
     @PostMapping("login")
     @Operation(summary = "用户登录")
-    public Result<Map<String, Object>> login(@Valid @RequestBody AuthLoginDTO authLoginDTO) {
-        Map<String, Object> data = authService.login(authLoginDTO.getUsername(), authLoginDTO.getPassword());
+    public Result<Map<String, Object>> login(@Valid @RequestBody AuthLoginDTO authLoginDTO, HttpServletRequest request) {
+        Map<String, Object> data = authService.login(authLoginDTO, request);
         return Result.ok(data);
     }
 

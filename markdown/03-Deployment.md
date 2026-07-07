@@ -107,7 +107,7 @@ java -Xms256m -Xmx512m \
 |---------|-------|------|
 | `yolen-common.yaml` | DEFAULT_GROUP | 全服务共享配置（数据库、Druid、MyBatis-Plus、JWT、BCrypt、Dubbo、API 文档等） |
 | `yolen-gateway.yaml` | DEFAULT_GROUP | 网关专属（路由规则、跨域、鉴权白名单、过滤器顺序） |
-| `yolen-auth.yaml` | DEFAULT_GROUP | 认证服务专属（Redis、Dubbo 应用名、安全白名单 `/login`） |
+| `yolen-auth.yaml` | DEFAULT_GROUP | 认证服务专属（Redis、Dubbo 应用名、安全白名单 `/auth/login`） |
 | `yolen-system.yaml` | DEFAULT_GROUP | 系统服务专属（Dubbo 应用名、安全白名单） |
 
 > Nacos 配置通过 `spring.config.import: optional:nacos:{dataId}` 引入。本地启动时 Nacos 为 optional，缺失不影响启动。

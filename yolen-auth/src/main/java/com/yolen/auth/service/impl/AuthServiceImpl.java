@@ -3,6 +3,7 @@ package com.yolen.auth.service.impl;
 import com.yolen.api.dto.SysUserAuthRpcDTO;
 import com.yolen.api.service.SysRoleRpcService;
 import com.yolen.api.service.SysUserRpcService;
+import com.yolen.auth.dto.AuthLoginDTO;
 import com.yolen.auth.service.IAuthService;
 import com.yolen.framework.config.CacheProperties;
 import com.yolen.framework.config.JwtProperties;
@@ -13,6 +14,8 @@ import com.yolen.framework.exception.ForbiddenException;
 import com.yolen.common.util.BCryptUtil;
 import com.yolen.framework.util.JwtUtil;
 import com.yolen.framework.util.RedisUtil;
+import com.yolen.framework.util.RequestUtil;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import lombok.RequiredArgsConstructor;
 import org.apache.dubbo.config.annotation.DubboReference;
@@ -43,15 +46,18 @@ public class AuthServiceImpl implements IAuthService {
     private final JwtProperties jwtProperties;
     private final CacheProperties cacheProperties;
     private final RedisUtil redisUtil;
+    private final LoginLogAsyncService loginLogAsyncService;
 
     // ==================== 认证 ====================
 
     /**
      * 用户登录认证<br/>
-     * 通过 Dubbo RPC 调用 system 服务查询用户 → 校验锁定状态 → 校验密码 → 检查状态 → 签发 JWT → 缓存权限
+     * 通过 Dubbo RPC 调用 system 服务查询用户 → 校验锁定状态 → 校验密码 → 检查状态 → 签发 JWT → 缓存权限 → 记录登录日志
      */
     @Override
-    public Map<String, Object> login(String username, String password) {
+    public Map<String, Object> login(AuthLoginDTO authLoginDTO, HttpServletRequest request) {
+        String username = authLoginDTO.getUsername();
+        String password = authLoginDTO.getPassword();
         // 1. 防暴力破解：检查是否已被锁定
         checkLoginLocked(username);
 
@@ -105,6 +111,16 @@ public class AuthServiceImpl implements IAuthService {
         result.put("userId", user.getId());
         result.put("username", user.getUsername());
         result.put("nickname", user.getNickname());
+
+        // 8. 记录登录日志（异步，不影响登录流程）
+        String ip = RequestUtil.getClientIp();
+        if (ip == null || ip.isBlank()) {
+            ip = request.getRemoteAddr();
+        }
+        loginLogAsyncService.recordLoginLog(
+                user.getId(), username, ip,
+                authLoginDTO.getLongitude(), authLoginDTO.getLatitude());
+
         return result;
     }
 

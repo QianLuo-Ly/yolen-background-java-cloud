@@ -50,14 +50,14 @@ bash deploy/start.sh
 
 ## ✨ 核心特性
 
-- ✅ 80 个 Java 类 · 5 模块 · 18 个工具类 · 4 种业务异常 · 6 个 Service 接口
+- ✅ 116 个 Java 类 · 6 模块 · 20+ 工具类 · 4 种业务异常 · 8 个 Service 接口
 - ✅ 统一响应体 [`Result<T>`](yolen-common/src/main/java/com/yolen/common/core/response/Result.java) + `PageResult<T>` + 全局异常拦截
 - ✅ JWT 无状态认证 + 网关层 Bearer Token 校验 + 用户 ID 透传 + 白名单放行
 - ✅ `@RequirePermission` 注解 + AOP 切面实现方法级权限控制
 - ✅ Dubbo RPC 跨服务调用（认证 ↔ 系统），接口统一定义在 api 模块
 - ✅ MyBatis-Plus 自动填充 + 逻辑删除 + 审计日志 + 慢 SQL 监控
 - ✅ Redis（Lettuce 连接池）+ Redisson 分布式锁 + CacheProperties 统一 Key 前缀
-- ✅ 18 个工具类：加密/JSON/HTTP/文件/二维码/雪花ID/树形/Bean转换/日期/IP/字符串等
+- ✅ 20+ 工具类：加密/JSON/HTTP/文件/二维码/雪花ID/树形/Bean转换/日期/IP/字符串/高德逆地理编码等
 - ✅ 数据库 `sql/init.sql` 幂等初始化（admin 管理员 + 20 条菜单树 + 角色种子数据）
 - ✅ Docker / Docker Compose / K8s / GitLab CI/CD 全套部署方案
 

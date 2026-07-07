@@ -27,16 +27,16 @@ graph TB
 
 ## 📦 模块职责
 
-### 模块总览（104 个 Java 类）
+### 模块总览（116 个 Java 类）
 
 | 模块 | 端口 | 文件数 | 职责 |
 |------|------|--------|------|
-| **yolen-common** | — | 12 | 纯工具包（零框架依赖）：7 个工具类 + 3 个公共枚举 + 统一响应体（Result / PageResult） |
-| **yolen-framework** | — | 39 | 框架基础设施：12 个工具类（Spring 依赖）+ 8 个配置类 + 1 个框架层枚举 + 4 种业务异常 + 全局异常处理 + 权限注解/AOP + 3 个 MyBatis 拦截器 + 审计日志 + 启动 Banner + 文件上传控制器 + 数据脱敏 + JWT 过滤器 + Flyway 迁移脚本 |
-| **yolen-api** | — | 7 | Dubbo RPC 接口定义（`UserRpcService`、`SysRoleRpcService`）+ DTO + VO |
+| **yolen-common** | — | 13 | 纯工具包（零框架依赖）：8 个工具类 + 3 个公共枚举 + 统一响应体（Result / PageResult） |
+| **yolen-framework** | — | 41 | 框架基础设施：12 个工具类 + 1 个高德工具类 + 9 个配置类（含 AmapProperties）+ 1 个框架层枚举 + 4 种业务异常 + 全局异常处理 + 权限注解/AOP + 3 个 MyBatis 拦截器 + 审计日志 + 启动 Banner + 文件上传控制器 + 数据脱敏 + JWT 过滤器 + Flyway 迁移脚本 |
+| **yolen-api** | — | 8 | Dubbo RPC 接口定义（`UserRpcService`、`SysRoleRpcService`、`SysUserRpcService`）+ DTO + VO |
 | **yolen-gateway** | 8080 | 7 | `AuthGlobalFilter`（JWT 鉴权）+ `AccessLogFilter`（访问日志）+ `XssFilter`（XSS 清洗）+ `GatewayProperties` 配置类 + 全局异常兜底 |
-| **yolen-auth** | 9001 | 6 | 登录/退出（`IAuthService`） + Dubbo RPC 暴露 `UserRpcServiceImpl` |
-| **yolen-system** | 9002 | 35 | 菜单 CRUD、角色管理、用户角色分配、角色菜单分配、权限查询；5 个 Service 接口 + 5 个 Impl + Dubbo RPC 暴露 `SysRoleRpcServiceImpl` |
+| **yolen-auth** | 9001 | 8 | 登录/退出（`IAuthService`）+ 异步登录日志记录（`LoginLogAsyncService`）+ `AsyncConfig` 线程池配置 + Dubbo RPC 暴露 `UserRpcServiceImpl` |
+| **yolen-system** | 9002 | 39 | 菜单 CRUD、角色管理、用户角色分配、角色菜单分配、权限查询、登录日志查询；6 个 Service 接口 + 6 个 Impl + Dubbo RPC 暴露 `SysRoleRpcServiceImpl` |
 
 ## 🔧 技术选型
 
@@ -67,8 +67,9 @@ sequenceDiagram
     participant A as 🔐 yolen-auth
     participant R as ⚡ Redis
     participant S as ⚙️ yolen-system
+    participant M as 🗺️ 高德API
 
-    C->>G: POST /auth/login
+    C->>G: POST /auth/login (含经纬度)
     Note over G: 白名单放行
     G->>A: 转发请求
     A->>A: BCryptUtil 校验密码
@@ -83,6 +84,12 @@ sequenceDiagram
         S-->>A: 权限标识集合
         A->>R: 缓存权限集合
         A-->>C: Token + 用户信息
+        Note over A: ⚡ 异步记录登录日志（不阻塞响应）
+        par 异步线程
+            A->>M: 逆地理编码（坐标 → 省市区街道）
+            M-->>A: 地理位置
+            A->>S: Dubbo RPC 保存登录日志
+        end
     end
 ```
 
@@ -110,7 +117,7 @@ sequenceDiagram
 
 > 数据库变更由 Flyway 管理，迁移脚本位于 `yolen-framework/src/main/resources/db/migration/`，启动时自动执行。
 
-所有表统一在 **yolen_cloud** 单库下：`sys_user`（用户，admin/admin123 管理员）+ `sys_audit_log`（审计）+ `sys_menu`（20 条菜单树）+ `sys_role`（admin 角色）+ `sys_user_role` + `sys_role_menu`
+所有表统一在 **yolen_cloud** 单库下：`sys_user`（用户，admin/admin123 管理员）+ `sys_audit_log`（审计）+ `sys_menu`（20 条菜单树）+ `sys_role`（admin 角色）+ `sys_user_role` + `sys_role_menu` + `sys_login_log`（登录日志）
 
 ```mermaid
 erDiagram
@@ -145,6 +152,17 @@ erDiagram
         int sort "排序"
         int type "类型(0目录1菜单2按钮)"
         varchar permission "权限标识"
+    }
+
+    sys_login_log_entity {
+        bigint id PK "自增主键"
+        bigint user_id "用户ID"
+        varchar username "用户名"
+        varchar ip "登录IP"
+        varchar location "地理位置（省市区街道）"
+        varchar longitude "经度"
+        varchar latitude "纬度"
+        datetime login_time "登录时间"
     }
 
     sys_user_role_entity {

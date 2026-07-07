@@ -20,4 +20,10 @@ public class AuthLoginDTO {
     @NotBlank
     @Schema(description = "密码", example = "admin123", requiredMode = Schema.RequiredMode.REQUIRED)
     private String password;
+
+    @Schema(description = "经度（前端浏览器定位获取，为空则仅记录IP）")
+    private String longitude;
+
+    @Schema(description = "纬度（前端浏览器定位获取，为空则仅记录IP）")
+    private String latitude;
 }

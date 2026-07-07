@@ -26,9 +26,12 @@ dubbo:
 # ========== 安全白名单（认证服务专属） ==========
 security:
   ignore-paths:
-    - /login
     - /auth/login
     - /swagger-ui.html
     - /swagger-ui/**
     - /v3/**
     - /webjars/**
+
+# ========== 高德地图（逆地理编码） ==========
+amap:
+  key: e018b40852d51f710d9fc6d94a996c83

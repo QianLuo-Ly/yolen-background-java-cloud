@@ -30,10 +30,13 @@ dubbo:
   application:
     name: yolen-auth
 
+# 高德地图（逆地理编码）
+amap:
+  key: e018b40852d51f710d9fc6d94a996c83
+
 # 安全白名单（无需认证即可访问的路径）
 security:
   ignore-paths:
-    - /login
     - /auth/login
     - /swagger-ui.html
     - /swagger-ui/**

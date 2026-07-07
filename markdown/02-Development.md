@@ -130,7 +130,7 @@ Result.fail(ResultCodeEnum.BAD_REQUEST, "参数错误")
 - 所有实体继承 `BaseEntity`（自动获得 `id`、`createTime`、`updateTime`）
 - 逻辑删除字段 `deleted` 使用 `DeletedEnum` 枚举（0-正常，1-删除）由 MyBatis-Plus `@TableLogic` 自动处理
 - 创建人/更新人由 `MyMetaObjectHandler` 自动填充
-- 实体分布：`SysUserEntity` 在 yolen-auth，菜单/角色/关联实体在 yolen-system，`BaseEntity` + `SysAuditLogEntity` 在 yolen-framework
+- 实体分布：`SysUserEntity` 在 yolen-auth，菜单/角色/关联实体/登录日志在 yolen-system，`BaseEntity` + `SysAuditLogEntity` 在 yolen-framework
 
 ### 🔌 Service 层规范
 
@@ -139,11 +139,13 @@ Result.fail(ResultCodeEnum.BAD_REQUEST, "参数错误")
 | 模块 | Service 接口 | 核心方法 |
 |------|-------------|---------|
 | auth | `IAuthService` | `login()` / `logout()` |
+| auth | `LoginLogAsyncService` | `recordLoginLog()`（@Async 异步） |
 | system | `ISysMenuService` | 树形菜单查询 |
 | system | `ISysRoleService` | `assignMenus()` / `assignRoles()` / `getUserPermissions()` |
 | system | `ISysRoleMenuService` | 角色菜单关联维护 |
 | system | `ISysUserRoleService` | 用户角色关联维护 |
 | system | `ISysUserService` | 用户信息查询 |
+| system | `ISysLoginLogService` | 登录日志记录/查询 |
 
 > 方法命名：assign 表示分配关联（先删后插），get 表示查询。
 

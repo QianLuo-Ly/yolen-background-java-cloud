@@ -37,15 +37,18 @@ spring:
               uri: lb://yolen-auth
               predicates:
                 - Path=/auth/**
-              filters:
-                - RewritePath=/auth/(?<remaining>.*), /$\{remaining}
             # 系统微服务
             - id: yolen-system
               uri: lb://yolen-system
               predicates:
                 - Path=/system/**
               filters:
-                - RewritePath=/system/(?<remaining>.*), /$\{remaining}
+                - RewritePath=/system/(?<remaining>.*), /${remaining}
+            # 文件服务（由 yolen-system 提供）
+            - id: yolen-file
+              uri: lb://yolen-system
+              predicates:
+                - Path=/file/**
 
 # ========== 网关白名单 + 访问日志 ==========
 gateway:
@@ -60,8 +63,6 @@ gateway:
       - .jpg
   white-list:
     - /auth/login
-    - /auth/register
-    - /auth/captcha
     - /swagger-ui.html
     - /swagger-ui/
     - /v3/
