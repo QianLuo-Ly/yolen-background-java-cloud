@@ -78,7 +78,7 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
         }
 
         String token = authHeader.substring(RequestUtil.BEARER_PREFIX_LENGTH);
-        if (!jwtUtil.validateToken(token)) {
+        if (jwtUtil.isTokenInvalid(token)) {
             return unauthorized(exchange, "Token无效或已过期");
         }
 

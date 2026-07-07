@@ -19,8 +19,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class AmapGeoUtil {
 
-    private static final String AMAP_REVERSE_GEO_URL =
-            "https://restapi.amap.com/v3/geocode/regeo";
+    private static final String AMAP_REVERSE_GEO_URL = "https://restapi.amap.com/v3/geocode/regeo";
 
     private final AmapProperties amapProperties;
 

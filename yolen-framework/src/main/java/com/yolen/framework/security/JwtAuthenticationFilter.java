@@ -51,7 +51,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         // 校验 token 签名与过期
-        if (!jwtUtil.validateToken(token)) {
+        if (jwtUtil.isTokenInvalid(token)) {
             filterChain.doFilter(request, response);
             return;
         }

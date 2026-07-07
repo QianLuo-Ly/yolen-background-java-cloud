@@ -41,7 +41,7 @@ public class AuthController {
     @Operation(summary = "获取当前用户信息")
     public Result<String> info(HttpServletRequest request) {
         String token = RequestUtil.getToken(request);
-        if (token == null || !jwtUtil.validateToken(token)) {
+        if (token == null || jwtUtil.isTokenInvalid(token)) {
             return Result.fail(ResultCodeEnum.UNAUTHORIZED);
         }
         return Result.ok(jwtUtil.getUserId(token));

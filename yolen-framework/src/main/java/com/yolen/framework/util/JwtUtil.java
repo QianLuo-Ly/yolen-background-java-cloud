@@ -48,13 +48,13 @@ public class JwtUtil {
         return claims != null ? claims.getSubject() : null;
     }
 
-    /** 校验令牌是否有效（签名正确 + 未过期） */
-    public boolean validateToken(String token) {
+    /** 校验令牌是否无效（签名错误或已过期） */
+    public boolean isTokenInvalid(String token) {
         try {
             parseToken(token);
-            return true;
-        } catch (Exception e) {
             return false;
+        } catch (Exception e) {
+            return true;
         }
     }
 
