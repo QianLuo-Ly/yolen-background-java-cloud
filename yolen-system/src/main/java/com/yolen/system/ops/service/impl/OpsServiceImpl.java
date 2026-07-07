@@ -5,9 +5,10 @@ import com.yolen.system.ops.vo.ServerInfoVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.io.File;
+import com.sun.management.OperatingSystemMXBean;
 import java.lang.management.ManagementFactory;
-import java.lang.management.OperatingSystemMXBean;
+
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,20 +23,18 @@ public class OpsServiceImpl implements IOpsService {
 
     @Override
     public ServerInfoVO getServerInfo() {
-        OperatingSystemMXBean osBean = ManagementFactory.getOperatingSystemMXBean();
-        com.sun.management.OperatingSystemMXBean sunOsBean =
-                (com.sun.management.OperatingSystemMXBean) osBean;
+        OperatingSystemMXBean sunOsBean = (OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean();
 
         // 操作系统
         ServerInfoVO.OsInfo os = ServerInfoVO.OsInfo.builder()
-                .name(osBean.getName())
-                .arch(osBean.getArch())
-                .version(osBean.getVersion())
+                .name(sunOsBean.getName())
+                .arch(sunOsBean.getArch())
+                .version(sunOsBean.getVersion())
                 .build();
 
         // CPU
         ServerInfoVO.CpuInfo cpu = ServerInfoVO.CpuInfo.builder()
-                .cores(osBean.getAvailableProcessors())
+                .cores(sunOsBean.getAvailableProcessors())
                 .load(round(sunOsBean.getCpuLoad() * 100))
                 .build();
 
