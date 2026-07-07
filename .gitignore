@@ -40,6 +40,9 @@ log/
 # Mobile Tools for Java (J2ME)
 .mtj.tmp/
 
+# Nacos config export
+nacos-config/*.zip
+
 # virtual machine crash logs
 hs_err_pid*
 

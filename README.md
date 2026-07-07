@@ -8,7 +8,7 @@
 - **Nacos** 注册中心 & 配置中心 · **Spring Cloud Gateway** 网关
 - **Dubbo 3.3** RPC 通信 · **MyBatis-Plus 3.5** ORM
 - **Redis + Redisson** 缓存 & 分布式锁 · **JWT** 无状态认证
-- **Knife4j** 接口文档 · **Hutool** 工具库
+- **SpringDoc** 接口文档 · **Hutool** 工具库
 
 ## 🧩 模块结构
 
@@ -42,8 +42,7 @@ graph LR
 
 ```bash
 # 1. 启动 Nacos（8848）、MySQL（3306）、Redis（6379）
-# 2. 初始化数据库（含建库+建表+种子数据）
-mysql -u root -p < sql/init.sql
+# 2. 启动各微服务（Flyway 自动建表+初始化种子数据）
 # 3. 一键启动全部微服务
 bash deploy/start.sh
 ```
@@ -63,7 +62,7 @@ bash deploy/start.sh
 
 ## 📚 接口文档
 
-启动后访问 `http://localhost:{port}/doc.html`
+启动后访问 `http://localhost:{port}/swagger-ui.html`
 
 ---
 
