@@ -32,25 +32,23 @@ services:
       - yolen-net
 
   # ==========================================
-  # 🗄️ MySQL 数据库
+  # 🗄️ PostgreSQL 数据库
   # ==========================================
-  mysql:
-    image: mysql:8.0.35
-    container_name: yolen-mysql
+  postgresql:
+    image: postgres:17-alpine
+    container_name: yolen-postgresql
     restart: unless-stopped
     ports:
-      - "3306:3306"
+      - "5432:5432"
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-root}
+      POSTGRES_USER: ${PG_USER:-postgres}
+      POSTGRES_PASSWORD: ${PG_PASSWORD:-yolen888}
+      POSTGRES_DB: yolen_cloud
       TZ: Asia/Shanghai
     volumes:
-      - mysql-data:/var/lib/mysql
-    command:
-      - --character-set-server=utf8mb4
-      - --collation-server=utf8mb4_unicode_ci
-      - --default-time-zone=+08:00
+      - postgresql-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD:-root}"]
+      test: ["CMD-SHELL", "pg_isready -U ${PG_USER:-postgres} -d yolen_cloud"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -124,9 +122,9 @@ services:
       - "9001:9001"
     environment:
       SERVER_PORT: "9001"
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/yolen_cloud?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-root}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgresql:5432/yolen_cloud
+      SPRING_DATASOURCE_USERNAME: ${PG_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${PG_PASSWORD:-yolen888}
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: "6379"
       SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR: nacos:8848
@@ -135,7 +133,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:-YoLen2024SecretKeyForJwtTokenGenerationMustBeLongEnough}
       TZ: Asia/Shanghai
     depends_on:
-      mysql:
+      postgresql:
         condition: service_healthy
       redis:
         condition: service_healthy
@@ -163,9 +161,9 @@ services:
       - "9002:9002"
     environment:
       SERVER_PORT: "9002"
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/yolen_cloud?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-root}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgresql:5432/yolen_cloud
+      SPRING_DATASOURCE_USERNAME: ${PG_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${PG_PASSWORD:-yolen888}
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: "6379"
       SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR: nacos:8848
@@ -173,7 +171,7 @@ services:
       DUBBO_REGISTRY_ADDRESS: nacos://nacos:8848
       TZ: Asia/Shanghai
     depends_on:
-      mysql:
+      postgresql:
         condition: service_healthy
       redis:
         condition: service_healthy
@@ -193,7 +191,7 @@ services:
 # ==========================================
 volumes:
   nacos-data:
-  mysql-data:
+  postgresql-data:
   redis-data:
 
 # ==========================================

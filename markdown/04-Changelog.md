@@ -4,6 +4,12 @@
 
 ## v1.2.2 `2026-07-07`
 
+- 🗄️ 数据库从 MySQL 切换到 PostgreSQL，全面适配 PostgreSQL 语法与类型
+- 🚀 Flyway 升级至 12.10.0，解决 PostgreSQL 18.4 兼容问题
+- 🩹 种子数据改用 `WHERE NOT EXISTS` 幂等插入，消除 `ON CONFLICT` 对主键约束的依赖
+- 🗃️ 新增数据库迁移 V1.0.4，自动修复因旧表缺失的主键约束与序列
+- 🐛 修复 Flyway checksum 校验失败问题
+- 📝 文档更新：MySQL 相关描述全部替换为 PostgreSQL
 - 🗄️ 新增登录日志记录，登录时自动记录 IP 与地理位置
 - 🗺️ 集成高德逆地理编码 API，坐标转为省市区街道
 - ⚡ 登录日志异步写入，不影响登录主流程

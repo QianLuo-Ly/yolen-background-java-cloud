@@ -12,10 +12,10 @@ spring:
     baseline-on-migrate: true
     baseline-version: 1.0.0
   datasource:
-    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/${MYSQL_DB:yolen_cloud}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
-    username: ${MYSQL_USER:root}
-    password: ${MYSQL_PASSWORD:123456}
-    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:postgresql://${PG_HOST:127.0.0.1}:${PG_PORT:5432}/${PG_DB:yolen_cloud}
+    username: ${PG_USER:postgres}
+    password: ${PG_PASSWORD:yolen888}
+    driver-class-name: org.postgresql.Driver
     type: com.alibaba.druid.pool.DruidDataSource
     druid:
       # 连接池核心参数
@@ -30,13 +30,11 @@ spring:
       test-on-borrow: false
       test-on-return: false
       # SQL 监控 + 防火墙
-      filters: stat,wall,slf4j
+      filters: stat,slf4j
       filter:
         stat:
           slow-sql-millis: 1000
           log-slow-sql: true
-        wall:
-          enabled: true
       # Druid Web 监控面板（访问 http://localhost:{port}/druid/）
       stat-view-servlet:
         enabled: true

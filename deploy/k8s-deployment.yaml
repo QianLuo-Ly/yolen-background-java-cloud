@@ -37,7 +37,7 @@ metadata:
   namespace: yolen
 type: Opaque
 data:
-  SPRING_DATASOURCE_USERNAME: <DB_USERNAME_BASE64>     # echo -n 'root' | base64
+  SPRING_DATASOURCE_USERNAME: <DB_USERNAME_BASE64>     # echo -n 'postgres' | base64
   SPRING_DATASOURCE_PASSWORD: <DB_PASSWORD_BASE64>     # echo -n 'root' | base64
   JWT_SECRET: <JWT_SECRET_BASE64>
 ---
@@ -129,7 +129,7 @@ spec:
             - name: SERVER_PORT
               value: "9001"
             - name: SPRING_DATASOURCE_URL
-              value: "jdbc:mysql://mysql-service:3306/yolen_cloud?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai"
+              value: "jdbc:postgresql://postgresql-service:5432/yolen_cloud"
           envFrom:
             - configMapRef:
                 name: yolen-config
@@ -194,7 +194,7 @@ spec:
             - name: SERVER_PORT
               value: "9002"
             - name: SPRING_DATASOURCE_URL
-              value: "jdbc:mysql://mysql-service:3306/yolen_cloud?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai"
+              value: "jdbc:postgresql://postgresql-service:5432/yolen_cloud"
           envFrom:
             - configMapRef:
                 name: yolen-config

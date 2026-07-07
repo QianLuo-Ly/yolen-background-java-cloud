@@ -41,7 +41,7 @@ graph LR
 ## 🚀 快速启动
 
 ```bash
-# 1. 启动 Nacos（8848）、MySQL（3306）、Redis（6379）
+# 1. 启动 Nacos（8848）、PostgreSQL（5432）、Redis（6379）
 # 2. 启动各微服务（Flyway 自动建表+初始化种子数据）
 # 3. 一键启动全部微服务
 bash deploy/start.sh
@@ -57,7 +57,7 @@ bash deploy/start.sh
 - ✅ MyBatis-Plus 自动填充 + 逻辑删除 + 审计日志 + 慢 SQL 监控
 - ✅ Redis（Lettuce 连接池）+ Redisson 分布式锁 + CacheProperties 统一 Key 前缀
 - ✅ 20+ 工具类：加密/JSON/HTTP/文件/二维码/雪花ID/树形/Bean转换/日期/IP/字符串/高德逆地理编码等
-- ✅ 数据库 `sql/init.sql` 幂等初始化（admin 管理员 + 20 条菜单树 + 角色种子数据）
+- ✅ 数据库 Flyway 自动迁移（Flyway 管理建表 + admin 管理员 + 20 条菜单树 + 角色种子数据）
 - ✅ Docker / Docker Compose / K8s / GitLab CI/CD 全套部署方案
 
 ## 📚 接口文档

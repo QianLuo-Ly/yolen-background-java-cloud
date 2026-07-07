@@ -9,15 +9,15 @@ graph TB
     Auth["🔐 yolen-auth :9001<br/>登录认证 / Token 管理"]
     System["⚙️ yolen-system :9002<br/>菜单 / 角色 / 权限管理"]
     Nacos["📋 Nacos :8848<br/>注册中心 & 配置中心"]
-    MySQL[("🗄️ MySQL<br/>yolen_cloud")]
+    PostgreSQL[("🗄️ PostgreSQL<br/>yolen_cloud")]
     Redis[("⚡ Redis :6379<br/>缓存 / 分布式锁")]
 
     Client -->|"HTTP 请求"| Gateway
     Gateway -->|"/auth/**"| Auth
     Gateway -->|"/system/**"| System
     Auth <-->|"Dubbo RPC"| System
-    Auth --> MySQL
-    System --> MySQL
+    Auth --> PostgreSQL
+    System --> PostgreSQL
     Auth --> Redis
     System --> Redis
     Gateway -.->|"服务发现"| Nacos
@@ -47,7 +47,7 @@ graph TB
 | 注册 & 配置 | Nacos | — | 服务发现 + 配置中心 |
 | RPC 通信 | Apache Dubbo | 3.3.6 | 跨服务远程调用 |
 | ORM | MyBatis-Plus | 3.5.16 | 数据库操作 + 分页 + 逻辑删除 |
-| 数据库 | MySQL | — | 关系型存储 |
+| 数据库 | PostgreSQL | — | 关系型存储 |
 | 缓存 & 锁 | Redis + Redisson | 4.6.1 | 缓存 + 分布式锁 |
 | 连接池 | Druid | 1.2.28 | 连接池 + SQL 监控 + 防火墙 |
 | 认证 | JWT (jjwt) | 0.13.0 | 无状态令牌 |
