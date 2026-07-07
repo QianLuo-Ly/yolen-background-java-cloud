@@ -41,8 +41,8 @@
     </appender>
 
     <!-- 压制 Nacos 关闭时的无害错误日志（InterruptedException + NPE） -->
-    <logger name="com.alibaba.nacos.common.notify" level="WARN"/>
-    <logger name="com.alibaba.cloud.nacos.registry.NacosGracefulShutdownDelegate" level="WARN"/>
+    <logger name="com.alibaba.nacos.common.notify" level="OFF"/>
+    <logger name="com.alibaba.cloud.nacos.registry.NacosGracefulShutdownDelegate" level="OFF"/>
 
     <springProfile name="dev">
         <root level="INFO">
