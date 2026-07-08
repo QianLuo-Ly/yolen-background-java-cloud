@@ -503,6 +503,17 @@ public class RedisUtil {
     }
 
     /**
+     * 移除元素
+     *
+     * @param key    Redis Key
+     * @param values 待移除元素
+     * @return 成功移除的个数
+     */
+    public Long zRemove(String key, String... values) {
+        return redisTemplate.opsForZSet().remove(key, (Object[]) values);
+    }
+
+    /**
      * 获取元素分数
      *
      * @param key   Redis Key

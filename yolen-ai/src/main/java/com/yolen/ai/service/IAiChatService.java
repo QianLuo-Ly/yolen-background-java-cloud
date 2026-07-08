@@ -14,7 +14,8 @@ public interface IAiChatService {
      *
      * @param sessionId 对话会话 ID
      * @param message   用户消息
+     * @param userId    当前用户 ID
      * @param emitter   SSE 发射器（逐字推送）
      */
-    void chat(String sessionId, String message, SseEmitter emitter);
+    void chat(String sessionId, String message, String userId, SseEmitter emitter);
 }

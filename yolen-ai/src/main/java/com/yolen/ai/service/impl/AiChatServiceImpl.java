@@ -42,7 +42,11 @@ public class AiChatServiceImpl implements IAiChatService {
             .build();
 
     @Override
-    public void chat(String sessionId, String message, SseEmitter emitter) {
+    public void chat(String sessionId, String message, String userId, SseEmitter emitter) {
+        // 首条消息自动命名
+        sessionService.autoTitle(sessionId, message);
+        sessionService.touchSession(sessionId, userId);
+
         // 1. 保存用户消息
         sessionService.addMessage(sessionId, "user", message);
 
