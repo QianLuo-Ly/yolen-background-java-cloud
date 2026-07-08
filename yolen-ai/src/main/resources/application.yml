@@ -29,7 +29,7 @@ logging:
 ai:
   base-url: ${AI_BASE_URL:https://api.deepseek.com}
   api-key: ${AI_API_KEY:}
-  model: ${AI_MODEL:deepseek-chat}
+  model: ${AI_MODEL:deepseek-v4-flash}
   max-tokens: 2048
   session-ttl: 86400
   system-prompt: |

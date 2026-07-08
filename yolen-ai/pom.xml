@@ -35,13 +35,19 @@
             <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
         </dependency>
 
-        <!-- ===== 3. 内部模块 ===== -->
+        <!-- ===== 3. 数据层（连接池 + 驱动 + ORM 由 yolen-framework 传递） ===== -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+        </dependency>
+
+        <!-- ===== 4. 内部模块 ===== -->
         <dependency>
             <groupId>com.yolen</groupId>
             <artifactId>yolen-framework</artifactId>
         </dependency>
 
-        <!-- ===== 4. 工具库 ===== -->
+        <!-- ===== 5. 工具库 ===== -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>

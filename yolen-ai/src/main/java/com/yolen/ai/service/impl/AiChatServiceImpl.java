@@ -51,7 +51,7 @@ public class AiChatServiceImpl implements IAiChatService {
         sessionService.autoTitle(sessionId, message);
         sessionService.touchSession(sessionId, userId);
 
-        // 1. 保存用户消息
+        // 1. 保存用户消息到 DB + Redis
         sessionService.addMessage(sessionId, "user", message);
 
         // 2. 获取完整对话上下文
@@ -64,13 +64,16 @@ public class AiChatServiceImpl implements IAiChatService {
             // 4. 构建请求体
             String requestBody = buildRequestBody(history);
 
+            // 5. 提前插入空 AI 回复占位（流式增量保存起点，抗闪断）
+            sessionService.addMessage(sessionId, "assistant", "");
+
             Request request = new Request.Builder()
                     .url(aiProperties.getBaseUrl() + "/v1/chat/completions")
                     .post(RequestBody.create(requestBody, JSON))
                     .addHeader("Authorization", "Bearer " + aiProperties.getApiKey())
                     .build();
 
-            // 5. 异步流式调用
+            // 6. 异步流式调用
             httpClient.newCall(request).enqueue(new Callback() {
                 @Override
                 public void onResponse(@NonNull Call call, @NonNull Response response) {
@@ -84,6 +87,7 @@ public class AiChatServiceImpl implements IAiChatService {
                     StringBuilder assistantContent = new StringBuilder();
                     boolean hasUsage = false;
                     int promptTokens = 0, completionTokens = 0, totalTokens = 0;
+                    int chunkCount = 0;
 
                     try (BufferedReader reader = new BufferedReader(
                             new InputStreamReader(body.byteStream(), StandardCharsets.UTF_8))) {
@@ -96,7 +100,7 @@ public class AiChatServiceImpl implements IAiChatService {
                                 }
                                 JsonNode root = MAPPER.readTree(data);
 
-                                // 6. Token 用量统计：解析 usage 字段
+                                // 7. Token 用量统计：解析 usage 字段
                                 JsonNode usageNode = root.get("usage");
                                 if (usageNode != null && !usageNode.isNull()) {
                                     promptTokens = usageNode.get("prompt_tokens").asInt();
@@ -105,7 +109,7 @@ public class AiChatServiceImpl implements IAiChatService {
                                     hasUsage = true;
                                 }
 
-                                // 7. 解析 choices delta
+                                // 8. 解析 choices delta
                                 JsonNode choices = root.get("choices");
                                 if (choices != null && choices.isArray() && !choices.isEmpty()) {
                                     JsonNode delta = choices.get(0).get("delta");
@@ -123,13 +127,19 @@ public class AiChatServiceImpl implements IAiChatService {
                                             String c = content.asText();
                                             assistantContent.append(c);
                                             sendSseEvent(emitter, null, c, sessionId);
+
+                                            // 每 20 个 chunk 增量保存一次（抗闪断）
+                                            if (++chunkCount % 20 == 0) {
+                                                sessionService.updateLastMessage(
+                                                        sessionId, "assistant", assistantContent.toString());
+                                            }
                                         }
                                     }
                                 }
                             }
                         }
 
-                        // 8. 推送 Token 用量事件
+                        // 9. 推送 Token 用量事件
                         if (hasUsage) {
                             try {
                                 String usageJson = MAPPER.createObjectNode()
@@ -142,11 +152,11 @@ public class AiChatServiceImpl implements IAiChatService {
                             }
                         }
 
-                        // 9. 保存 AI 响应到上下文
-                        sessionService.addMessage(sessionId, "assistant", assistantContent.toString());
+                        // 10. 最终保存 AI 回复到 DB + Redis
+                        sessionService.updateLastMessage(sessionId, "assistant", assistantContent.toString());
                         emitter.complete();
 
-                        // 10. 请求日志审计（结构化 JSON 日志，可被 ELK 采集）
+                        // 11. 请求日志审计（结构化 JSON 日志，可被 ELK 采集）
                         long costMs = System.currentTimeMillis() - startTime;
                         log.info("AI_AUDIT userId={} sessionId={} promptTokens={} completionTokens={} "
                                         + "totalTokens={} durationMs={} model={} charLen={}",

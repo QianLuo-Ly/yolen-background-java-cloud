@@ -23,7 +23,7 @@ public class AiProperties {
     private String apiKey = "";
 
     /** 模型名称 */
-    private String model = "deepseek-chat";
+    private String model = "deepseek-v4-flash";
 
     /** 最大 Token 数 */
     private int maxTokens = 2048;
