@@ -16,6 +16,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -23,6 +24,7 @@ import java.util.concurrent.TimeUnit;
  * @Author: YoLen
  * @Date: 2026/07/08 10:00
  * @Describe: AI 对话服务实现 — OkHttp 流式调用 OpenAI 兼容 API，SSE 逐字推送
+ * 支持：上下文管理、思考链展示、Token 用量统计、流式错误处理、请求日志审计
  */
 @Slf4j
 @Service
@@ -43,6 +45,8 @@ public class AiChatServiceImpl implements IAiChatService {
 
     @Override
     public void chat(String sessionId, String message, String userId, SseEmitter emitter) {
+        long startTime = System.currentTimeMillis();
+
         // 首条消息自动命名
         sessionService.autoTitle(sessionId, message);
         sessionService.touchSession(sessionId, userId);
@@ -53,8 +57,11 @@ public class AiChatServiceImpl implements IAiChatService {
         // 2. 获取完整对话上下文
         List<ChatMessage> history = sessionService.getMessages(sessionId);
 
+        // 3. 上下文管理：超出限制时截断最早消息
+        history = trimContext(history, aiProperties.getMaxContextTokens());
+
         try {
-            // 3. 构建请求体
+            // 4. 构建请求体
             String requestBody = buildRequestBody(history);
 
             Request request = new Request.Builder()
@@ -63,17 +70,21 @@ public class AiChatServiceImpl implements IAiChatService {
                     .addHeader("Authorization", "Bearer " + aiProperties.getApiKey())
                     .build();
 
-            // 4. 异步流式调用
+            // 5. 异步流式调用
             httpClient.newCall(request).enqueue(new Callback() {
                 @Override
                 public void onResponse(@NonNull Call call, @NonNull Response response) {
                     ResponseBody body = response.body();
                     if (body == null) {
                         log.error("AI 响应体为空，sessionId={}", sessionId);
-                        emitter.completeWithError(new IOException("响应体为空"));
+                        sendErrorEvent(emitter, "AI 响应体为空");
                         return;
                     }
+
                     StringBuilder assistantContent = new StringBuilder();
+                    boolean hasUsage = false;
+                    int promptTokens = 0, completionTokens = 0, totalTokens = 0;
+
                     try (BufferedReader reader = new BufferedReader(
                             new InputStreamReader(body.byteStream(), StandardCharsets.UTF_8))) {
                         String line;
@@ -83,35 +94,122 @@ public class AiChatServiceImpl implements IAiChatService {
                                 if ("[DONE]".equals(data)) {
                                     break;
                                 }
-                                String content = parseDeltaContent(data);
-                                if (content != null && !content.isEmpty()) {
-                                    assistantContent.append(content);
-                                    emitter.send(SseEmitter.event()
-                                            .data(content)
-                                            .id(sessionId));
+                                JsonNode root = MAPPER.readTree(data);
+
+                                // 6. Token 用量统计：解析 usage 字段
+                                JsonNode usageNode = root.get("usage");
+                                if (usageNode != null && !usageNode.isNull()) {
+                                    promptTokens = usageNode.get("prompt_tokens").asInt();
+                                    completionTokens = usageNode.get("completion_tokens").asInt();
+                                    totalTokens = usageNode.get("total_tokens").asInt();
+                                    hasUsage = true;
+                                }
+
+                                // 7. 解析 choices delta
+                                JsonNode choices = root.get("choices");
+                                if (choices != null && choices.isArray() && !choices.isEmpty()) {
+                                    JsonNode delta = choices.get(0).get("delta");
+                                    if (delta != null) {
+                                        // 思考链展示：推送 reasoning_content
+                                        JsonNode reasoning = delta.get("reasoning_content");
+                                        if (reasoning != null && !reasoning.isNull()) {
+                                            String rc = reasoning.asText();
+                                            sendSseEvent(emitter, "reasoning", rc, null);
+                                        }
+
+                                        // 正常内容推送
+                                        JsonNode content = delta.get("content");
+                                        if (content != null && !content.isNull()) {
+                                            String c = content.asText();
+                                            assistantContent.append(c);
+                                            sendSseEvent(emitter, null, c, sessionId);
+                                        }
+                                    }
                                 }
                             }
                         }
-                        // 5. 保存 AI 响应到上下文
+
+                        // 8. 推送 Token 用量事件
+                        if (hasUsage) {
+                            try {
+                                String usageJson = MAPPER.createObjectNode()
+                                        .put("promptTokens", promptTokens)
+                                        .put("completionTokens", completionTokens)
+                                        .put("totalTokens", totalTokens)
+                                        .toString();
+                                emitter.send(SseEmitter.event().name("done").data(usageJson));
+                            } catch (IOException ignored) {
+                            }
+                        }
+
+                        // 9. 保存 AI 响应到上下文
                         sessionService.addMessage(sessionId, "assistant", assistantContent.toString());
                         emitter.complete();
-                        log.info("AI 对话完成，sessionId={}，响应长度={}", sessionId, assistantContent.length());
+
+                        // 10. 请求日志审计（结构化 JSON 日志，可被 ELK 采集）
+                        long costMs = System.currentTimeMillis() - startTime;
+                        log.info("AI_AUDIT userId={} sessionId={} promptTokens={} completionTokens={} "
+                                        + "totalTokens={} durationMs={} model={} charLen={}",
+                                userId, sessionId, promptTokens, completionTokens,
+                                totalTokens, costMs, aiProperties.getModel(),
+                                assistantContent.length());
+
                     } catch (IOException e) {
                         log.error("AI 流式读取异常，sessionId={}", sessionId, e);
-                        emitter.completeWithError(e);
+                        sendErrorEvent(emitter, "流式读取异常: " + e.getMessage());
                     }
                 }
 
                 @Override
                 public void onFailure(@NonNull Call call, @NonNull IOException e) {
                     log.error("AI API 调用失败，sessionId={}", sessionId, e);
-                    emitter.completeWithError(e);
+                    sendErrorEvent(emitter, "AI API 调用失败: " + e.getMessage());
                 }
             });
         } catch (Exception e) {
             log.error("AI 对话异常，sessionId={}", sessionId, e);
-            emitter.completeWithError(e);
+            sendErrorEvent(emitter, "系统异常: " + e.getMessage());
         }
+    }
+
+    /**
+     * 上下文管理：超出 maxTokens 时截断最早的非 system 消息
+     */
+    private List<ChatMessage> trimContext(List<ChatMessage> messages, int maxTokens) {
+        if (messages == null || messages.isEmpty()) {
+            return messages;
+        }
+        int total = 0;
+        for (ChatMessage m : messages) {
+            total += estimateTokens(m.getContent());
+        }
+        if (total <= maxTokens) {
+            return messages;
+        }
+        // 保留 system prompt + 最新消息，从最早的非 system 消息开始删
+        List<ChatMessage> result = new ArrayList<>(messages);
+        while (result.size() > 1) {
+            result.remove(1); // 移除最旧的非 system 消息
+            total = 0;
+            for (ChatMessage m : result) {
+                total += estimateTokens(m.getContent());
+            }
+            if (total <= maxTokens) {
+                break;
+            }
+        }
+        log.warn("上下文超长已截断，原{}条→{}条", messages.size(), result.size());
+        return result;
+    }
+
+    /**
+     * 粗略估计 Token 数（中文≈2字/Token，英文≈4字/Token，取保守值 2）
+     */
+    private int estimateTokens(String text) {
+        if (text == null || text.isEmpty()) {
+            return 0;
+        }
+        return text.length() / 2;
     }
 
     /**
@@ -141,27 +239,32 @@ public class AiChatServiceImpl implements IAiChatService {
     }
 
     /**
-     * 解析 SSE 数据中的 delta content
-     *
-     * @param data SSE 数据行（如 {"choices":[{"delta":{"content":"你好"}}]}）
-     * @return 增量文本，无可解析内容时返回 null
+     * 流式错误处理：推送 error 事件后再 completeWithError
      */
-    private String parseDeltaContent(String data) {
+    private void sendErrorEvent(SseEmitter emitter, String errorMsg) {
         try {
-            JsonNode root = MAPPER.readTree(data);
-            JsonNode choices = root.get("choices");
-            if (choices != null && choices.isArray() && !choices.isEmpty()) {
-                JsonNode delta = choices.get(0).get("delta");
-                if (delta != null) {
-                    JsonNode content = delta.get("content");
-                    if (content != null && !content.isNull()) {
-                        return content.asText();
-                    }
-                }
-            }
-        } catch (Exception e) {
-            log.warn("解析 SSE delta 失败，data={}", data, e);
+            emitter.send(SseEmitter.event().name("error").data(errorMsg));
+        } catch (IOException ignored) {
         }
-        return null;
+        emitter.completeWithError(new IOException(errorMsg));
+    }
+
+    /**
+     * SSE 事件推送
+     */
+    private void sendSseEvent(SseEmitter emitter, String eventName, String data, String id) {
+        try {
+            SseEmitter.SseEventBuilder builder = SseEmitter.event();
+            if (eventName != null) {
+                builder.name(eventName);
+            }
+            builder.data(data);
+            if (id != null) {
+                builder.id(id);
+            }
+            emitter.send(builder);
+        } catch (IOException e) {
+            log.warn("SSE 推送失败，event={}", eventName, e);
+        }
     }
 }
