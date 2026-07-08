@@ -4,14 +4,17 @@
 
 ## v1.3.0 `2026-07-08`
 
-- 🤖 **AI 对话**：新增 AI 聊天模块（yolen-ai），SSE 流式调用大模型 API，支持多轮对话
-- 📊 **Excel 导出**：新增用户/角色/菜单列表导出接口，使用 EasyExcel 高性能写入
-- 🔒 **导出数据脱敏**：用户导出时手机号、邮箱字段自动脱敏，与页面展示一致
-- 🧹 **工具类优化**：TreeUtils 泛型重构，消除 unchecked cast 警告
-- 🧹 **代码规范**：ChatMessage 独立为 POJO 类，消除内部类跨文件引用
-- 🛡️ **空值防御**：OkHttp response.body() 空值检查，避免潜在 NPE
-- 🗑️ **清理冗余**：移除已无实际作用的 PageUtils 工具类
-- 🔧 **CORS 修复**：网关跨域配置补充 `127.0.0.1:*`，解决前端 `localhost` 与 `127.0.0.1` Origin 不一致被拦截的问题
+- 🤖 新增 AI 聊天模块（yolen-ai），SSE 流式调用大模型 API，支持多轮对话
+- 📊 新增用户/角色/菜单 Excel 导出接口，使用 EasyExcel 高性能写入
+- 🔒 导出数据脱敏：用户导出时手机号、邮箱自动脱敏
+- 🧹 TreeUtils 泛型重构，消除 unchecked cast 警告
+- 🧹 ChatMessage 独立为 POJO 类，消除内部类跨文件引用
+- 🛡️ OkHttp response.body() 空值检查，避免潜在 NPE
+- 🗑️ 移除已无实际作用的 PageUtils 工具类
+- 🔧 网关跨域配置补充 `127.0.0.1:*`，修复 CORS 拦截
+- 🐛 修复 SSE 流式中 `"content": null` 被解析为字符串 `"null"` 的问题
+- 🛡️ AI 模块排除数据源与安全自动配置，修复启动报错
+- 📝 AI 控制器接口统一返回 `Result` 包装
 
 ## v1.2.2 `2026-07-07`
 

@@ -150,7 +150,7 @@ public class AiChatServiceImpl implements IAiChatService {
                 JsonNode delta = choices.get(0).get("delta");
                 if (delta != null) {
                     JsonNode content = delta.get("content");
-                    if (content != null) {
+                    if (content != null && !content.isNull()) {
                         return content.asText();
                     }
                 }

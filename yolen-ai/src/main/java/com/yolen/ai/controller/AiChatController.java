@@ -2,6 +2,7 @@ package com.yolen.ai.controller;
 
 import com.yolen.ai.service.IAiChatService;
 import com.yolen.ai.service.impl.ChatSessionService;
+import com.yolen.common.response.Result;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -27,9 +28,9 @@ public class AiChatController {
 
     @Operation(summary = "创建新会话")
     @PostMapping("/sessions")
-    public Map<String, String> createSession() {
+    public Result<Map<String, String>> createSession() {
         String sessionId = sessionService.createSession();
-        return Map.of("sessionId", sessionId);
+        return Result.ok(Map.of("sessionId", sessionId));
     }
 
     @Operation(summary = "发送消息（SSE 流式）")
@@ -42,8 +43,8 @@ public class AiChatController {
 
     @Operation(summary = "删除会话")
     @DeleteMapping("/sessions/{sessionId}")
-    public Map<String, String> deleteSession(@PathVariable String sessionId) {
+    public Result<Void> deleteSession(@PathVariable String sessionId) {
         sessionService.deleteSession(sessionId);
-        return Map.of("result", "ok");
+        return Result.ok();
     }
 }

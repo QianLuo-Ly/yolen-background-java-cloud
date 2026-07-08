@@ -2,13 +2,13 @@ package com.yolen.ai.service.impl;
 
 import com.yolen.ai.model.ChatMessage;
 import com.yolen.common.util.JsonUtil;
+import com.yolen.common.util.StringUtils;
 import com.yolen.framework.util.RedisUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -34,7 +34,7 @@ public class ChatSessionService {
      * @return 会话 ID
      */
     public String createSession() {
-        String sessionId = UUID.randomUUID().toString().replace("-", "");
+        String sessionId = StringUtils.uuid();
         List<ChatMessage> messages = new ArrayList<>();
         messages.add(new ChatMessage("system", "你是一个有用的AI助手，请用中文回答用户的问题。"));
         saveSession(sessionId, messages);
