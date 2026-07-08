@@ -26,6 +26,7 @@ import com.yolen.system.sys.service.ISysUserRoleService;
 import com.yolen.system.sys.service.ISysUserService;
 import com.yolen.framework.config.CacheProperties;
 import com.yolen.framework.util.RedisUtil;
+import com.yolen.system.sys.vo.SysUserExportVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -124,6 +125,20 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
         }
         // 清理该用户的权限缓存，下次请求时重新从 DB 加载
         redisUtil.delete(cacheProperties.getPermsKey() + userId);
+    }
+
+    // ==================== 导出 ====================
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SysUserExportVO> exportUsers() {
+        List<SysUserEntity> list = this.list();
+        List<SysUserExportVO> vos = BeanConvertUtil.convertList(list, SysUserExportVO.class);
+        vos.forEach(v -> {
+            v.setPhone(StringUtils.maskMobile(v.getPhone()));
+            v.setEmail(StringUtils.maskEmail(v.getEmail()));
+        });
+        return vos;
     }
 
     /**

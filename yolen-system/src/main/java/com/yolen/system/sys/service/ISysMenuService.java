@@ -5,6 +5,7 @@ import com.yolen.common.response.PageResult;
 import com.yolen.system.sys.dto.SysMenuAddDTO;
 import com.yolen.system.sys.dto.SysMenuUpdateDTO;
 import com.yolen.system.sys.entity.SysMenuEntity;
+import com.yolen.system.sys.vo.SysMenuExportVO;
 import com.yolen.system.sys.vo.SysMenuVO;
 
 import java.util.List;
@@ -65,4 +66,9 @@ public interface ISysMenuService extends IService<SysMenuEntity> {
      * @param menuIds 菜单 ID 列表，为空时仅清空
      */
     void assignMenus(Long roleId, List<Long> menuIds);
+
+    // ==================== 导出 ====================
+
+    /** 导出菜单列表 */
+    List<SysMenuExportVO> exportMenus();
 }

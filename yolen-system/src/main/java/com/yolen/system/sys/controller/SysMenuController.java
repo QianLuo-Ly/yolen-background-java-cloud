@@ -2,12 +2,15 @@ package com.yolen.system.sys.controller;
 
 import com.yolen.common.response.PageResult;
 import com.yolen.common.response.Result;
+import com.yolen.framework.util.ExcelUtils;
 import com.yolen.system.sys.dto.SysMenuAddDTO;
 import com.yolen.system.sys.dto.SysMenuUpdateDTO;
 import com.yolen.system.sys.service.ISysMenuService;
+import com.yolen.system.sys.vo.SysMenuExportVO;
 import com.yolen.system.sys.vo.SysMenuVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -80,5 +83,15 @@ public class SysMenuController {
     public Result<Void> assignMenus(@RequestParam Long roleId, @RequestBody List<Long> menuIds) {
         sysMenuService.assignMenus(roleId, menuIds);
         return Result.ok();
+    }
+
+    // ==================== 导出 ====================
+
+    @GetMapping("/export")
+    @PreAuthorize("hasAuthority('sys:menu:list')")
+    @Operation(summary = "导出菜单列表")
+    public void export(HttpServletResponse response) {
+        List<SysMenuExportVO> list = sysMenuService.exportMenus();
+        ExcelUtils.export(response, list, SysMenuExportVO.class, "菜单列表");
     }
 }

@@ -6,6 +6,7 @@ import com.yolen.api.dto.SysUserUpdateRpcDTO;
 import com.yolen.api.vo.SysUserRpcVO;
 import com.yolen.common.response.PageResult;
 import com.yolen.system.sys.entity.SysUserEntity;
+import com.yolen.system.sys.vo.SysUserExportVO;
 
 import java.util.List;
 import java.util.Set;
@@ -47,4 +48,9 @@ public interface ISysUserService extends IService<SysUserEntity> {
      * 查询链路：用户 → 角色关联 → 过滤启用角色 → 角色菜单关联 → 菜单权限标识
      */
     Set<String> getUserPermissions(Long userId);
+
+    // ==================== 导出 ====================
+
+    /** 导出用户列表 */
+    List<SysUserExportVO> exportUsers();
 }

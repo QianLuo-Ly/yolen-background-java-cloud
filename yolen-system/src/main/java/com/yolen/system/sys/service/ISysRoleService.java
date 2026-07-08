@@ -5,7 +5,10 @@ import com.yolen.common.response.PageResult;
 import com.yolen.system.sys.dto.SysRoleAddDTO;
 import com.yolen.system.sys.dto.SysRoleUpdateDTO;
 import com.yolen.system.sys.entity.SysRoleEntity;
+import com.yolen.system.sys.vo.SysRoleExportVO;
 import com.yolen.system.sys.vo.SysRoleVO;
+
+import java.util.List;
 
 /**
  * @Author: YoLen
@@ -31,4 +34,8 @@ public interface ISysRoleService extends IService<SysRoleEntity> {
     /** 逻辑删除角色 */
     void deleteRole(Long id);
 
+    // ==================== 导出 ====================
+
+    /** 导出角色列表 */
+    List<SysRoleExportVO> exportRoles();
 }

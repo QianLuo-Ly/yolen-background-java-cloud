@@ -33,9 +33,9 @@
 mvn clean package -T 1C -DskipTests
 
 # 产物位置
-yolen-gateway/target/yolen-gateway-1.0.0-SNAPSHOT.jar
-yolen-auth/target/yolen-auth-1.0.0-SNAPSHOT.jar
-yolen-system/target/yolen-system-1.0.0-SNAPSHOT.jar
+yolen-gateway/target/yolen-gateway-1.2.3.jar
+yolen-auth/target/yolen-auth-1.2.3.jar
+yolen-system/target/yolen-system-1.2.3.jar
 ```
 
 ## ▶️ 启动服务
@@ -68,9 +68,9 @@ bash deploy/start.sh system
 
 ```bash
 # 按顺序启动
-java -jar yolen-gateway/target/yolen-gateway-1.0.0-SNAPSHOT.jar &
-java -jar yolen-auth/target/yolen-auth-1.0.0-SNAPSHOT.jar &
-java -jar yolen-system/target/yolen-system-1.0.0-SNAPSHOT.jar &
+java -jar yolen-gateway/target/yolen-gateway-1.2.3.jar &
+java -jar yolen-auth/target/yolen-auth-1.2.3.jar &
+java -jar yolen-system/target/yolen-system-1.2.3.jar &
 ```
 
 ### 🔨 方式四：Maven 插件（IDE 开发）
@@ -88,7 +88,7 @@ mvn spring-boot:run -pl yolen-system
 java -Xms256m -Xmx512m \
      -XX:+UseG1GC \
      -Dfile.encoding=UTF-8 \
-     -jar yolen-auth-1.0.0-SNAPSHOT.jar
+     -jar yolen-auth-1.2.3.jar
 ```
 
 ## ⚙️ 配置覆盖

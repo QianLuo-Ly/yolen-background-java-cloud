@@ -15,6 +15,7 @@ import com.yolen.system.sys.mapper.SysRoleMapper;
 import com.yolen.system.sys.mapper.SysRoleMenuMapper;
 import com.yolen.system.sys.mapper.SysUserRoleMapper;
 import com.yolen.system.sys.service.ISysRoleService;
+import com.yolen.system.sys.vo.SysRoleExportVO;
 import com.yolen.system.sys.vo.SysRoleVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -80,6 +81,16 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRoleEntity
             throw new BadRequestException("该角色下仍有菜单关联，请先解除");
         }
         this.removeById(id);
+    }
+
+    // ==================== 导出 ====================
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SysRoleExportVO> exportRoles() {
+        List<SysRoleEntity> list = this.list(new LambdaQueryWrapper<SysRoleEntity>()
+                .orderByAsc(SysRoleEntity::getSort));
+        return BeanConvertUtil.convertList(list, SysRoleExportVO.class);
     }
 
 }

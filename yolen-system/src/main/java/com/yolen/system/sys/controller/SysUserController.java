@@ -5,9 +5,12 @@ import com.yolen.api.dto.SysUserUpdateRpcDTO;
 import com.yolen.api.vo.SysUserRpcVO;
 import com.yolen.common.response.PageResult;
 import com.yolen.common.response.Result;
+import com.yolen.framework.util.ExcelUtils;
 import com.yolen.system.sys.service.ISysUserService;
+import com.yolen.system.sys.vo.SysUserExportVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -85,5 +88,15 @@ public class SysUserController {
     @Operation(summary = "获取用户权限")
     public Result<Set<String>> getUserPermissions(@PathVariable Long userId) {
         return Result.ok(sysUserService.getUserPermissions(userId));
+    }
+
+    // ==================== 导出 ====================
+
+    @GetMapping("/export")
+    @PreAuthorize("hasAuthority('sys:user:list')")
+    @Operation(summary = "导出用户列表")
+    public void export(HttpServletResponse response) {
+        List<SysUserExportVO> list = sysUserService.exportUsers();
+        ExcelUtils.export(response, list, SysUserExportVO.class, "用户列表");
     }
 }

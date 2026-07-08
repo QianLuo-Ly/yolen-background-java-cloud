@@ -18,6 +18,7 @@ import com.yolen.framework.util.RedisUtil;
 import com.yolen.system.sys.entity.SysUserRoleEntity;
 import com.yolen.system.sys.mapper.SysUserRoleMapper;
 import com.yolen.system.sys.service.ISysRoleMenuService;
+import com.yolen.system.sys.vo.SysMenuExportVO;
 import com.yolen.system.sys.vo.SysMenuVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -82,6 +83,16 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
             throw new BadRequestException("该菜单下仍有角色关联，请先解除");
         }
         this.removeById(id);
+    }
+
+    // ==================== 导出 ====================
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SysMenuExportVO> exportMenus() {
+        List<SysMenuEntity> list = this.list(new LambdaQueryWrapper<SysMenuEntity>()
+                .orderByAsc(SysMenuEntity::getSort));
+        return BeanConvertUtil.convertList(list, SysMenuExportVO.class);
     }
 
     // ==================== 菜单业务 ====================

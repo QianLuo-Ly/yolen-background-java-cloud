@@ -2,16 +2,21 @@ package com.yolen.system.sys.controller;
 
 import com.yolen.common.response.PageResult;
 import com.yolen.common.response.Result;
+import com.yolen.framework.util.ExcelUtils;
 import com.yolen.system.sys.dto.SysRoleAddDTO;
 import com.yolen.system.sys.dto.SysRoleUpdateDTO;
 import com.yolen.system.sys.service.ISysRoleService;
+import com.yolen.system.sys.vo.SysRoleExportVO;
 import com.yolen.system.sys.vo.SysRoleVO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 /**
  * @Author: YoLen
@@ -63,5 +68,15 @@ public class SysRoleController {
     public Result<Void> delete(@PathVariable Long id) {
         sysRoleService.deleteRole(id);
         return Result.ok();
+    }
+
+    // ==================== 导出 ====================
+
+    @GetMapping("/export")
+    @PreAuthorize("hasAuthority('sys:role:list')")
+    @Operation(summary = "导出角色列表")
+    public void export(HttpServletResponse response) {
+        List<SysRoleExportVO> list = sysRoleService.exportRoles();
+        ExcelUtils.export(response, list, SysRoleExportVO.class, "角色列表");
     }
 }
