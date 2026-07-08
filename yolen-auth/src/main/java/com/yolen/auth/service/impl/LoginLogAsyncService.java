@@ -27,8 +27,7 @@ public class LoginLogAsyncService {
     private final AmapGeoUtil amapGeoUtil;
 
     @Async("loginLogExecutor")
-    public void recordLoginLog(Long userId, String username, String ip,
-                                String lng, String lat) {
+    public void recordLoginLog(Long userId, String username, String ip, String lng, String lat) {
         try {
             // 有经纬度则调用高德逆地理编码获取位置
             String location = null;

@@ -23,7 +23,7 @@ public class TreeUtils {
      * @param <T>      节点类型
      * @return 树形结构列表
      */
-    public static <T extends TreeNode> List<T> buildTree(List<T> allNodes, Object rootId) {
+    public static <T extends TreeNode<T>> List<T> buildTree(List<T> allNodes, Object rootId) {
         if (allNodes == null || allNodes.isEmpty()) {
             return new ArrayList<>();
         }
@@ -48,7 +48,7 @@ public class TreeUtils {
      * @param allNodes   所有节点
      * @param <T>        节点类型
      */
-    private static <T extends TreeNode> void buildChildren(T parentNode, List<T> allNodes) {
+    private static <T extends TreeNode<T>> void buildChildren(T parentNode, List<T> allNodes) {
         List<T> children = allNodes.stream()
                 .filter(node -> parentNode.getId().equals(node.getParentId()))
                 .collect(Collectors.toList());
@@ -69,7 +69,7 @@ public class TreeUtils {
      * @param <T>      节点类型
      * @return 节点路径（从根到目标）
      */
-    public static <T extends TreeNode> List<T> getNodePath(List<T> allNodes, Object targetId) {
+    public static <T extends TreeNode<T>> List<T> getNodePath(List<T> allNodes, Object targetId) {
         List<T> path = new ArrayList<>();
         findNodePath(allNodes, targetId, path);
         return path;
@@ -84,8 +84,7 @@ public class TreeUtils {
      * @param <T>      节点类型
      * @return 是否找到
      */
-    @SuppressWarnings("unchecked")
-    private static <T extends TreeNode> boolean findNodePath(List<T> nodes, Object targetId, List<T> path) {
+    private static <T extends TreeNode<T>> boolean findNodePath(List<T> nodes, Object targetId, List<T> path) {
         if (nodes == null || nodes.isEmpty()) {
             return false;
         }
@@ -98,7 +97,7 @@ public class TreeUtils {
             }
 
             if (node.getChildren() != null && !node.getChildren().isEmpty()) {
-                List<T> children = (List<T>) node.getChildren();
+                List<T> children = node.getChildren();
                 if (findNodePath(children, targetId, path)) {
                     return true;
                 }
@@ -117,7 +116,7 @@ public class TreeUtils {
      * @param <T>   节点类型
      * @return 树的深度
      */
-    public static <T extends TreeNode> int getTreeDepth(List<T> nodes) {
+    public static <T extends TreeNode<T>> int getTreeDepth(List<T> nodes) {
         if (nodes == null || nodes.isEmpty()) {
             return 0;
         }
@@ -138,14 +137,13 @@ public class TreeUtils {
      * @param <T>  节点类型
      * @return 节点深度
      */
-    @SuppressWarnings("unchecked")
-    private static <T extends TreeNode> int getNodeDepth(T node) {
+    private static <T extends TreeNode<T>> int getNodeDepth(T node) {
         if (node.getChildren() == null || node.getChildren().isEmpty()) {
             return 1;
         }
 
         int maxChildDepth = 0;
-        List<T> children = (List<T>) node.getChildren();
+        List<T> children = node.getChildren();
         for (T child : children) {
             int depth = getNodeDepth(child);
             maxChildDepth = Math.max(maxChildDepth, depth);
@@ -158,7 +156,7 @@ public class TreeUtils {
      * 树节点基类
      */
     @Data
-    public static class TreeNode {
+    public static class TreeNode<T extends TreeNode<T>> {
         /** 节点ID */
         private Object id;
 
@@ -166,6 +164,6 @@ public class TreeUtils {
         private Object parentId;
 
         /** 子节点列表 */
-        private List<? extends TreeNode> children;
+        private List<T> children;
     }
 }
