@@ -2,7 +2,7 @@ package com.yolen.ai.controller;
 
 import com.yolen.ai.model.ChatMessage;
 import com.yolen.ai.service.IAiChatService;
-import com.yolen.ai.service.impl.ChatSessionService;
+import com.yolen.ai.service.IChatSessionService;
 import com.yolen.ai.vo.SessionVO;
 import com.yolen.common.response.Result;
 import com.yolen.framework.util.RequestUtil;
@@ -28,7 +28,7 @@ import java.util.Map;
 public class AiChatController {
 
     private final IAiChatService aiChatService;
-    private final ChatSessionService sessionService;
+    private final IChatSessionService sessionService;
 
     @Operation(summary = "创建新会话")
     @PostMapping("/sessions")

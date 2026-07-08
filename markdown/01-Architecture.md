@@ -32,7 +32,7 @@ graph TB
 
 ## 📦 模块职责
 
-### 模块总览（123 个 Java 类）
+### 模块总览（129 个 Java 类）
 
 | 模块 | 端口 | 文件数 | 职责 |
 |------|------|--------|------|
@@ -42,7 +42,7 @@ graph TB
 | **yolen-gateway** | 8080 | 7 | `AuthGlobalFilter`（JWT 鉴权）+ `AccessLogFilter`（访问日志）+ `XssFilter`（XSS 清洗）+ `GatewayProperties` 配置类 + 全局异常兜底 |
 | **yolen-auth** | 9001 | 8 | 登录/退出（`IAuthService`）+ 异步登录日志记录（`LoginLogAsyncService`）+ `AsyncConfig` 线程池配置 + Dubbo RPC 暴露 `UserRpcServiceImpl` |
 | **yolen-system** | 9002 | 39 | 菜单 CRUD、角色管理、用户角色分配、角色菜单分配、权限查询、登录日志查询；6 个 Service 接口 + 6 个 Impl + Dubbo RPC 暴露 `SysRoleRpcServiceImpl` |
-| **yolen-ai** | 9003 | 7 | AI 对话（SSE 流式调用大模型 API），`AiProperties` 配置类（兼容 OpenAI 格式），`ChatSessionService` 会话管理 |
+| **yolen-ai** | 9003 | 13 | AI 对话（SSE 流式调用大模型 API），MyBatis-Plus IService 规范会话管理，Redis 缓存对话上下文，智能异步标题生成，DB+Redis 双存储策略 |
 
 ## 🔧 技术选型
 
@@ -127,28 +127,33 @@ sequenceDiagram
     participant G as 🌐 Gateway
     participant AI as 🤖 yolen-ai
     participant LLM as 🧠 大模型 API
+    participant DB as 🗄️ PostgreSQL
     participant R as ⚡ Redis
 
     C->>G: POST /ai/sessions
     G->>AI: 创建会话
+    AI->>DB: 持久化会话记录
+    AI->>R: 缓存会话信息
     AI-->>C: {"sessionId": "xxx"}
 
     C->>G: POST /ai/chat?sessionId=xxx&message=你好
     Note over G: 白名单放行（无需鉴权）
     G->>AI: 转发请求
-    AI->>AI: 组装消息历史
+    AI->>R: 拉取历史消息上下文
+    AI->>AI: 组装消息列表
     AI->>LLM: POST /chat/completions (SSE)
     LLM-->>AI: 逐 Token 流式推送
     AI-->>C: SSE 事件流（逐字推送）
-    Note over AI,R: 异步保存对话上下文
-    AI->>R: 缓存会话消息
+    Note over AI,DB: 异步：增量保存对话
+    AI->>DB: 持久化消息到数据库
+    AI->>R: 缓存消息到 Redis
 ```
 
 ## 🗃️ 数据模型
 
 > 数据库变更由 Flyway 管理，迁移脚本位于 `yolen-framework/src/main/resources/db/migration/`，启动时自动执行。
 
-所有表统一在 **yolen_cloud** 单库下：`sys_user`（用户，admin/admin123 管理员）+ `sys_audit_log`（审计）+ `sys_menu`（20 条菜单树）+ `sys_role`（admin 角色）+ `sys_user_role` + `sys_role_menu` + `sys_login_log`（登录日志）
+所有表统一在 **yolen_cloud** 单库下：`sys_user`（用户，admin/admin123 管理员）+ `sys_audit_log`（审计）+ `sys_menu`（20 条菜单树）+ `sys_role`（admin 角色）+ `sys_user_role` + `sys_role_menu` + `sys_login_log`（登录日志）+ `ai_session`（AI 对话会话）+ `ai_message`（AI 对话消息）
 
 ```mermaid
 erDiagram
@@ -206,6 +211,23 @@ erDiagram
         bigint id PK
         bigint role_id FK
         bigint menu_id FK
+    }
+
+    ai_session_entity {
+        bigint id PK "自增主键"
+        varchar session_id "会话唯一标识（UUID）"
+        varchar user_id "用户ID"
+        varchar title "会话标题"
+        datetime create_time "创建时间"
+        datetime update_time "最后更新时间"
+    }
+
+    ai_message_entity {
+        bigint id PK "自增主键"
+        varchar session_id "会话ID"
+        varchar role "角色：system/user/assistant"
+        text content "消息内容"
+        datetime create_time "创建时间"
     }
 ```
 

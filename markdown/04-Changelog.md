@@ -5,16 +5,11 @@
 ## v1.3.0 `2026-07-08`
 
 - 🤖 新增 AI 聊天模块（yolen-ai），SSE 流式调用大模型 API，支持多轮对话
-- 📊 新增用户/角色/菜单 Excel 导出接口，使用 EasyExcel 高性能写入
-- 🔒 导出数据脱敏：用户导出时手机号、邮箱自动脱敏
-- 🧹 TreeUtils 泛型重构，消除 unchecked cast 警告
-- 🧹 ChatMessage 独立为 POJO 类，消除内部类跨文件引用
-- 🛡️ OkHttp response.body() 空值检查，避免潜在 NPE
-- 🗑️ 移除已无实际作用的 PageUtils 工具类
-- 🔧 网关跨域配置补充 `127.0.0.1:*`，修复 CORS 拦截
-- 🐛 修复 SSE 流式中 `"content": null` 被解析为字符串 `"null"` 的问题
-- 🛡️ AI 模块排除数据源与安全自动配置，修复启动报错
-- 📝 AI 控制器接口统一返回 `Result` 包装
+- 📊 新增 Excel 导出接口，支持用户/角色/菜单导出及敏感字段自动脱敏
+- 🧹 代码清理：TreeUtils 泛型重构、移除废弃工具类、修复空值检查
+- 🔧 修复网关 CORS 拦截及 SSE 流式响应解析异常
+- 🛡️ AI 模块启动报错修复：排除冲突自动配置、接口统一返回、补充注释
+- 🏗️ AI 模块代码规范化：服务层 IService/ServiceImpl 标准化、实体继承 BaseEntity
 
 ## v1.2.2 `2026-07-07`
 

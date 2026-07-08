@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.yolen.ai.config.AiProperties;
 import com.yolen.ai.model.ChatMessage;
 import com.yolen.ai.service.IAiChatService;
+import com.yolen.ai.service.IChatSessionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.*;
@@ -32,7 +33,7 @@ import java.util.concurrent.TimeUnit;
 public class AiChatServiceImpl implements IAiChatService {
 
     private final AiProperties aiProperties;
-    private final ChatSessionService sessionService;
+    private final IChatSessionService sessionService;
 
     private static final MediaType JSON = MediaType.parse("application/json; charset=utf-8");
     private static final ObjectMapper MAPPER = new ObjectMapper();
@@ -43,6 +44,14 @@ public class AiChatServiceImpl implements IAiChatService {
             .writeTimeout(30, TimeUnit.SECONDS)
             .build();
 
+    /**
+     * 发送消息并流式返回 AI 响应
+     *
+     * @param sessionId 对话会话 ID
+     * @param message   用户消息
+     * @param userId    当前用户 ID
+     * @param emitter   SSE 发射器（逐字推送）
+     */
     @Override
     public void chat(String sessionId, String message, String userId, SseEmitter emitter) {
         long startTime = System.currentTimeMillis();
@@ -164,6 +173,8 @@ public class AiChatServiceImpl implements IAiChatService {
                                 totalTokens, costMs, aiProperties.getModel(),
                                 assistantContent.length());
 
+                        // 12. 异步 AI 智能标题生成（覆盖快速标题）
+                        generateTitleAsync(sessionId, message);
                     } catch (IOException e) {
                         log.error("AI 流式读取异常，sessionId={}", sessionId, e);
                         sendErrorEvent(emitter, "流式读取异常: " + e.getMessage());
@@ -275,6 +286,63 @@ public class AiChatServiceImpl implements IAiChatService {
             emitter.send(builder);
         } catch (IOException e) {
             log.warn("SSE 推送失败，event={}", eventName, e);
+        }
+    }
+
+    /**
+     * 异步 AI 智能标题生成：根据用户首条消息生成简洁标题
+     */
+    private void generateTitleAsync(String sessionId, String userMessage) {
+        try {
+            String prompt = "为以下对话生成一个简洁的标题（不超过20个字），直接返回标题，不要多余内容。\n用户消息：" + userMessage;
+
+            var root = MAPPER.createObjectNode();
+            root.put("model", aiProperties.getModel());
+            root.put("stream", false);
+            root.put("max_tokens", 50);
+
+            var msgArray = MAPPER.createArrayNode();
+            var msg = MAPPER.createObjectNode();
+            msg.put("role", "user");
+            msg.put("content", prompt);
+            msgArray.add(msg);
+            root.set("messages", msgArray);
+
+            Request request = new Request.Builder()
+                    .url(aiProperties.getBaseUrl() + "/v1/chat/completions")
+                    .post(RequestBody.create(MAPPER.writeValueAsString(root), JSON))
+                    .addHeader("Authorization", "Bearer " + aiProperties.getApiKey())
+                    .build();
+
+            httpClient.newCall(request).enqueue(new Callback() {
+                @Override
+                public void onResponse(@NonNull Call call, @NonNull Response response) {
+                    try (ResponseBody body = response.body()) {
+                        if (body == null) {
+                            return;
+                        }
+                        String respStr = body.string();
+                        JsonNode json = MAPPER.readTree(respStr);
+                        JsonNode choice = json.get("choices").get(0).get("message").get("content");
+                        if (choice != null && !choice.isNull()) {
+                            String title = choice.asText().trim();
+                            if (!title.isEmpty()) {
+                                sessionService.updateTitle(sessionId, title);
+                                log.info("AI 标题生成成功，sessionId={}，title={}", sessionId, title);
+                            }
+                        }
+                    } catch (Exception e) {
+                        log.warn("AI 标题生成解析失败，sessionId={}", sessionId, e);
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call call, @NonNull IOException e) {
+                    log.warn("AI 标题生成调用失败，sessionId={}", sessionId, e);
+                }
+            });
+        } catch (Exception e) {
+            log.warn("AI 标题生成异常，sessionId={}", sessionId, e);
         }
     }
 }

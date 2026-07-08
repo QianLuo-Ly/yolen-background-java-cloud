@@ -29,8 +29,8 @@ public class AiSessionEntity {
     private String title;
 
     /** 创建时间 */
-    private LocalDateTime createdAt;
+    private LocalDateTime createTime;
 
     /** 最后更新时间 */
-    private LocalDateTime updatedAt;
+    private LocalDateTime updateTime;
 }
