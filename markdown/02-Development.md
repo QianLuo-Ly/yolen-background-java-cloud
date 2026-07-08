@@ -23,6 +23,7 @@ mvn clean compile -DskipTests
 #    yolen-gateway → :8080（依赖 Nacos）
 #    yolen-auth   → :9001（依赖 PostgreSQL + Redis）
 #    yolen-system → :9002（依赖 PostgreSQL）
+#    yolen-ai     → :9003（依赖 PostgreSQL + Redis）
 ```
 
 ## IDEA 运行配置

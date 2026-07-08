@@ -20,6 +20,7 @@
         <module>yolen-gateway</module>   <!-- 网关模块：鉴权、路由、限流 -->
         <module>yolen-auth</module>      <!-- 认证服务：登录、用户管理 -->
         <module>yolen-system</module>    <!-- 系统服务：菜单、角色、权限 -->
+        <module>yolen-ai</module>          <!-- AI 服务：大模型对话 -->
     </modules>
 
     <!-- ==================== 版本号（统一管理，子模块只引不用写 version） ==================== -->

@@ -1,0 +1,44 @@
+# ============================================
+# 🤖 yolen-ai — AI 服务配置
+# ============================================
+
+spring:
+  config:
+    import: classpath:application-common.yml,optional:nacos:yolen-ai.yaml
+  application:
+    name: yolen-ai
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+
+server:
+  port: 9003
+
+logging:
+  file:
+    path: ./log/ai
+
+# AI 大模型配置
+ai:
+  base-url: ${AI_BASE_URL:https://api.deepseek.com}
+  api-key: ${AI_API_KEY:}
+  model: ${AI_MODEL:deepseek-chat}
+  max-tokens: 2048
+  session-ttl: 86400
+
+# 安全白名单
+security:
+  ignore-paths:
+    - /ai/chat
+    - /ai/sessions
+    - /swagger-ui.html
+    - /swagger-ui/**
+    - /v3/**
+    - /webjars/**

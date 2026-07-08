@@ -26,6 +26,7 @@ spring:
               '[/**]':
                 allowedOriginPatterns:
                   - "http://localhost:*"
+                  - "http://127.0.0.1:*"
                   - "https://*.yolen.com"
                 allowedMethods: "GET,POST,DELETE,PUT,OPTIONS"
                 allowedHeaders: "*"
@@ -49,6 +50,11 @@ spring:
               uri: lb://yolen-system
               predicates:
                 - Path=/file/**
+            # AI 对话服务
+            - id: yolen-ai
+              uri: lb://yolen-ai
+              predicates:
+                - Path=/ai/**
 
 # ========== 网关白名单 + 访问日志 ==========
 gateway:
@@ -63,6 +69,7 @@ gateway:
       - .jpg
   white-list:
     - /auth/login
+    - /ai/
     - /swagger-ui.html
     - /swagger-ui/
     - /v3/

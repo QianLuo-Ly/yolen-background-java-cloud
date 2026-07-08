@@ -35,7 +35,7 @@ public class SysMenuController {
     @PreAuthorize("hasAuthority('sys:menu:list')")
     @Operation(summary = "分页查询菜单")
     public Result<PageResult<SysMenuVO>> page(@RequestParam(defaultValue = "1") int current,
-                                               @RequestParam(defaultValue = "10") int size) {
+                                              @RequestParam(defaultValue = "10") int size) {
         return Result.ok(sysMenuService.pageMenus(current, size));
     }
 

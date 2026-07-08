@@ -1,0 +1,37 @@
+# ============================================
+# 🤖 yolen-ai.yaml — AI 服务配置
+# Nacos dataId: yolen-ai.yaml
+# 存放 AI 服务的大模型 API 配置
+# ============================================
+
+# ========== Redis 缓存（存对话上下文） ==========
+spring:
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      # password: ${REDIS_PASSWORD:}
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+
+# ========== 安全白名单 ==========
+security:
+  ignore-paths:
+    - /ai/chat
+    - /ai/sessions
+    - /swagger-ui.html
+    - /swagger-ui/**
+    - /v3/**
+    - /webjars/**
+
+# ========== AI 大模型配置 ==========
+ai:
+  base-url: ${AI_BASE_URL:https://api.deepseek.com}
+  api-key: ${AI_API_KEY:}
+  model: ${AI_MODEL:deepseek-chat}
+  max-tokens: 2048
+  session-ttl: 86400

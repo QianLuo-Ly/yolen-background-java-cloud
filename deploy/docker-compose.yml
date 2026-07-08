@@ -186,6 +186,41 @@ services:
     networks:
       - yolen-net
 
+  # ==========================================
+  # 🤖 AI 对话服务 (:9003)
+  # ==========================================
+  yolen-ai:
+    build:
+      context: ..
+      dockerfile: yolen-ai/Dockerfile
+    container_name: yolen-ai
+    restart: unless-stopped
+    ports:
+      - "9003:9003"
+    environment:
+      SERVER_PORT: "9003"
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: "6379"
+      SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR: nacos:8848
+      SPRING_CLOUD_NACOS_CONFIG_SERVER-ADDR: nacos:8848
+      AI_BASE_URL: ${AI_BASE_URL:-https://api.deepseek.com}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-deepseek-chat}
+      TZ: Asia/Shanghai
+    depends_on:
+      redis:
+        condition: service_healthy
+      nacos:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9003/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    networks:
+      - yolen-net
+
 # ==========================================
 # 数据卷
 # ==========================================

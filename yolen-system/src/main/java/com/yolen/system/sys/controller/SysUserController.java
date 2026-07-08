@@ -38,7 +38,7 @@ public class SysUserController {
     @PreAuthorize("hasAuthority('sys:user:list')")
     @Operation(summary = "分页查询用户")
     public Result<PageResult<SysUserRpcVO>> page(@RequestParam(defaultValue = "1") int current,
-                                               @RequestParam(defaultValue = "10") int size) {
+                                                 @RequestParam(defaultValue = "10") int size) {
         return Result.ok(sysUserService.pageUsers(current, size));
     }
 

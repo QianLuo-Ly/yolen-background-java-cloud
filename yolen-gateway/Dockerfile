@@ -17,6 +17,7 @@ COPY yolen-api/pom.xml      yolen-api/
 COPY yolen-gateway/pom.xml  yolen-gateway/
 COPY yolen-auth/pom.xml     yolen-auth/
 COPY yolen-system/pom.xml   yolen-system/
+COPY yolen-ai/pom.xml       yolen-ai/
 
 RUN mvn dependency:go-offline -B -pl yolen-gateway -am
 
@@ -26,6 +27,7 @@ COPY yolen-api/src      yolen-api/src
 COPY yolen-gateway/src  yolen-gateway/src
 COPY yolen-auth/src     yolen-auth/src
 COPY yolen-system/src   yolen-system/src
+COPY yolen-ai/src       yolen-ai/src
 
 # 3. 编译指定模块（跳过测试）
 RUN mvn clean package -DskipTests -B -pl yolen-gateway -am

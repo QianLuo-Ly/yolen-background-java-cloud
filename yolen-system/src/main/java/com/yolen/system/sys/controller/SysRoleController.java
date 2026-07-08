@@ -35,7 +35,7 @@ public class SysRoleController {
     @PreAuthorize("hasAuthority('sys:role:list')")
     @Operation(summary = "分页查询角色")
     public Result<PageResult<SysRoleVO>> page(@RequestParam(defaultValue = "1") int current,
-                                               @RequestParam(defaultValue = "10") int size) {
+                                              @RequestParam(defaultValue = "10") int size) {
         return Result.ok(sysRoleService.pageRoles(current, size));
     }
 

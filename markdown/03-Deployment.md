@@ -33,9 +33,10 @@
 mvn clean package -T 1C -DskipTests
 
 # 产物位置
-yolen-gateway/target/yolen-gateway-1.2.3.jar
-yolen-auth/target/yolen-auth-1.2.3.jar
-yolen-system/target/yolen-system-1.2.3.jar
+yolen-gateway/target/yolen-gateway-1.3.0.jar
+yolen-auth/target/yolen-auth-1.3.0.jar
+yolen-system/target/yolen-system-1.3.0.jar
+yolen-ai/target/yolen-ai-1.3.0.jar
 ```
 
 ## ▶️ 启动服务
@@ -60,6 +61,7 @@ bash deploy/start.sh
 bash deploy/start.sh gateway
 bash deploy/start.sh auth
 bash deploy/start.sh system
+bash deploy/start.sh ai
 ```
 
 > 脚本自动查找 `target/*.jar`，按端口 + jar 名双重检测并杀掉旧进程，再启动新服务。
@@ -68,9 +70,10 @@ bash deploy/start.sh system
 
 ```bash
 # 按顺序启动
-java -jar yolen-gateway/target/yolen-gateway-1.2.3.jar &
-java -jar yolen-auth/target/yolen-auth-1.2.3.jar &
-java -jar yolen-system/target/yolen-system-1.2.3.jar &
+java -jar yolen-gateway/target/yolen-gateway-1.3.0.jar &
+java -jar yolen-auth/target/yolen-auth-1.3.0.jar &
+java -jar yolen-system/target/yolen-system-1.3.0.jar &
+java -jar yolen-ai/target/yolen-ai-1.3.0.jar &
 ```
 
 ### 🔨 方式四：Maven 插件（IDE 开发）
@@ -80,6 +83,7 @@ java -jar yolen-system/target/yolen-system-1.2.3.jar &
 mvn spring-boot:run -pl yolen-gateway
 mvn spring-boot:run -pl yolen-auth
 mvn spring-boot:run -pl yolen-system
+mvn spring-boot:run -pl yolen-ai
 ```
 
 ## 🔧 JVM 参数建议
@@ -88,7 +92,7 @@ mvn spring-boot:run -pl yolen-system
 java -Xms256m -Xmx512m \
      -XX:+UseG1GC \
      -Dfile.encoding=UTF-8 \
-     -jar yolen-auth-1.2.3.jar
+     -jar yolen-auth-1.3.0.jar
 ```
 
 ## ⚙️ 配置覆盖
@@ -110,6 +114,7 @@ java -Xms256m -Xmx512m \
 | `yolen-gateway.yaml` | DEFAULT_GROUP | 网关专属（路由规则、跨域、鉴权白名单、过滤器顺序） |
 | `yolen-auth.yaml` | DEFAULT_GROUP | 认证服务专属（Redis、Dubbo 应用名、安全白名单 `/auth/login`） |
 | `yolen-system.yaml` | DEFAULT_GROUP | 系统服务专属（Dubbo 应用名、安全白名单） |
+| `yolen-ai.yaml` | DEFAULT_GROUP | AI 服务专属（大模型 API 地址/密钥/模型、Redis、安全白名单） |
 
 > Nacos 配置通过 `spring.config.import: optional:nacos:{dataId}` 引入。本地启动时 Nacos 为 optional，缺失不影响启动。
 
@@ -123,8 +128,10 @@ log/
 │   └── yolen-gateway.log
 ├── auth/
 │   └── yolen-auth.log
-└── system/
-    └── yolen-system.log
+├── system/
+│   └── yolen-system.log
+└── ai/
+    └── yolen-ai.log
 ```
 
 ## 💚 健康检查
@@ -136,6 +143,7 @@ Actuator 已默认开启，端点：`health` `info`（Gateway 额外开启 `gate
 | Gateway | `http://localhost:8080/actuator/health` |
 | Auth | `http://localhost:9001/actuator/health` |
 | System | `http://localhost:9002/actuator/health` |
+| AI | `http://localhost:9003/actuator/health` |
 
 ### 🩺 Druid SQL 监控面板
 
@@ -153,16 +161,17 @@ Actuator 已默认开启，端点：`health` `info`（Gateway 额外开启 `gate
 每个微服务有独立的 Dockerfile，无需 ARG 参数：
 
 ```bash
-# 构建三个微服务镜像
+# 构建四个微服务镜像
 docker build -t yolen-gateway:latest -f yolen-gateway/Dockerfile .
 docker build -t yolen-auth:latest    -f yolen-auth/Dockerfile    .
 docker build -t yolen-system:latest  -f yolen-system/Dockerfile  .
+docker build -t yolen-ai:latest      -f yolen-ai/Dockerfile      .
 ```
 
 ### Docker Compose 一键编排
 
 ```bash
-# 启动全部（Nacos + MySQL + Redis + 3 微服务）
+# 启动全部（Nacos + PostgreSQL + Redis + 4 微服务）
 docker-compose -f deploy/docker-compose.yml up -d
 
 # 查看状态
@@ -188,7 +197,7 @@ kubectl get svc -n yolen
 
 ## 🔄 GitLab CI/CD
 
-流水线定义在 `.gitlab-ci.yml`，6 个阶段，Docker 构建使用三个独立的 Dockerfile：
+流水线定义在 `.gitlab-ci.yml`，6 个阶段，Docker 构建使用四个独立的 Dockerfile：
 
 ```mermaid
 graph LR
@@ -203,7 +212,7 @@ graph LR
 |------|----------|------|
 | build-test | MR / main / develop | Maven 编译 + 单元测试 |
 | code-quality | MR / main（注释状态） | SonarQube 代码扫描 |
-| docker-image | main / develop | 构建 3 个镜像，main 分支打 latest |
+| docker-image | main / develop | 构建 4 个镜像，main 分支打 latest |
 | test-deploy | develop（自动） | 滚动更新测试环境 |
 | integration-test | develop（自动） | 健康检查验证 |
 | prod-deploy | main（手动触发） | 滚动更新生产环境 |
@@ -215,6 +224,7 @@ graph LR
 docker build -t registry/yolen-gateway:$TAG -f yolen-gateway/Dockerfile .
 docker build -t registry/yolen-auth:$TAG    -f yolen-auth/Dockerfile    .
 docker build -t registry/yolen-system:$TAG  -f yolen-system/Dockerfile  .
+docker build -t registry/yolen-ai:$TAG      -f yolen-ai/Dockerfile      .
 ```
 
 需要在 GitLab Settings → CI/CD → Variables 配置以下变量：

@@ -8,6 +8,7 @@ graph TB
     Gateway["🌐 Spring Cloud Gateway :8080<br/>JWT 鉴权 / 白名单 / CORS"]
     Auth["🔐 yolen-auth :9001<br/>登录认证 / Token 管理"]
     System["⚙️ yolen-system :9002<br/>菜单 / 角色 / 权限管理"]
+    AI["🤖 yolen-ai :9003<br/>AI 对话 / SSE 流式"]
     Nacos["📋 Nacos :8848<br/>注册中心 & 配置中心"]
     PostgreSQL[("🗄️ PostgreSQL<br/>yolen_cloud")]
     Redis[("⚡ Redis :6379<br/>缓存 / 分布式锁")]
@@ -15,19 +16,23 @@ graph TB
     Client -->|"HTTP 请求"| Gateway
     Gateway -->|"/auth/**"| Auth
     Gateway -->|"/system/**"| System
+    Gateway -->|"/ai/**"| AI
     Auth <-->|"Dubbo RPC"| System
     Auth --> PostgreSQL
     System --> PostgreSQL
+    AI --> PostgreSQL
     Auth --> Redis
     System --> Redis
+    AI --> Redis
     Gateway -.->|"服务发现"| Nacos
     Auth -.->|"服务发现"| Nacos
     System -.->|"服务发现"| Nacos
+    AI -.->|"服务发现"| Nacos
 ```
 
 ## 📦 模块职责
 
-### 模块总览（116 个 Java 类）
+### 模块总览（123 个 Java 类）
 
 | 模块 | 端口 | 文件数 | 职责 |
 |------|------|--------|------|
@@ -37,6 +42,7 @@ graph TB
 | **yolen-gateway** | 8080 | 7 | `AuthGlobalFilter`（JWT 鉴权）+ `AccessLogFilter`（访问日志）+ `XssFilter`（XSS 清洗）+ `GatewayProperties` 配置类 + 全局异常兜底 |
 | **yolen-auth** | 9001 | 8 | 登录/退出（`IAuthService`）+ 异步登录日志记录（`LoginLogAsyncService`）+ `AsyncConfig` 线程池配置 + Dubbo RPC 暴露 `UserRpcServiceImpl` |
 | **yolen-system** | 9002 | 39 | 菜单 CRUD、角色管理、用户角色分配、角色菜单分配、权限查询、登录日志查询；6 个 Service 接口 + 6 个 Impl + Dubbo RPC 暴露 `SysRoleRpcServiceImpl` |
+| **yolen-ai** | 9003 | 7 | AI 对话（SSE 流式调用大模型 API），`AiProperties` 配置类（兼容 OpenAI 格式），`ChatSessionService` 会话管理 |
 
 ## 🔧 技术选型
 
@@ -111,6 +117,31 @@ sequenceDiagram
         G->>S: 路由转发（携带 Header）
         S-->>C: 返回业务数据
     end
+```
+
+### 🤖 AI 对话
+
+```mermaid
+sequenceDiagram
+    participant C as 🖥️ 客户端
+    participant G as 🌐 Gateway
+    participant AI as 🤖 yolen-ai
+    participant LLM as 🧠 大模型 API
+    participant R as ⚡ Redis
+
+    C->>G: POST /ai/sessions
+    G->>AI: 创建会话
+    AI-->>C: {"sessionId": "xxx"}
+
+    C->>G: POST /ai/chat?sessionId=xxx&message=你好
+    Note over G: 白名单放行（无需鉴权）
+    G->>AI: 转发请求
+    AI->>AI: 组装消息历史
+    AI->>LLM: POST /chat/completions (SSE)
+    LLM-->>AI: 逐 Token 流式推送
+    AI-->>C: SSE 事件流（逐字推送）
+    Note over AI,R: 异步保存对话上下文
+    AI->>R: 缓存会话消息
 ```
 
 ## 🗃️ 数据模型
