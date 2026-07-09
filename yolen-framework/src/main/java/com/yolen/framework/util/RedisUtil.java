@@ -496,10 +496,9 @@ public class RedisUtil {
      * @param key   Redis Key
      * @param value 元素值
      * @param score 分数（用于排序）
-     * @return true=添加成功
      */
-    public Boolean zAdd(String key, String value, double score) {
-        return redisTemplate.opsForZSet().add(key, value, score);
+    public void zAdd(String key, String value, double score) {
+        redisTemplate.opsForZSet().add(key, value, score);
     }
 
     /**
@@ -507,10 +506,9 @@ public class RedisUtil {
      *
      * @param key    Redis Key
      * @param values 待移除元素
-     * @return 成功移除的个数
      */
-    public Long zRemove(String key, String... values) {
-        return redisTemplate.opsForZSet().remove(key, (Object[]) values);
+    public void zRemove(String key, String... values) {
+        redisTemplate.opsForZSet().remove(key, (Object[]) values);
     }
 
     /**

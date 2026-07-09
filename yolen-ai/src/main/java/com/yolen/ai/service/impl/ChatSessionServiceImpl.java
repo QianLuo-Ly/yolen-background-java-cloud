@@ -233,9 +233,7 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
             return new ArrayList<>();
         }
 
-        List<ChatMessage> messages = dbMessages.stream()
-                .map(m -> new ChatMessage(m.getRole(), m.getContent()))
-                .toList();
+        List<ChatMessage> messages = dbMessages.stream().map(m -> new ChatMessage(m.getRole(), m.getContent())).toList();
 
         saveSessionToRedis(sessionId, messages);
         return messages;

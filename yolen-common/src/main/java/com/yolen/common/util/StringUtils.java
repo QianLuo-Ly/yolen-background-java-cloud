@@ -42,6 +42,12 @@ public class StringUtils {
     /** 点号字符 */
     public static final char DOT = '.';
 
+    /** 冒号字符 */
+    public static final char COLON = ':';
+
+    /** 逗号字符 */
+    public static final char COMMA = ',';
+
     /** 中文正则表达式（匹配中文字符） */
     private static final Pattern CHINESE_PATTERN = Pattern.compile("[\\u4e00-\\u9fa5]");
 

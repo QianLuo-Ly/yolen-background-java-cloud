@@ -6,6 +6,7 @@ import com.yolen.ai.config.AiProperties;
 import com.yolen.ai.model.ChatMessage;
 import com.yolen.ai.service.IAiChatService;
 import com.yolen.ai.service.IChatSessionService;
+import com.yolen.common.util.StringUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.*;
@@ -74,7 +75,7 @@ public class AiChatServiceImpl implements IAiChatService {
             String requestBody = buildRequestBody(history);
 
             // 5. 提前插入空 AI 回复占位（流式增量保存起点，抗闪断）
-            sessionService.addMessage(sessionId, "assistant", "");
+            sessionService.addMessage(sessionId, "assistant", StringUtils.EMPTY);
 
             Request request = new Request.Builder()
                     .url(aiProperties.getBaseUrl() + "/v1/chat/completions")
@@ -227,10 +228,7 @@ public class AiChatServiceImpl implements IAiChatService {
      * 粗略估计 Token 数（中文≈2字/Token，英文≈4字/Token，取保守值 2）
      */
     private int estimateTokens(String text) {
-        if (text == null || text.isEmpty()) {
-            return 0;
-        }
-        return text.length() / 2;
+        return text == null || text.isEmpty() ? 0 : text.length() / 2;
     }
 
     /**
@@ -266,6 +264,7 @@ public class AiChatServiceImpl implements IAiChatService {
         try {
             emitter.send(SseEmitter.event().name("error").data(errorMsg));
         } catch (IOException ignored) {
+            log.warn("SSE 推送失败，errorMsg={}", errorMsg);
         }
         emitter.completeWithError(new IOException(errorMsg));
     }

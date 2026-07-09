@@ -1,6 +1,7 @@
 package com.yolen.framework.util;
 
 import com.yolen.common.util.JsonUtil;
+import com.yolen.common.util.StringUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.client.producer.SendCallback;
@@ -48,7 +49,7 @@ public class RocketMQUtil {
      * @return 发送结果
      */
     public SendResult syncSend(String topic, String tag, Object payload) {
-        String destination = topic + ":" + tag;
+        String destination = topic + StringUtils.COLON + tag;
         SendResult result = rocketMQTemplate.syncSend(destination, payload);
         log.debug("RocketMQ sync send → destination={}, msgId={}", destination, result.getMsgId());
         return result;
@@ -64,7 +65,7 @@ public class RocketMQUtil {
      * @return 发送结果
      */
     public SendResult syncSend(String topic, String tag, Object payload, String key) {
-        String destination = topic + ":" + tag;
+        String destination = topic + StringUtils.COLON + tag;
         Message<?> message = MessageBuilder.withPayload(payload)
                 .setHeader("KEYS", key)
                 .build();
@@ -96,7 +97,7 @@ public class RocketMQUtil {
      * @param callback 发送结果回调
      */
     public void asyncSend(String topic, String tag, Object payload, SendCallback callback) {
-        String destination = topic + ":" + tag;
+        String destination = topic + StringUtils.COLON + tag;
         rocketMQTemplate.asyncSend(destination, payload, callback);
         log.debug("RocketMQ async send → destination={}", destination);
     }
@@ -123,7 +124,7 @@ public class RocketMQUtil {
      * @param payload 消息体
      */
     public void sendOneWay(String topic, String tag, Object payload) {
-        String destination = topic + ":" + tag;
+        String destination = topic + StringUtils.COLON + tag;
         rocketMQTemplate.sendOneWay(destination, payload);
         log.debug("RocketMQ one-way send → destination={}", destination);
     }
@@ -155,7 +156,7 @@ public class RocketMQUtil {
      * @return 发送结果
      */
     public SendResult syncSendDelay(String topic, String tag, Object payload, int delaySeconds) {
-        String destination = topic + ":" + tag;
+        String destination = topic + StringUtils.COLON + tag;
         Message<?> message = MessageBuilder.withPayload(payload).build();
         SendResult result = rocketMQTemplate.syncSendDelayTimeSeconds(destination, message, delaySeconds);
         log.debug("RocketMQ delay send → destination={}, delay={}s, msgId={}", destination, delaySeconds, result.getMsgId());
@@ -189,7 +190,7 @@ public class RocketMQUtil {
      * @return 发送结果
      */
     public SendResult syncSendOrderly(String topic, String tag, Object payload, String hashKey) {
-        String destination = topic + ":" + tag;
+        String destination = topic + StringUtils.COLON + tag;
         SendResult result = rocketMQTemplate.syncSendOrderly(destination, payload, hashKey);
         log.debug("RocketMQ orderly send → destination={}, hashKey={}, msgId={}", destination, hashKey, result.getMsgId());
         return result;
@@ -223,11 +224,10 @@ public class RocketMQUtil {
      * @param <T>     泛型
      * @return 反序列化后的对象
      */
-    @SuppressWarnings("unchecked")
     public <T> T convert(Message<?> message, Class<T> clazz) {
         Object payload = message.getPayload();
         if (clazz.isInstance(payload)) {
-            return (T) payload;
+            return clazz.cast(payload);
         }
         if (payload instanceof String) {
             return JsonUtil.fromJson((String) payload, clazz);

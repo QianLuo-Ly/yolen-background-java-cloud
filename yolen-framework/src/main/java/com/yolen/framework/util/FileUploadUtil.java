@@ -1,6 +1,7 @@
 package com.yolen.framework.util;
 
 import com.yolen.common.util.DateUtils;
+import com.yolen.common.util.StringUtils;
 import com.yolen.framework.config.FileUploadProperties;
 import com.yolen.framework.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
@@ -182,7 +183,7 @@ public class FileUploadUtil {
     /** 获取文件扩展名（不含点号） */
     private String getFileExtension(String filename) {
         if (filename == null || !filename.contains(".")) {
-            return "";
+            return StringUtils.EMPTY;
         }
         return filename.substring(filename.lastIndexOf(".") + 1);
     }

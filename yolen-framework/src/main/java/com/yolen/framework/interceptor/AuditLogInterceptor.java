@@ -1,5 +1,6 @@
 package com.yolen.framework.interceptor;
 
+import com.yolen.common.util.StringUtils;
 import com.yolen.framework.entity.SysAuditLogEntity;
 import com.yolen.framework.mapper.SysAuditLogMapper;
 import com.yolen.common.util.DateUtils;
@@ -102,7 +103,7 @@ public class AuditLogInterceptor implements Interceptor {
             log.setOperation(ms.getSqlCommandType().name());
             log.setTableName(getTableName(ms));
             log.setSqlText(ms.getBoundSql(args[1]).getSql().replaceAll("\\s+", " "));
-            log.setParams(args[1] != null ? SensitiveMaskUtil.mask(args[1].toString()) : "");
+            log.setParams(args[1] != null ? SensitiveMaskUtil.mask(args[1].toString()) : StringUtils.EMPTY);
             log.setCostMs(cost);
             log.setOperator(RequestUtil.getCurrentUsername() != null
                     ? RequestUtil.getCurrentUsername() : DEFAULT_OPERATOR);
@@ -121,7 +122,7 @@ public class AuditLogInterceptor implements Interceptor {
      */
     private String getTableName(MappedStatement ms) {
         String id = ms.getId();
-        String className = id.substring(0, id.lastIndexOf("."));
+        String className = id.substring(0, id.lastIndexOf(StringUtils.DOT));
         return TABLE_NAME_CACHE.computeIfAbsent(className, cn -> {
             try {
                 return Class.forName(cn).getSimpleName();

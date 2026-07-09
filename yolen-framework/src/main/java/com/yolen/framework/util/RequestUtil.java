@@ -1,5 +1,6 @@
 package com.yolen.framework.util;
 
+import com.yolen.common.util.StringUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -44,7 +45,7 @@ public class RequestUtil {
     public static String getRequestUri() {
         HttpServletRequest request = getRequest();
         if (request == null) {
-            return "";
+            return StringUtils.EMPTY;
         }
         return request.getMethod() + " " + request.getRequestURI();
     }
@@ -57,7 +58,7 @@ public class RequestUtil {
     public static String getClientIp() {
         HttpServletRequest request = getRequest();
         if (request == null) {
-            return "";
+            return StringUtils.EMPTY;
         }
         String ip = request.getHeader(HEADER_FORWARDED_FOR);
         if (ip == null || ip.isEmpty() || UNKNOWN_IP.equalsIgnoreCase(ip)) {
@@ -76,7 +77,7 @@ public class RequestUtil {
      */
     public static String getUserAgent() {
         HttpServletRequest request = getRequest();
-        return request != null ? request.getHeader(HEADER_USER_AGENT) : "";
+        return request != null ? request.getHeader(HEADER_USER_AGENT) : StringUtils.EMPTY;
     }
 
     /**
