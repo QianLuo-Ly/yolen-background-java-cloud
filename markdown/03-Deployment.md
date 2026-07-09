@@ -33,10 +33,10 @@
 mvn clean package -T 1C -DskipTests
 
 # 产物位置
-yolen-gateway/target/yolen-gateway-1.3.0.jar
-yolen-auth/target/yolen-auth-1.3.0.jar
-yolen-system/target/yolen-system-1.3.0.jar
-yolen-ai/target/yolen-ai-1.3.0.jar
+yolen-gateway/target/yolen-gateway-1.3.1.jar
+yolen-auth/target/yolen-auth-1.3.1.jar
+yolen-system/target/yolen-system-1.3.1.jar
+yolen-ai/target/yolen-ai-1.3.1.jar
 ```
 
 ## ▶️ 启动服务
@@ -70,10 +70,10 @@ bash deploy/start.sh ai
 
 ```bash
 # 按顺序启动
-java -jar yolen-gateway/target/yolen-gateway-1.3.0.jar &
-java -jar yolen-auth/target/yolen-auth-1.3.0.jar &
-java -jar yolen-system/target/yolen-system-1.3.0.jar &
-java -jar yolen-ai/target/yolen-ai-1.3.0.jar &
+java -jar yolen-gateway/target/yolen-gateway-1.3.1.jar &
+java -jar yolen-auth/target/yolen-auth-1.3.1.jar &
+java -jar yolen-system/target/yolen-system-1.3.1.jar &
+java -jar yolen-ai/target/yolen-ai-1.3.1.jar &
 ```
 
 ### 🔨 方式四：Maven 插件（IDE 开发）
@@ -92,7 +92,7 @@ mvn spring-boot:run -pl yolen-ai
 java -Xms256m -Xmx512m \
      -XX:+UseG1GC \
      -Dfile.encoding=UTF-8 \
-     -jar yolen-auth-1.3.0.jar
+     -jar yolen-auth-1.3.1.jar
 ```
 
 ## ⚙️ 配置覆盖
@@ -106,7 +106,7 @@ java -Xms256m -Xmx512m \
 
 ### 📋 Nacos 配置管理
 
-`nacos-config/` 目录下有 4 个配置文件，需导入 Nacos 控制台：
+`nacos-config/` 目录下有 5 个配置文件，需导入 Nacos 控制台：
 
 | Data ID | Group | 用途 |
 |---------|-------|------|
@@ -140,7 +140,7 @@ Actuator 已默认开启，端点：`health` `info`（Gateway 额外开启 `gate
 
 | 服务 | 健康检查 |
 |------|----------|
-| Gateway | `http://localhost:8080/actuator/health` |
+| Gateway | `http://localhost:8081/actuator/health` |
 | Auth | `http://localhost:9001/actuator/health` |
 | System | `http://localhost:9002/actuator/health` |
 | AI | `http://localhost:9003/actuator/health` |

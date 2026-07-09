@@ -17,6 +17,14 @@ spring:
           max-active: 8
           max-idle: 8
           min-idle: 0
+  ai:
+    openai:
+      api-key: ${AI_API_KEY:}
+      base-url: ${AI_BASE_URL:https://api.deepseek.com}
+      chat:
+        options:
+          model: ${AI_MODEL:deepseek-v4-flash}
+          max-tokens: 2048
 
 # ========== 安全白名单 ==========
 security:
@@ -30,7 +38,7 @@ security:
 ai:
   base-url: ${AI_BASE_URL:https://api.deepseek.com}
   api-key: ${AI_API_KEY:}
-  model: ${AI_MODEL:deepseek-chat}
+  model: ${AI_MODEL:deepseek-v4-flash}
   max-tokens: 2048
   session-ttl: 86400
   # System Prompt — 修改后实时生效，无需重启

@@ -5,7 +5,7 @@
 ```mermaid
 graph TB
     Client["🖥️ Client<br/>Browser / App"]
-    Gateway["🌐 Spring Cloud Gateway :8080<br/>JWT 鉴权 / 白名单 / CORS"]
+    Gateway["🌐 Spring Cloud Gateway :8081<br/>JWT 鉴权 / 白名单 / CORS"]
     Auth["🔐 yolen-auth :9001<br/>登录认证 / Token 管理"]
     System["⚙️ yolen-system :9002<br/>菜单 / 角色 / 权限管理"]
     AI["🤖 yolen-ai :9003<br/>AI 对话 / SSE 流式"]
@@ -32,7 +32,7 @@ graph TB
 
 ## 📦 模块职责
 
-### 模块总览（129 个 Java 类）
+### 模块总览（134 个 Java 类）
 
 | 模块 | 端口 | 文件数 | 职责 |
 |------|------|--------|------|
@@ -42,7 +42,7 @@ graph TB
 | **yolen-gateway** | 8081 | 7 | `AuthGlobalFilter`（JWT 鉴权）+ `AccessLogFilter`（访问日志）+ `XssFilter`（XSS 清洗）+ `GatewayProperties` 配置类 + 全局异常兜底 |
 | **yolen-auth** | 9001 | 8 | 登录/退出（`IAuthService`）+ 异步登录日志记录（`LoginLogAsyncService`）+ `AsyncConfig` 线程池配置 + Dubbo RPC 暴露 `UserRpcServiceImpl` |
 | **yolen-system** | 9002 | 39 | 菜单 CRUD、角色管理、用户角色分配、角色菜单分配、权限查询、登录日志查询；6 个 Service 接口 + 6 个 Impl + Dubbo RPC 暴露 `SysRoleRpcServiceImpl` |
-| **yolen-ai** | 9003 | 13 | AI 对话（SSE 流式调用大模型 API），MyBatis-Plus IService 规范会话管理，Redis 缓存对话上下文，智能异步标题生成，DB+Redis 双存储策略 |
+| **yolen-ai** | 9003 | 18 | AI 对话（SSE 流式调用大模型 API），MyBatis-Plus IService 规范会话管理，Redis 缓存对话上下文，智能异步标题生成，DB+Redis 双存储策略 |
 
 ## 🔧 技术选型
 

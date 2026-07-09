@@ -47,7 +47,13 @@
             <artifactId>yolen-framework</artifactId>
         </dependency>
 
-        <!-- ===== 5. 工具库 ===== -->
+        <!-- ===== 5. Spring AI（OpenAI 兼容 API + function calling 自动编排） ===== -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-model-openai</artifactId>
+        </dependency>
+
+        <!-- ===== 6. 工具库 ===== -->
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>

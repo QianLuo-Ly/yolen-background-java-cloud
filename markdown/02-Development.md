@@ -6,8 +6,8 @@
 |------|------|
 | JDK | 17+ |
 | PostgreSQL | 17+ |
-| Redis | 7.x |
-| Nacos | 2.3.x |
+| Redis | 8.x |
+| Nacos | 3.2.x |
 | Maven | 3.9+ |
 
 ## 本地开发
@@ -20,7 +20,7 @@ docker-compose up -d nacos postgresql redis
 mvn clean compile -DskipTests
 
 # 3. 启动服务（需要 IDE 或命令行）
-#    yolen-gateway → :8080（依赖 Nacos）
+#    yolen-gateway → :8081（依赖 Nacos）
 #    yolen-auth   → :9001（依赖 PostgreSQL + Redis）
 #    yolen-system → :9002（依赖 PostgreSQL）
 #    yolen-ai     → :9003（依赖 PostgreSQL + Redis）
