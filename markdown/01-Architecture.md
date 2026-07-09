@@ -39,7 +39,7 @@ graph TB
 | **yolen-common** | — | 13 | 纯工具包（零框架依赖）：8 个工具类 + 3 个公共枚举 + 统一响应体（Result / PageResult） |
 | **yolen-framework** | — | 41 | 框架基础设施：12 个工具类 + 1 个高德工具类 + 9 个配置类（含 AmapProperties）+ 1 个框架层枚举 + 4 种业务异常 + 全局异常处理 + 权限注解/AOP + 3 个 MyBatis 拦截器 + 审计日志 + 启动 Banner + 文件上传控制器 + 数据脱敏 + JWT 过滤器 + Flyway 迁移脚本 |
 | **yolen-api** | — | 8 | Dubbo RPC 接口定义（`UserRpcService`、`SysRoleRpcService`、`SysUserRpcService`）+ DTO + VO |
-| **yolen-gateway** | 8080 | 7 | `AuthGlobalFilter`（JWT 鉴权）+ `AccessLogFilter`（访问日志）+ `XssFilter`（XSS 清洗）+ `GatewayProperties` 配置类 + 全局异常兜底 |
+| **yolen-gateway** | 8081 | 7 | `AuthGlobalFilter`（JWT 鉴权）+ `AccessLogFilter`（访问日志）+ `XssFilter`（XSS 清洗）+ `GatewayProperties` 配置类 + 全局异常兜底 |
 | **yolen-auth** | 9001 | 8 | 登录/退出（`IAuthService`）+ 异步登录日志记录（`LoginLogAsyncService`）+ `AsyncConfig` 线程池配置 + Dubbo RPC 暴露 `UserRpcServiceImpl` |
 | **yolen-system** | 9002 | 39 | 菜单 CRUD、角色管理、用户角色分配、角色菜单分配、权限查询、登录日志查询；6 个 Service 接口 + 6 个 Impl + Dubbo RPC 暴露 `SysRoleRpcServiceImpl` |
 | **yolen-ai** | 9003 | 13 | AI 对话（SSE 流式调用大模型 API），MyBatis-Plus IService 规范会话管理，Redis 缓存对话上下文，智能异步标题生成，DB+Redis 双存储策略 |

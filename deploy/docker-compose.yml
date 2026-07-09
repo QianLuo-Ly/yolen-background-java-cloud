@@ -10,7 +10,7 @@ services:
   # 🧭 Nacos 注册 & 配置中心
   # ==========================================
   nacos:
-    image: nacos/nacos-server:v2.3.2
+    image: nacos/nacos-server:v3.2.2
     container_name: yolen-nacos
     restart: unless-stopped
     ports:
@@ -81,7 +81,7 @@ services:
       - yolen-net
 
   # ==========================================
-  # 🌐 Gateway 网关 (:8080)
+  # 🌐 Gateway 网关 (:8081)
   # ==========================================
   yolen-gateway:
     build:
@@ -90,9 +90,9 @@ services:
     container_name: yolen-gateway
     restart: unless-stopped
     ports:
-      - "8080:8080"
+      - "8081:8081"
     environment:
-      SERVER_PORT: "8080"
+      SERVER_PORT: "8081"
       SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR: nacos:8848
       SPRING_CLOUD_NACOS_CONFIG_SERVER-ADDR: nacos:8848
       JWT_SECRET: ${JWT_SECRET:-YoLen2024SecretKeyForJwtTokenGenerationMustBeLongEnough}
@@ -101,7 +101,7 @@ services:
       nacos:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/actuator/health"]
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8081/actuator/health"]
       interval: 30s
       timeout: 10s
       retries: 3

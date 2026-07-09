@@ -156,7 +156,7 @@ integration-test:
   script:
     - |
       echo "🔍 健康检查..."
-      curl -f http://yolen-gateway.yolen-test:8080/actuator/health || exit 1
+      curl -f http://yolen-gateway.yolen-test:8081/actuator/health || exit 1
       curl -f http://yolen-auth.yolen-test:9001/actuator/health || exit 1
       curl -f http://yolen-system.yolen-test:9002/actuator/health || exit 1
       echo "✅ 所有服务健康检查通过"
