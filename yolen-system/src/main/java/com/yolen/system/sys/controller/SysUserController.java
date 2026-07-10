@@ -6,6 +6,8 @@ import com.yolen.api.vo.SysUserRpcVO;
 import com.yolen.common.response.PageResult;
 import com.yolen.common.response.Result;
 import com.yolen.framework.util.ExcelUtils;
+import com.yolen.system.sys.dto.SysUserProfileDTO;
+import com.yolen.system.sys.dto.SysUserRegisterDTO;
 import com.yolen.system.sys.service.ISysUserService;
 import com.yolen.system.sys.vo.SysUserExportVO;
 import io.swagger.v3.oas.annotations.Operation;
@@ -101,6 +103,30 @@ public class SysUserController {
     }
 
     // ==================== 用户业务 ====================
+
+    /**
+     * 用户注册（公开接口，注册成功默认普通用户）
+     * @param dto 注册参数
+     * @return 操作结果
+     */
+    @PostMapping("/register")
+    @Operation(summary = "用户注册")
+    public Result<Void> register(@Valid @RequestBody SysUserRegisterDTO dto) {
+        sysUserService.register(dto);
+        return Result.ok();
+    }
+
+    /**
+     * 个人中心：更新当前登录用户的个人信息
+     * @param dto 个人中心更新参数
+     * @return 操作结果
+     */
+    @PutMapping("/profile")
+    @Operation(summary = "个人中心-更新个人信息")
+    public Result<Void> updateProfile(@Valid @RequestBody SysUserProfileDTO dto) {
+        sysUserService.updateProfile(dto);
+        return Result.ok();
+    }
 
     /**
      * 为用户分配角色

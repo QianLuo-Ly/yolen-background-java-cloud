@@ -6,11 +6,15 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yolen.api.dto.SysUserAddRpcDTO;
 import com.yolen.api.dto.SysUserUpdateRpcDTO;
 import com.yolen.api.vo.SysUserRpcVO;
+import com.yolen.common.enums.UserStatusEnum;
 import com.yolen.framework.exception.BadRequestException;
 import com.yolen.common.response.PageResult;
 import com.yolen.common.util.BCryptUtil;
 import com.yolen.framework.util.BeanConvertUtil;
+import com.yolen.framework.util.RequestUtil;
 import com.yolen.common.util.StringUtils;
+import com.yolen.system.sys.dto.SysUserProfileDTO;
+import com.yolen.system.sys.dto.SysUserRegisterDTO;
 import com.yolen.system.sys.entity.SysMenuEntity;
 import com.yolen.system.sys.entity.SysRoleEntity;
 import com.yolen.system.sys.entity.SysRoleMenuEntity;
@@ -43,6 +47,9 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity> implements ISysUserService {
+
+    /** 普通用户角色ID（注册默认分配） */
+    private static final long DEFAULT_ROLE_ID = 4L;
 
     /** 用户角色 Mapper */
     private final SysUserRoleMapper sysUserRoleMapper;
@@ -137,6 +144,61 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
     }
 
     // ==================== 用户业务 ====================
+
+    /**
+     * 个人中心：更新当前登录用户的个人信息（昵称、手机、邮箱、密码）
+     * @param dto 个人中心更新参数
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateProfile(SysUserProfileDTO dto) {
+        String currentUserId = RequestUtil.getCurrentUserId();
+        if (currentUserId == null) {
+            throw new BadRequestException("未获取到当前用户信息");
+        }
+        SysUserEntity entity = this.getById(Long.valueOf(currentUserId));
+        if (entity == null) {
+            throw new BadRequestException("用户不存在");
+        }
+        // 只更新允许修改的字段
+        if (StringUtils.isNotBlank(dto.getNickname())) {
+            entity.setNickname(dto.getNickname());
+        }
+        if (dto.getPhone() != null) {
+            entity.setPhone(dto.getPhone());
+        }
+        if (dto.getEmail() != null) {
+            entity.setEmail(dto.getEmail());
+        }
+        if (StringUtils.isNotBlank(dto.getPassword())) {
+            entity.setPassword(BCryptUtil.encode(dto.getPassword()));
+        }
+        this.updateById(entity);
+    }
+
+    /**
+     * 用户注册：创建用户（默认启用）+ 自动分配普通用户角色
+     * @param dto 注册参数
+     */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void register(SysUserRegisterDTO dto) {
+        // 用户名唯一性校验
+        if (this.count(new LambdaQueryWrapper<SysUserEntity>()
+                .eq(SysUserEntity::getUsername, dto.getUsername())) > 0) {
+            throw new BadRequestException("用户名已存在");
+        }
+        SysUserEntity entity = new SysUserEntity();
+        entity.setUsername(dto.getUsername());
+        entity.setPassword(BCryptUtil.encode(dto.getPassword()));
+        entity.setStatus(UserStatusEnum.ENABLED);
+        this.save(entity);
+        // 自动分配普通用户角色
+        SysUserRoleEntity userRole = new SysUserRoleEntity();
+        userRole.setUserId(entity.getId());
+        userRole.setRoleId(DEFAULT_ROLE_ID);
+        sysUserRoleMapper.insert(userRole);
+    }
 
     /**
      * 为用户分配角色，先全量删除再批量插入（原子性）

@@ -51,8 +51,8 @@ public class SysDictDataController {
     @PreAuthorize("hasAuthority('sys:dict:data')")
     @Operation(summary = "分页查询字典数据")
     public Result<PageResult<SysDictDataVO>> page(@RequestParam(required = false) String dictType,
-                                                   @RequestParam(defaultValue = "1") int current,
-                                                   @RequestParam(defaultValue = "10") int size) {
+                                                  @RequestParam(defaultValue = "1") int current,
+                                                  @RequestParam(defaultValue = "10") int size) {
         return Result.ok(sysDictDataService.pageDictData(dictType, current, size));
     }
 

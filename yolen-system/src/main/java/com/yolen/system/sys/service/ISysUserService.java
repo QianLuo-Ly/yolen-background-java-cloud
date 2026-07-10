@@ -5,6 +5,8 @@ import com.yolen.api.dto.SysUserAddRpcDTO;
 import com.yolen.api.dto.SysUserUpdateRpcDTO;
 import com.yolen.api.vo.SysUserRpcVO;
 import com.yolen.common.response.PageResult;
+import com.yolen.system.sys.dto.SysUserProfileDTO;
+import com.yolen.system.sys.dto.SysUserRegisterDTO;
 import com.yolen.system.sys.entity.SysUserEntity;
 import com.yolen.system.sys.vo.SysUserExportVO;
 
@@ -36,6 +38,12 @@ public interface ISysUserService extends IService<SysUserEntity> {
     void deleteUser(Long id);
 
     // ==================== 用户业务 ====================
+
+    /** 个人中心：更新当前登录用户的个人信息 */
+    void updateProfile(SysUserProfileDTO dto);
+
+    /** 用户注册（自动分配普通用户角色） */
+    void register(SysUserRegisterDTO dto);
 
     /**
      * 为用户分配角色，先全量删除再批量插入（原子性）

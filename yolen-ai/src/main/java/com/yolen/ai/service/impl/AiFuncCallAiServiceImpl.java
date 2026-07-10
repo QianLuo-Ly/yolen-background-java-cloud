@@ -44,8 +44,8 @@ public class AiFuncCallAiServiceImpl implements IAiFuncCallService {
             String reply = chatClient.prompt()
                     .user(message)                      // 用户提问
                     .tools(systemTools)                 // 注入工具（@Tool 注解自动解析）
-                    .call()                              // 非流式调用
-                    .content();                          // 获取最终回复文本
+                    .call()                             // 非流式调用
+                    .content();                         // 获取最终回复文本
 
             log.info("Spring AI 演示完成，耗时={}ms", System.currentTimeMillis() - start);
 

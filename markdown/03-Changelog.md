@@ -4,6 +4,11 @@
 
 ## v1.3.2 `2026-07-10`
 
+- 🗃️ Flyway 迁移脚本整合：10 个碎片脚本（V1.0.0~V1.0.9）合并为单一 `V2.0.0__baseline.sql`，baseline-version 调整为 0
+- 👥 种子数据完善：3 个测试用户（admin / ops / tourist）对应 3 个角色（超级管理员/运营管理员/游客）
+- 🗄️ 新增字典表结构（sys_dict + sys_dict_data）+ 10 个字典类型 + 31 条字典数据种子
+- 📝 架构/部署文档同步更新：ER 图补字典表、种子数据描述对齐
+
 - 📝 全量注释规范治理：7 个模块 134+ 个 Java 文件逐一审查，补齐缺失方法 Javadoc
 - 🧹 Javadoc 三段式规范化：描述与 @param/@return/@throws 之间不留空行（framework 模块批量修复 75 处）
 - 📋 新增 javadoc-spec Skill：类头注释、方法注释、字段注释、行内注释等 7 大类规范沉淀

@@ -29,3 +29,4 @@ security:
     - /webjars/**
     - /changelog
     - /ops/server-info
+    - /user/register

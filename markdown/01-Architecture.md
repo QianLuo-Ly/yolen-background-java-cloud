@@ -165,7 +165,7 @@ sequenceDiagram
 
 > 数据库变更由 Flyway 管理，迁移脚本位于 `yolen-framework/src/main/resources/db/migration/`，启动时自动执行。
 
-所有表统一在 **yolen_cloud** 单库下：`sys_user`（用户，admin/admin123 管理员）+ `sys_audit_log`（审计）+ `sys_menu`（20 条菜单树）+ `sys_role`（admin 角色）+ `sys_user_role` + `sys_role_menu` + `sys_login_log`（登录日志）+ `ai_session`（AI 对话会话）+ `ai_message`（AI 对话消息）
+所有表统一在 **yolen_cloud** 单库下：`sys_user`（3 个种子用户：admin / ops / tourist）+ `sys_audit_log`（审计）+ `sys_menu`（22 条菜单树）+ `sys_role`（3 个角色：超级管理员/运营管理员/游客）+ `sys_user_role` + `sys_role_menu` + `sys_login_log`（登录日志）+ `sys_dict`（10 个字典类型）+ `sys_dict_data`（31 条字典数据）+ `ai_session`（AI 对话会话）+ `ai_message`（AI 对话消息）
 
 ### 系统权限域
 
@@ -215,6 +215,21 @@ erDiagram
         bigint id PK
         bigint role_id FK
         bigint menu_id FK
+    }
+
+    sys_dict {
+        bigint id PK "自增主键"
+        varchar dict_name "字典名称"
+        varchar dict_type "字典类型编码"
+        int status "状态(0启用1禁用)"
+    }
+
+    sys_dict_data {
+        bigint id PK "自增主键"
+        varchar dict_type FK "字典类型编码"
+        varchar label "字典标签"
+        varchar value "字典值"
+        int sort "排序"
     }
 
     sys_login_log {
