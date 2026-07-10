@@ -20,4 +20,4 @@ security:
 
 # ========== 高德地图（逆地理编码） ==========
 amap:
-  key: e018b40852d51f710d9fc6d94a996c83
+  key: ${AMAP_KEY}
