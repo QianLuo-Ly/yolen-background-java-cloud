@@ -24,6 +24,11 @@
 - 🔓 安全白名单 + 网关白名单放行 /file/download/**，头像图片无需登录即可访问
 - 📝 架构文档同步更新：ER 图补 avatar 字段、架构图补 /file/** 路由、模块表计数更新
 
+- 🔍 集成 Elasticsearch 9.4.3：官方 Java API Client（elasticsearch-java），支持索引管理、文档 CRUD、全文搜索、批量操作
+- 🛠️ 新增 ElasticsearchUtil 工具类：封装常用 ES 操作，构造器注入，与 RocketMQUtil 风格一致
+- ⚙️ ElasticsearchConfig 配置类：支持 Basic Auth 认证，启动时自动检测连接状态并打印日志
+- 🩺 RocketMQConfig 连接检测：启动时 TCP 探测 NameServer，控制台打印连接状态
+
 ## v1.3.1 `2026-07-09`
 
 - 🏗️ Nacos 升级至 3.2.2，Docker 镜像版本同步更新

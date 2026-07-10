@@ -8,6 +8,7 @@
 - **Nacos** 注册中心 & 配置中心 · **Spring Cloud Gateway** 网关
 - **Dubbo 3.3** RPC 通信 · **MyBatis-Plus 3.5** ORM
 - **Redis + Redisson** 缓存 & 分布式锁 · **JWT** 无状态认证
+- **RocketMQ** 消息队列 · **Elasticsearch 9.4** 全文搜索引擎
 - **SpringDoc** 接口文档 · **Hutool** 工具库
 
 ## 🧩 模块结构
@@ -41,7 +42,7 @@ graph LR
 ## 🚀 快速启动
 
 ```bash
-# 1. 启动 Nacos（8848）、PostgreSQL（5432）、Redis（6379）
+# 1. 启动 Nacos（8848）、PostgreSQL（5432）、Redis（6379）、RocketMQ（9876）、Elasticsearch（9200）
 # 2. 启动各微服务（Flyway 自动建表+初始化种子数据）
 # 3. 一键启动全部微服务
 bash deploy/start.sh
@@ -49,7 +50,7 @@ bash deploy/start.sh
 
 ## ✨ 核心特性
 
-- ✅ 143 个 Java 类 · 7 模块 · 20+ 工具类 · 4 种业务异常 · 8 个 Service 接口
+- ✅ 146 个 Java 类 · 7 模块 · 20+ 工具类 · 4 种业务异常 · 8 个 Service 接口
 - ✅ 统一响应体 [`Result<T>`](yolen-common/src/main/java/com/yolen/common/core/response/Result.java) + `PageResult<T>` + 全局异常拦截
 - ✅ JWT 无状态认证 + 网关层 Bearer Token 校验 + 用户 ID 透传 + 白名单放行
 - ✅ `@RequirePermission` 注解 + AOP 切面实现方法级权限控制
@@ -58,6 +59,7 @@ bash deploy/start.sh
 - ✅ Redis（Lettuce 连接池）+ Redisson 分布式锁 + CacheProperties 统一 Key 前缀
 - ✅ 20+ 工具类：加密/JSON/HTTP/文件/二维码/雪花ID/树形/Bean转换/日期/IP/字符串/高德逆地理编码等
 - ✅ 数据库 Flyway 自动迁移（Flyway 管理建表 + admin 管理员 + 20 条菜单树 + 角色种子数据）
+- ✅ RocketMQ 消息队列（启动时自动检测 NameServer 连接状态）+ Elasticsearch 全文搜索（启动时自动检测连接状态）
 - ✅ Docker / Docker Compose / K8s / GitLab CI/CD 全套部署方案
 
 ## 📚 接口文档

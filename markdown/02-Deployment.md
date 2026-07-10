@@ -7,9 +7,12 @@
 1. **初始化数据库**：应用启动时 Flyway 自动执行 `db/migration/` 下的迁移脚本（建 `yolen_cloud` 库 + 建表 + 种子数据：3 个用户 + 3 个角色 + 22 条菜单 + 字典数据）
 2. **启动 Nacos**：`127.0.0.1:8848`（服务注册 & 配置中心）
 3. **启动 Redis**：`127.0.0.1:6379`（缓存 & 分布式锁，默认无密码）
+4. **启动 RocketMQ**：`127.0.0.1:9876`（NameServer，消息队列，未启动不影响服务启动，仅控制台打印连接失败）
+5. **启动 Elasticsearch**：`127.0.0.1:9200`（全文搜索引擎，未启动不影响服务启动，仅控制台打印连接失败）
 
 > 默认 PostgreSQL 密码 `yolen888`，Redis 无密码。可通过环境变量 `PG_PASSWORD` / `REDIS_PASSWORD` 覆盖。
 > 高德地图 API Key 通过 `AMAP_KEY` 传入（可选，不影响启动），用于登录日志逆地理编码。
+> RocketMQ NameServer 地址通过 `ROCKETMQ_NAMESRV` 覆盖，ES 地址通过 `ES_HOST` / `ES_PORT` / `ES_USERNAME` / `ES_PASSWORD` 覆盖。
 
 ## 📋 前置依赖
 
@@ -20,6 +23,8 @@
 | Nacos | `127.0.0.1:8848` | 服务注册 & 配置中心 |
 | PostgreSQL | `127.0.0.1:5432` | 业务数据库 |
 | Redis | `127.0.0.1:6379` | 缓存 & 分布式锁 |
+| RocketMQ | `127.0.0.1:9876` | 消息队列（NameServer） |
+| Elasticsearch | `127.0.0.1:9200` | 全文搜索引擎 |
 
 ## 🗄️ 数据库初始化
 
@@ -98,7 +103,7 @@ mvn spring-boot:run -pl yolen-ai
 2. 左侧选中服务启动类（如 `SystemApplication`）
 3. 在 `Environment variables` 输入框中填写环境变量：
    ```
-   PG_USER=postgres;PG_PASSWORD=yolen888;PG_HOST=127.0.0.1;PG_PORT=5432;PG_DB=yolen_cloud
+   PG_USER=postgres;PG_PASSWORD=yolen888;PG_HOST=127.0.0.1;PG_PORT=5432;PG_DB=yolen_cloud;ROCKETMQ_NAMESRV=127.0.0.1:9876;ES_HOST=127.0.0.1;ES_PORT=9200
    ```
 4. 点击 `Apply` → `OK` 保存
 
@@ -128,7 +133,7 @@ java -Xms256m -Xmx512m \
 
 | Data ID | Group | 用途 |
 |---------|-------|------|
-| `yolen-common.yaml` | DEFAULT_GROUP | 全服务共享配置（数据库、Druid、MyBatis-Plus、JWT、BCrypt、Dubbo、API 文档等） |
+| `yolen-common.yaml` | DEFAULT_GROUP | 全服务共享配置（数据库、Druid、MyBatis-Plus、JWT、BCrypt、Dubbo、RocketMQ、Elasticsearch、API 文档等） |
 | `yolen-gateway.yaml` | DEFAULT_GROUP | 网关专属（路由规则、跨域、鉴权白名单、过滤器顺序） |
 | `yolen-auth.yaml` | DEFAULT_GROUP | 认证服务专属（Redis、Dubbo 应用名、安全白名单 `/auth/login`） |
 | `yolen-system.yaml` | DEFAULT_GROUP | 系统服务专属（Dubbo 应用名、安全白名单） |

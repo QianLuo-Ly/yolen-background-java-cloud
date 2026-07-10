@@ -20,6 +20,8 @@ graph TB
         Nacos["📋 Nacos :8848<br/>注册中心 / 配置中心"]
         PostgreSQL[("🗄️ PostgreSQL<br/>yolen_cloud")]
         Redis[("⚡ Redis :6379<br/>缓存 / 分布式锁")]
+        MQ["📨 RocketMQ :9876<br/>NameServer / 消息队列"]
+        ES[("🔍 Elasticsearch :9200<br/>全文搜索引擎")]
     end
 
     Client -->|"HTTP"| Gateway
@@ -37,6 +39,12 @@ graph TB
     System --> Redis
     AI --> Redis
 
+    Auth --> ES
+    System --> ES
+
+    Auth --> MQ
+    System --> MQ
+
     Gateway -.-> Nacos
     Auth -.-> Nacos
     System -.-> Nacos
@@ -45,12 +53,12 @@ graph TB
 
 ## 📦 模块职责
 
-### 模块总览（144 个 Java 类）
+### 模块总览（146 个 Java 类）
 
 | 模块 | 端口 | 文件数 | 职责 |
 |------|------|--------|------|
 | **yolen-common** | — | 13 | 纯工具包（零框架依赖）：8 个工具类 + 3 个公共枚举 + 统一响应体（Result / PageResult） |
-| **yolen-framework** | — | 41 | 框架基础设施：12 个工具类 + 1 个高德工具类 + 9 个配置类（含 AmapProperties / WebMvcConfig）+ 1 个框架层枚举 + 4 种业务异常 + 全局异常处理 + 权限注解/AOP + 3 个 MyBatis 拦截器 + 审计日志 + 启动 Banner + 文件上传控制器 + 静态资源映射 + 数据脱敏 + JWT 过滤器 + Flyway 迁移脚本 |
+| **yolen-framework** | — | 43 | 框架基础设施：13 个工具类 + 1 个高德工具类 + 10 个配置类（含 AmapProperties / WebMvcConfig / ElasticsearchConfig / RocketMQConfig）+ 1 个框架层枚举 + 4 种业务异常 + 全局异常处理 + 权限注解/AOP + 3 个 MyBatis 拦截器 + 审计日志 + 启动 Banner + 文件上传控制器 + 静态资源映射 + 数据脱敏 + JWT 过滤器 + Flyway 迁移脚本 |
 | **yolen-api** | — | 8 | Dubbo RPC 接口定义（`UserRpcService`、`SysRoleRpcService`、`SysUserRpcService`）+ DTO + VO |
 | **yolen-gateway** | 8081 | 7 | `AuthGlobalFilter`（JWT 鉴权）+ `AccessLogFilter`（访问日志）+ `XssFilter`（XSS 清洗）+ `GatewayProperties` 配置类 + 全局异常兜底 |
 | **yolen-auth** | 9001 | 8 | 登录/退出（`IAuthService`）+ 异步登录日志记录（`LoginLogAsyncService`）+ `AsyncConfig` 线程池配置 + Dubbo RPC 暴露 `UserRpcServiceImpl` |
@@ -73,6 +81,7 @@ graph TB
 | 接口文档 | Knife4j (SpringDoc) | 2.8.17 | OpenAPI 文档 |
 | HTTP 客户端 | OkHttp | 4.12.0 | HTTP 调用 |
 | 消息队列 | RocketMQ | 2.3.6 | 分布式消息 |
+| 搜索引擎 | Elasticsearch | 9.4.3 | 全文搜索 + 日志分析 |
 | 工具库 | Hutool | 5.8.44 | JSON/文件/加密/二维码等 |
 
 ## 🔗 调用链路
@@ -276,7 +285,7 @@ erDiagram
 
 三层配置体系，公共项集中管理，各服务只保留独有内容：
 
-- 🔹 **`application-common.yml` / `yolen-common.yaml`（公共层，位于 yolen-framework）**：数据库连接、MyBatis-Plus、Druid、JWT、BCrypt、Dubbo 注册、API 文档等
+- 🔹 **`application-common.yml` / `yolen-common.yaml`（公共层，位于 yolen-framework）**：数据库连接、MyBatis-Plus、Druid、JWT、BCrypt、Dubbo 注册、RocketMQ、Elasticsearch、API 文档等
 - 🔸 **`application.yml` / 服务专属 Nacos 配置**：端口、日志路径、Redis、Dubbo 应用名、安全白名单等服务独有内容
 - 🟢 **`@ConfigurationProperties`（yolen-framework）**：`JwtProperties`、`CacheProperties`、`FileUploadProperties`、`AuditProperties`、`SlowSqlProperties`、`BCryptProperties`、`SecurityProperties`、`GatewayProperties`
 

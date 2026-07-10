@@ -109,6 +109,14 @@ rocketmq:
     send-message-timeout: 3000
     retry-times-when-send-failed: 2
 
+# ========== Elasticsearch 搜索引擎 ==========
+elasticsearch:
+  host: ${ES_HOST:127.0.0.1}
+  port: ${ES_PORT:9200}
+  scheme: ${ES_SCHEME:http}
+  username: ${ES_USERNAME:}
+  password: ${ES_PASSWORD:}
+
 # ========== SpringDoc API 文档 ==========
 springdoc:
   swagger-ui:
@@ -184,3 +192,5 @@ logging:
     org.apache.dubbo: ERROR
     org.apache.catalina: WARN
     io.micrometer: ERROR
+    co.elastic.clients: WARN
+    org.elasticsearch: WARN
