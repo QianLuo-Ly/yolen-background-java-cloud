@@ -4,20 +4,6 @@
 # 存放认证服务的数据源、Redis、JWT 等运行时可变配置
 # ============================================
 
-# ========== Redis 缓存 ==========
-spring:
-  data:
-    redis:
-      host: ${REDIS_HOST:127.0.0.1}
-      port: ${REDIS_PORT:6379}
-      # password: ${REDIS_PASSWORD:}  # 如果 Redis 有密码请取消注释并设置环境变量
-      timeout: 3000ms
-      lettuce:
-        pool:
-          max-active: 8
-          max-idle: 8
-          min-idle: 0
-
 # ========== Dubbo 应用名 ==========
 dubbo:
   application:

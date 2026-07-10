@@ -4,19 +4,8 @@
 # 存放 AI 服务的大模型 API 配置
 # ============================================
 
-# ========== Redis 缓存（存对话上下文） ==========
+# ========== Spring AI 配置 ==========
 spring:
-  data:
-    redis:
-      host: ${REDIS_HOST:127.0.0.1}
-      port: ${REDIS_PORT:6379}
-      # password: ${REDIS_PASSWORD:}
-      timeout: 3000ms
-      lettuce:
-        pool:
-          max-active: 8
-          max-idle: 8
-          min-idle: 0
   ai:
     openai:
       api-key: ${AI_API_KEY:}

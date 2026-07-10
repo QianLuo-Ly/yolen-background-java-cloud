@@ -7,16 +7,6 @@ spring:
     import: classpath:application-common.yml,optional:nacos:yolen-ai.yaml
   application:
     name: yolen-ai
-  data:
-    redis:
-      host: ${REDIS_HOST:127.0.0.1}
-      port: ${REDIS_PORT:6379}
-      timeout: 3000ms
-      lettuce:
-        pool:
-          max-active: 8
-          max-idle: 8
-          min-idle: 0
   # Spring AI：自动处理 function calling 与 tool_calls 循环
   ai:
     openai:

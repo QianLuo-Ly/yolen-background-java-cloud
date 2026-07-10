@@ -7,16 +7,6 @@ spring:
     import: classpath:application-common.yml,optional:nacos:yolen-auth.yaml
   application:
     name: yolen-auth
-  data:
-    redis:
-      host: ${REDIS_HOST:127.0.0.1}
-      port: ${REDIS_PORT:6379}
-      timeout: 3000ms
-      lettuce:
-        pool:
-          max-active: 8
-          max-idle: 8
-          min-idle: 0
 
 server:
   port: 9001
