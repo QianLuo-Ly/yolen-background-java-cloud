@@ -1,4 +1,4 @@
-# 🚢 03-Deployment — 运维部署
+# 🚢 02-Deployment — 运维部署
 
 ## ⚠️ 启动前必备
 
@@ -85,6 +85,18 @@ mvn spring-boot:run -pl yolen-auth
 mvn spring-boot:run -pl yolen-system
 mvn spring-boot:run -pl yolen-ai
 ```
+
+### 💻 方式五：IDEA 运行配置（推荐本地调试）
+
+1. 打开 `Run/Debug Configurations`（顶部工具栏 → 下拉框 → `Edit Configurations...`）
+2. 左侧选中服务启动类（如 `SystemApplication`）
+3. 在 `Environment variables` 输入框中填写环境变量：
+   ```
+   PG_USER=postgres;PG_PASSWORD=yolen888;PG_HOST=127.0.0.1;PG_PORT=5432;PG_DB=yolen_cloud
+   ```
+4. 点击 `Apply` → `OK` 保存
+
+> 默认 PostgreSQL 密码为 `yolen888`，可通过 `PG_PASSWORD` 环境变量覆盖。默认 Redis 无密码。
 
 ## 🔧 JVM 参数建议
 
@@ -256,7 +268,6 @@ jstat -gc <pid> 1000
 ## 📚 文档导航
 
 - [🏛️ 架构设计](./01-Architecture.md)
-- [💻 开发指南](./02-Development.md)
-- [🚢 运维部署](./03-Deployment.md)
-- [📋 更新日志](./04-Changelog.md)
+- [🚢 运维部署](./02-Deployment.md)
+- [📋 更新日志](./03-Changelog.md)
 - [🏠 返回首页](../README.md)

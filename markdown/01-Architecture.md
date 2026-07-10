@@ -5,29 +5,41 @@
 ```mermaid
 graph TB
     Client["🖥️ Client<br/>Browser / App"]
-    Gateway["🌐 Spring Cloud Gateway :8081<br/>JWT 鉴权 / 白名单 / CORS"]
-    Auth["🔐 yolen-auth :9001<br/>登录认证 / Token 管理"]
-    System["⚙️ yolen-system :9002<br/>菜单 / 角色 / 权限管理"]
-    AI["🤖 yolen-ai :9003<br/>AI 对话 / SSE 流式"]
-    Nacos["📋 Nacos :8848<br/>注册中心 & 配置中心"]
-    PostgreSQL[("🗄️ PostgreSQL<br/>yolen_cloud")]
-    Redis[("⚡ Redis :6379<br/>缓存 / 分布式锁")]
 
-    Client -->|"HTTP 请求"| Gateway
+    subgraph GW["网关层"]
+        Gateway["🌐 Gateway :8081<br/>JWT 鉴权 / 白名单 / CORS"]
+    end
+
+    subgraph SVC["服务层"]
+        Auth["🔐 yolen-auth :9001<br/>登录认证 / Token 管理"]
+        System["⚙️ yolen-system :9002<br/>菜单 / 角色 / 权限"]
+        AI["🤖 yolen-ai :9003<br/>AI 对话 / SSE 流式"]
+    end
+
+    subgraph INFRA["基础设施层"]
+        Nacos["📋 Nacos :8848<br/>注册中心 / 配置中心"]
+        PostgreSQL[("🗄️ PostgreSQL<br/>yolen_cloud")]
+        Redis[("⚡ Redis :6379<br/>缓存 / 分布式锁")]
+    end
+
+    Client -->|"HTTP"| Gateway
     Gateway -->|"/auth/**"| Auth
     Gateway -->|"/system/**"| System
     Gateway -->|"/ai/**"| AI
     Auth <-->|"Dubbo RPC"| System
+
     Auth --> PostgreSQL
     System --> PostgreSQL
     AI --> PostgreSQL
+
     Auth --> Redis
     System --> Redis
     AI --> Redis
-    Gateway -.->|"服务发现"| Nacos
-    Auth -.->|"服务发现"| Nacos
-    System -.->|"服务发现"| Nacos
-    AI -.->|"服务发现"| Nacos
+
+    Gateway -.-> Nacos
+    Auth -.-> Nacos
+    System -.-> Nacos
+    AI -.-> Nacos
 ```
 
 ## 📦 模块职责
@@ -155,14 +167,17 @@ sequenceDiagram
 
 所有表统一在 **yolen_cloud** 单库下：`sys_user`（用户，admin/admin123 管理员）+ `sys_audit_log`（审计）+ `sys_menu`（20 条菜单树）+ `sys_role`（admin 角色）+ `sys_user_role` + `sys_role_menu` + `sys_login_log`（登录日志）+ `ai_session`（AI 对话会话）+ `ai_message`（AI 对话消息）
 
+### 系统权限域
+
 ```mermaid
 erDiagram
-    sys_user_entity ||--o{ sys_user_role_entity : "拥有"
-    sys_role_entity ||--o{ sys_user_role_entity : "被分配"
-    sys_role_entity ||--o{ sys_role_menu_entity : "拥有"
-    sys_menu_entity ||--o{ sys_role_menu_entity : "被分配"
+    sys_user ||--o{ sys_user_role : "拥有"
+    sys_role ||--o{ sys_user_role : "被分配"
+    sys_role ||--o{ sys_role_menu : "拥有"
+    sys_menu ||--o{ sys_role_menu : "被分配"
+    sys_user ||--o{ sys_login_log : "登录记录"
 
-    sys_user_entity {
+    sys_user {
         bigint id PK "自增主键"
         varchar username "用户名"
         varchar password "BCrypt密文"
@@ -172,14 +187,14 @@ erDiagram
         int status "状态(0启用1禁用)"
     }
 
-    sys_role_entity {
+    sys_role {
         bigint id PK "自增主键"
         varchar role_name "角色名称"
         varchar role_code "角色编码"
         int status "状态(0启用1禁用)"
     }
 
-    sys_menu_entity {
+    sys_menu {
         bigint id PK "自增主键"
         bigint parent_id "父菜单ID"
         varchar name "菜单名称"
@@ -190,9 +205,21 @@ erDiagram
         varchar permission "权限标识"
     }
 
-    sys_login_log_entity {
+    sys_user_role {
+        bigint id PK
+        bigint user_id FK
+        bigint role_id FK
+    }
+
+    sys_role_menu {
+        bigint id PK
+        bigint role_id FK
+        bigint menu_id FK
+    }
+
+    sys_login_log {
         bigint id PK "自增主键"
-        bigint user_id "用户ID"
+        bigint user_id FK "用户ID"
         varchar username "用户名"
         varchar ip "登录IP"
         varchar location "地理位置（省市区街道）"
@@ -200,20 +227,17 @@ erDiagram
         varchar latitude "纬度"
         datetime login_time "登录时间"
     }
+```
 
-    sys_user_role_entity {
-        bigint id PK
-        bigint user_id FK
-        bigint role_id FK
-    }
+### AI 对话域
 
-    sys_role_menu_entity {
-        bigint id PK
-        bigint role_id FK
-        bigint menu_id FK
-    }
+> `ai_session.user_id` 逻辑关联上图 `sys_user.id`
 
-    ai_session_entity {
+```mermaid
+erDiagram
+    ai_session ||--o{ ai_message : "包含消息"
+
+    ai_session {
         bigint id PK "自增主键"
         varchar session_id "会话唯一标识（UUID）"
         varchar user_id "用户ID"
@@ -222,9 +246,9 @@ erDiagram
         datetime update_time "最后更新时间"
     }
 
-    ai_message_entity {
+    ai_message {
         bigint id PK "自增主键"
-        varchar session_id "会话ID"
+        varchar session_id FK "会话ID"
         varchar role "角色：system/user/assistant"
         text content "消息内容"
         datetime create_time "创建时间"
@@ -246,7 +270,6 @@ erDiagram
 ## 📚 文档导航
 
 - [🏛️ 架构设计](./01-Architecture.md)
-- [💻 开发指南](./02-Development.md)
-- [🚢 运维部署](./03-Deployment.md)
-- [📋 更新日志](./04-Changelog.md)
+- [🚢 运维部署](./02-Deployment.md)
+- [📋 更新日志](./03-Changelog.md)
 - [🏠 返回首页](../README.md)
