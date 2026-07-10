@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
  * @Describe: 用户视图对象
- **/
+ */
 @Data
 @Schema(description = "用户信息")
 public class SysUserRpcVO implements Serializable {

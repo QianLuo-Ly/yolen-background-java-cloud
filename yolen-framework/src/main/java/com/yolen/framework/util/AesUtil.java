@@ -34,7 +34,10 @@ public class AesUtil {
 
     // ==================== 静态工具方法（不依赖Spring） ====================
 
-    /** 生成随机AES-256密钥，返回Base64字符串 */
+    /**
+     * 生成随机AES-256密钥，返回Base64字符串
+     * @return Base64编码的AES密钥
+     */
     public static String generateKey() {
         try {
             KeyGenerator keyGenerator = KeyGenerator.getInstance(ALGORITHM);
@@ -49,7 +52,6 @@ public class AesUtil {
 
     /**
      * AES-256-GCM 加密
-     *
      * @param plaintext 明文
      * @param base64Key Base64 编码的密钥
      * @return Base64 编码的密文（含 IV 前缀）
@@ -84,7 +86,6 @@ public class AesUtil {
 
     /**
      * AES-256-GCM 解密
-     *
      * @param ciphertext Base64 编码的密文（含 IV 前缀）
      * @param base64Key  Base64 编码的密钥
      * @return 明文
@@ -119,7 +120,11 @@ public class AesUtil {
         }
     }
 
-    /** 验证密钥格式是否有效 */
+    /**
+     * 验证密钥格式是否有效
+     * @param base64Key Base64编码的密钥
+     * @return true=密钥有效
+     */
     public static boolean isValidKey(String base64Key) {
         try {
             return Base64.getDecoder().decode(base64Key).length == KEY_LENGTH;
@@ -130,17 +135,28 @@ public class AesUtil {
 
     // ==================== 实例方法（读yml中的 aes.key） ====================
 
-    /** 使用yml配置的密钥加密 */
+    /**
+     * 使用yml配置的密钥加密
+     * @param plaintext 明文
+     * @return Base64编码的密文
+     */
     public String encrypt(String plaintext) {
         return encrypt(plaintext, requireKey());
     }
 
-    /** 使用yml配置的密钥解密 */
+    /**
+     * 使用yml配置的密钥解密
+     * @param ciphertext Base64编码的密文
+     * @return 明文
+     */
     public String decrypt(String ciphertext) {
         return decrypt(ciphertext, requireKey());
     }
 
-    /** 校验并返回 yml 中配置的 aes.key，未配置时抛异常 */
+    /**
+     * 校验并返回 yml 中配置的 aes.key，未配置时抛异常
+     * @return aes密钥配置
+     */
     private String requireKey() {
         if (configKey == null || configKey.isEmpty()) {
             throw new BusinessException("AES密钥未配置，请在yml中设置 aes.key，或使用 AesUtil.generateKey() 生成");

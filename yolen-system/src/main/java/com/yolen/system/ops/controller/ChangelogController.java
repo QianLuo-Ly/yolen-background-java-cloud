@@ -22,6 +22,10 @@ public class ChangelogController {
 
     private final IChangelogService changelogService;
 
+    /**
+     * 获取更新日志 Markdown 原文
+     * @return 更新日志内容
+     */
     @GetMapping
     @Operation(summary = "获取更新日志（Markdown 原文）")
     public Result<String> changelog() {

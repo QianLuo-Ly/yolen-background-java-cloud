@@ -13,7 +13,7 @@ import java.io.Serializable;
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
  * @Describe: 更新用户请求（密码为空则不修改）
- **/
+ */
 @Data
 @Schema(description = "更新用户")
 public class SysUserUpdateRpcDTO implements Serializable {

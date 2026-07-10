@@ -5,6 +5,8 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
@@ -16,9 +18,8 @@ import java.util.Map;
  * @Describe: JSON处理工具类（基于Jackson）—— 对象↔字符串、List/Map/复杂类型互转
  */
 @Slf4j
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class JsonUtil {
-
-    private JsonUtil() {}
 
     private static final ObjectMapper MAPPER = new ObjectMapper()
             .registerModule(new JavaTimeModule())
@@ -28,7 +29,6 @@ public final class JsonUtil {
 
     /**
      * 对象序列化为 JSON 字符串
-     *
      * @param obj 任意对象
      * @return JSON 字符串，obj 为 null 时返回 null
      */
@@ -46,7 +46,6 @@ public final class JsonUtil {
 
     /**
      * 对象序列化为格式化（带缩进）JSON 字符串，便于阅读
-     *
      * @param obj 任意对象
      * @return 格式化后的 JSON 字符串
      */
@@ -66,7 +65,6 @@ public final class JsonUtil {
 
     /**
      * JSON 字符串反序列化为指定类对象
-     *
      * @param json  JSON 字符串
      * @param clazz 目标类
      * @param <T>   目标类型
@@ -86,7 +84,6 @@ public final class JsonUtil {
 
     /**
      * JSON 数组字符串反序列化为 List
-     *
      * @param json        JSON 数组字符串
      * @param elementType 列表元素类型
      * @param <T>         元素类型
@@ -107,7 +104,6 @@ public final class JsonUtil {
 
     /**
      * JSON 对象字符串反序列化为 Map
-     *
      * @param json JSON 对象字符串
      * @return Map 结构
      */
@@ -124,8 +120,7 @@ public final class JsonUtil {
     }
 
     /**
-     * JSON 字符串反序列化为复杂泛型类型（如 {@code List<User>}）
-     *
+     * JSON 字符串反序列化为复杂泛型类型（如 List&lt;User&gt;）
      * @param json    JSON 字符串
      * @param typeRef Jackson TypeReference 包装的泛型类型
      * @param <T>     目标类型
@@ -147,7 +142,6 @@ public final class JsonUtil {
 
     /**
      * 校验字符串是否为合法 JSON 格式
-     *
      * @param json 待校验字符串
      * @return true=合法 JSON
      */

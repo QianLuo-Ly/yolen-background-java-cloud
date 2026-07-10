@@ -7,6 +7,8 @@ import com.google.zxing.client.j2se.MatrixToImageWriter;
 import com.google.zxing.common.BitMatrix;
 import com.google.zxing.qrcode.QRCodeWriter;
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.imageio.ImageIO;
@@ -27,9 +29,8 @@ import java.util.Map;
  * @Describe: 二维码生成工具类（基于ZXing）—— 纯码/带Logo，输出Base64/文件/流
  */
 @Slf4j
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class QrCodeUtil {
-
-    private QrCodeUtil() {}
 
     private static final int DEFAULT_SIZE = 300;
 
@@ -37,7 +38,6 @@ public final class QrCodeUtil {
 
     /**
      * 生成二维码 Base64 字符串（默认 300x300）
-     *
      * @param content 二维码内容
      * @return PNG 格式的 Base64 字符串
      */
@@ -47,7 +47,6 @@ public final class QrCodeUtil {
 
     /**
      * 生成二维码 Base64 字符串（自定义尺寸）
-     *
      * @param content 二维码内容
      * @param width   宽度（像素）
      * @param height  高度（像素）
@@ -69,9 +68,7 @@ public final class QrCodeUtil {
     // ==================== 带Logo的Base64 ====================
 
     /**
-     * 生成带自定义 Logo 的二维码 Base64 字符串<br/>
-     * Logo 居中绘制在二维码中央
-     *
+     * 生成带自定义 Logo 的二维码 Base64 字符串，Logo 居中绘制在二维码中央
      * @param content  二维码内容
      * @param logoPath Logo 图片路径，为 null 时仅生成纯二维码
      * @param width    二维码宽度（像素）
@@ -102,7 +99,6 @@ public final class QrCodeUtil {
 
     /**
      * 生成二维码并写入文件（默认 300x300）
-     *
      * @param content 二维码内容
      * @param file    目标文件
      */
@@ -112,7 +108,6 @@ public final class QrCodeUtil {
 
     /**
      * 生成二维码并写入文件（自定义尺寸）
-     *
      * @param content 二维码内容
      * @param width   宽度（像素）
      * @param height  高度（像素）
@@ -129,7 +124,6 @@ public final class QrCodeUtil {
 
     /**
      * 生成二维码并写入指定路径（自定义尺寸）
-     *
      * @param content  二维码内容
      * @param width    宽度（像素）
      * @param height   高度（像素）
@@ -143,7 +137,6 @@ public final class QrCodeUtil {
 
     /**
      * 生成二维码并写入输出流
-     *
      * @param content 二维码内容
      * @param width   宽度（像素）
      * @param height  高度（像素）
@@ -163,7 +156,6 @@ public final class QrCodeUtil {
 
     /**
      * 底层编码：将内容编码为 ZXing BitMatrix
-     *
      * @param content 内容
      * @param width   宽度
      * @param height  高度

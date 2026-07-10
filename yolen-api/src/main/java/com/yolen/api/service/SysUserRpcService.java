@@ -12,7 +12,7 @@ import com.yolen.common.response.PageResult;
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
  * @Describe: 用户RPC服务接口 — 供system等服务通过Dubbo操作用户数据
- **/
+ */
 public interface SysUserRpcService {
 
     /** 根据用户 ID 查询用户信息 */

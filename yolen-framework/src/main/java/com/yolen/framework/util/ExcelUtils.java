@@ -4,6 +4,8 @@ import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.support.ExcelTypeEnum;
 import com.alibaba.excel.write.style.column.LongestMatchColumnWidthStyleStrategy;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
@@ -13,20 +15,15 @@ import java.util.List;
 
 /**
  * @Author: YoLen
- * @Date: 2026/07/08
+ * @Date: 2026/07/08 10:00
  * @Describe: Excel 导出工具类（基于 EasyExcel）
  */
 @Slf4j
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ExcelUtils {
 
-    private ExcelUtils() {
-        // 工具类禁止实例化
-    }
-
     /**
-     * 导出 Excel 并写入 HTTP 响应（供前端下载）<br/>
-     * 列头由 clazz 字段上的 {@code @ExcelProperty} 注解定义
-     *
+     * 导出 Excel 并写入 HTTP 响应（供前端下载），列头由 clazz 字段上的 @ExcelProperty 注解定义
      * @param response HTTP 响应
      * @param data     数据列表（为空时会导出仅含列头的空 Excel）
      * @param clazz    数据类型
@@ -48,9 +45,7 @@ public final class ExcelUtils {
     }
 
     /**
-     * 导出 Excel（自动列宽）<br/>
-     * 会根据单元格内容长度自动调整列宽，适合列内容长度不固定的场景
-     *
+     * 导出 Excel（自动列宽），会根据单元格内容长度自动调整列宽
      * @param response HTTP 响应
      * @param data     数据列表
      * @param clazz    数据类型
@@ -74,6 +69,8 @@ public final class ExcelUtils {
 
     /**
      * 设置 HTTP 响应头，使浏览器以附件形式下载 Excel 文件
+     * @param response HTTP响应
+     * @param fileName 文件名
      */
     private static void setResponseHeaders(HttpServletResponse response, String fileName) {
         response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
@@ -84,7 +81,11 @@ public final class ExcelUtils {
                 "attachment;filename*=utf-8''" + encodedFileName + ".xlsx");
     }
 
-    /** 安全获取列表大小（避免 NPE） */
+    /**
+     * 安全获取列表大小（避免 NPE）
+     * @param list 列表
+     * @return 列表大小
+     */
     private static int size(List<?> list) {
         return list == null ? 0 : list.size();
     }

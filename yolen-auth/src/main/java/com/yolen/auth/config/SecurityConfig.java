@@ -26,6 +26,12 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final SecurityProperties securityProperties;
 
+    /**
+     * 构建安全过滤链，公共路径放行，其余请求需 JWT
+     * @param http HttpSecurity 配置对象
+     * @return 构建完成的 SecurityFilterChain
+     * @throws Exception 配置异常
+     */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         var matchers = securityProperties.getIgnorePaths().stream()

@@ -20,7 +20,7 @@ import java.sql.Statement;
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
  * @Describe: 慢SQL检测拦截器 — 超过阈值的SQL记录warn日志
- **/
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -33,7 +33,12 @@ public class SlowSqlInterceptor implements Interceptor {
 
     private final SlowSqlProperties slowSqlProperties;
 
-    /** 拦截SQL执行，超过阈值则记录慢查询日志 */
+    /**
+     * 拦截SQL执行，超过阈值则记录慢查询日志
+     * @param invocation 调用信息
+     * @return SQL执行结果
+     * @throws Throwable 执行异常
+     */
     @Override
     public Object intercept(Invocation invocation) throws Throwable {
         long start = DateUtils.currentTimeMillis();

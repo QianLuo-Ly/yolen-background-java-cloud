@@ -12,7 +12,7 @@ import java.util.List;
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
  * @Describe: 分页结果封装（纯 POJO，无框架依赖）
- **/
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -28,7 +28,6 @@ public class PageResult<T> implements Serializable {
 
     /**
      * 返回空分页结果（total=0, current=1, size=10）
-     *
      * @param <T> 数据类型
      * @return 空分页
      */
@@ -38,7 +37,6 @@ public class PageResult<T> implements Serializable {
 
     /**
      * 构建分页结果
-     *
      * @param total   总记录数
      * @param current 当前页码
      * @param size    每页大小

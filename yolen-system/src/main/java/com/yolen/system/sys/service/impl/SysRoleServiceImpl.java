@@ -37,6 +37,11 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRoleEntity
 
     // ==================== 角色标准CRUD ====================
 
+    /**
+     * 根据 ID 查询角色详情
+     * @param id 角色ID
+     * @return 角色信息
+     */
     @Override
     @Transactional(readOnly = true)
     public SysRoleVO getRoleById(Long id) {
@@ -44,6 +49,12 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRoleEntity
         return BeanConvertUtil.convert(entity, SysRoleVO.class);
     }
 
+    /**
+     * 分页查询角色列表，按排序字段升序
+     * @param current 当前页
+     * @param size 每页条数
+     * @return 分页结果
+     */
     @Override
     @Transactional(readOnly = true)
     public PageResult<SysRoleVO> pageRoles(int current, int size) {
@@ -53,6 +64,10 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRoleEntity
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);
     }
 
+    /**
+     * 新增角色
+     * @param dto 角色新增参数
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void addRole(SysRoleAddDTO dto) {
@@ -60,6 +75,10 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRoleEntity
         this.save(entity);
     }
 
+    /**
+     * 更新角色
+     * @param dto 角色更新参数
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateRole(SysRoleUpdateDTO dto) {
@@ -67,6 +86,10 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRoleEntity
         this.updateById(entity);
     }
 
+    /**
+     * 删除角色，若用户或菜单有关联则禁止删除
+     * @param id 角色ID
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteRole(Long id) {
@@ -85,6 +108,10 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRoleEntity
 
     // ==================== 导出 ====================
 
+    /**
+     * 导出全量角色列表，按排序字段升序
+     * @return 角色导出 VO 列表
+     */
     @Override
     @Transactional(readOnly = true)
     public List<SysRoleExportVO> exportRoles() {

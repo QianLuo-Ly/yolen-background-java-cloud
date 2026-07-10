@@ -8,7 +8,7 @@ import lombok.Data;
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
  * @Describe: 登录请求DTO
- **/
+ */
 @Data
 @Schema(description = "登录请求")
 public class AuthLoginDTO {

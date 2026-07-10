@@ -40,8 +40,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final RedisUtil redisUtil;
     private final CacheProperties cacheProperties;
 
+    /**
+     * 解析请求 Bearer token，校验签名与有效期后从 Redis 加载权限并设置 Security 上下文
+     * @param request HTTP请求
+     * @param response HTTP响应
+     * @param filterChain 过滤器链
+     * @throws ServletException 过滤器异常
+     * @throws IOException IO异常
+     */
     @Override
-    protected void doFilterInternal(@NotNull HttpServletRequest request, @NotNull HttpServletResponse response,
+    protected void doFilterInternal(@NotNull HttpServletRequest request,
+                                    @NotNull HttpServletResponse response,
                                     @NotNull FilterChain filterChain) throws ServletException, IOException {
         String token = extractToken(request);
 
@@ -71,7 +80,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    /** 从 Authorization 头提取 Bearer 后的 token */
+    /**
+     * 从 Authorization 头提取 Bearer 后的 token
+     * @param request HTTP请求
+     * @return token字符串，未找到返回null
+     */
     private String extractToken(HttpServletRequest request) {
         String header = request.getHeader(RequestUtil.HEADER_AUTHORIZATION);
         if (StringUtils.hasText(header) && header.startsWith(BEARER_PREFIX)) {
@@ -80,7 +93,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         return null;
     }
 
-    /** 从 Redis 加载用户权限标识集合 */
+    /**
+     * 从 Redis 加载用户权限标识集合
+     * @param userId 用户ID
+     * @return 权限集合
+     */
     private Set<SimpleGrantedAuthority> loadAuthorities(String userId) {
         try {
             String cached = redisUtil.get(cacheProperties.getPermsKey() + userId);

@@ -21,17 +21,9 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * AI 对话服务实现 — Spring AI 流式版
- *
- * <p>Spring AI 自动处理了以下逻辑：
- * <ul>
- *   <li>请求体构建（model / messages / stream 等参数）</li>
- *   <li>SSE 流式响应的解析与逐块拼接</li>
- *   <li>认证 Header（Authorization: Bearer xxx）</li>
- *   <li>超时重试、连接管理等</li>
- * </ul>
- * <p>
- * 业务逻辑层保持不变：会话管理、上下文截断、流式增量保存、请求日志审计、智能标题生成。
+ * @Author: YoLen
+ * @Date: 2026/07/08 10:00
+ * @Describe: AI 对话服务实现（Spring AI 流式版）
  */
 @Slf4j
 @Service
@@ -47,6 +39,13 @@ public class AiChatAiServiceImpl implements IAiChatService {
     /** AI 模型配置（systemPrompt / maxContextTokens 等，支持 Nacos 动态刷新） */
     private final AiProperties aiProperties;
 
+    /**
+     * 流式对话入口，完整编排会话管理、上下文截断、流式调用、增量保存、审计日志
+     * @param sessionId 对话会话 ID
+     * @param message   用户消息
+     * @param userId    当前用户 ID
+     * @param emitter   SSE 发射器（逐字推送）
+     */
     @Override
     public void chat(String sessionId, String message, String userId, SseEmitter emitter) {
         long startTime = System.currentTimeMillis();
@@ -121,9 +120,7 @@ public class AiChatAiServiceImpl implements IAiChatService {
     // ==================== 上下文管理 ====================
 
     /**
-     * 上下文管理：超出 maxTokens 时截断最早的非 system 消息。
-     * <p>保留第一条 system prompt，从第二条开始逐条删除，直到总 token 数符合限制。</p>
-     *
+     * 上下文截断，超出 maxTokens 时从最早的非 system 消息开始逐条移除
      * @param messages  消息列表
      * @param maxTokens 最大上下文 Token 数
      * @return 截断后的消息列表
@@ -156,7 +153,9 @@ public class AiChatAiServiceImpl implements IAiChatService {
     }
 
     /**
-     * 粗略估计 Token 数（中文≈2字/Token，英文≈4字/Token，取保守值 2）
+     * 粗略估计文本 Token 数（中文≈2字/Token，英文≈4字/Token，取保守值 2）
+     * @param text 待估算文本
+     * @return 预估 Token 数
      */
     private int estimateTokens(String text) {
         return text == null || text.isEmpty() ? 0 : text.length() / 2;
@@ -165,13 +164,7 @@ public class AiChatAiServiceImpl implements IAiChatService {
     // ==================== 消息格式转换 ====================
 
     /**
-     * 将项目自定义的 {@link ChatMessage} 列表转换为 Spring AI 的 {@link Message} 列表。
-     * <ul>
-     *   <li>role=system → {@link SystemMessage}</li>
-     *   <li>role=user → {@link UserMessage}</li>
-     *   <li>role=assistant → {@link AssistantMessage}</li>
-     * </ul>
-     *
+     * 将项目自定义 ChatMessage 列表转换为 Spring AI Message 列表
      * @param chatMessages 项目自定义消息列表
      * @return Spring AI 消息列表
      */
@@ -191,7 +184,9 @@ public class AiChatAiServiceImpl implements IAiChatService {
     // ==================== SSE 推送 ====================
 
     /**
-     * 流式错误处理：推送 named error 事件后再 completeWithError
+     * 流式错误处理，推送 named error 事件后 completeWithError
+     * @param emitter  SSE 发射器
+     * @param errorMsg 错误描述
      */
     private void sendErrorEvent(SseEmitter emitter, String errorMsg) {
         try {
@@ -203,7 +198,10 @@ public class AiChatAiServiceImpl implements IAiChatService {
     }
 
     /**
-     * SSE 事件推送
+     * SSE 事件推送，将数据块发送到前端
+     * @param emitter SSE 发射器
+     * @param data    数据内容
+     * @param id      SSE 事件 ID（可为 null）
      */
     private void sendSseEvent(SseEmitter emitter, String data, String id) {
         try {
@@ -221,8 +219,9 @@ public class AiChatAiServiceImpl implements IAiChatService {
     // ==================== 标题生成 ====================
 
     /**
-     * AI 智能标题生成：根据用户首条消息生成简洁标题（非流式，轻量调用）。
-     * <p>异步执行，不影响主响应流程。</p>
+     * AI 智能标题生成，根据用户首条消息异步生成简洁标题（非阻塞）
+     * @param sessionId   对话会话 ID
+     * @param userMessage 用户首条消息
      */
     private void generateTitle(String sessionId, String userMessage) {
         try {

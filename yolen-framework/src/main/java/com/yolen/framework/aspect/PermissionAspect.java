@@ -30,9 +30,7 @@ public class PermissionAspect {
     private final RedisUtil redisUtil;
 
     /**
-     * 权限校验环绕通知<br/>
-     * 从请求头获取当前用户，从 Redis 读取权限集合，与注解声明的权限进行比对
-     *
+     * 权限校验环绕通知，从请求头获取当前用户，从 Redis 读取权限集合，与注解声明的权限进行比对
      * @param pjp               切点
      * @param requirePermission  @RequirePermission 注解实例
      * @return 原方法返回值
@@ -82,7 +80,11 @@ public class PermissionAspect {
         return pjp.proceed();
     }
 
-    /** 从Redis获取用户权限，逗号分隔字符串 → Set */
+    /**
+     * 从Redis获取用户权限，逗号分隔字符串 → Set
+     * @param userId 用户ID
+     * @return 权限标识集合
+     */
     private Set<String> getUserPermissions(String userId) {
         String cached = redisUtil.get(cacheProperties.getPermsKey() + userId);
         if (cached == null || cached.isEmpty()) {

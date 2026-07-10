@@ -16,10 +16,6 @@ import java.io.IOException;
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
  * @Describe: 数据脱敏 Jackson 序列化器，配合 @Mask 注解使用
- * <p>
- * 实现 ContextualSerializer 以获取字段上的 @Mask 注解配置，
- * 在序列化时自动调用对应的 StringUtils 脱敏方法。
- * </p>
  */
 public class MaskSerializer extends JsonSerializer<String> implements ContextualSerializer {
 
@@ -40,19 +36,34 @@ public class MaskSerializer extends JsonSerializer<String> implements Contextual
     private final int prefixLen;
     private final int suffixLen;
 
-    /** Jackson 反序列化需要的无参构造 */
+    /**
+     * Jackson 反序列化需要的无参构造
+     */
     public MaskSerializer() {
         this.type = DEFAULT_TYPE;
         this.prefixLen = DEFAULT_PREFIX_LEN;
         this.suffixLen = DEFAULT_SUFFIX_LEN;
     }
 
+    /**
+     * 指定脱敏参数的私有构造
+     * @param type 脱敏类型
+     * @param prefixLen 保留前缀长度
+     * @param suffixLen 保留后缀长度
+     */
     private MaskSerializer(MaskTypeEnum type, int prefixLen, int suffixLen) {
         this.type = type;
         this.prefixLen = prefixLen;
         this.suffixLen = suffixLen;
     }
 
+    /**
+     * 序列化时对字符串值执行脱敏处理
+     * @param value 原始值
+     * @param gen JSON生成器
+     * @param serializers 序列化器提供者
+     * @throws IOException IO异常
+     */
     @Override
     public void serialize(String value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
         if (value == null || value.isEmpty()) {
@@ -62,6 +73,13 @@ public class MaskSerializer extends JsonSerializer<String> implements Contextual
         gen.writeString(doMask(value));
     }
 
+    /**
+     * 根据属性上的 @Mask 注解创建上下文序列化器
+     * @param prov 序列化器提供者
+     * @param property Bean属性
+     * @return 上下文序列化器
+     * @throws JsonMappingException 映射异常
+     */
     @Override
     public JsonSerializer<?> createContextual(SerializerProvider prov, BeanProperty property) throws JsonMappingException {
         if (property == null) {
@@ -77,7 +95,11 @@ public class MaskSerializer extends JsonSerializer<String> implements Contextual
         return new MaskSerializer(mask.type(), mask.prefixLen(), mask.suffixLen());
     }
 
-    /** 根据脱敏类型执行对应的脱敏操作 */
+    /**
+     * 根据脱敏类型执行对应的脱敏操作
+     * @param value 原始值
+     * @return 脱敏后的值
+     */
     private String doMask(String value) {
         return switch (type) {
             case MOBILE -> StringUtils.maskMobile(value);
@@ -90,7 +112,11 @@ public class MaskSerializer extends JsonSerializer<String> implements Contextual
         };
     }
 
-    /** 地址脱敏：保留前6后4，中间替换为**** */
+    /**
+     * 地址脱敏：保留前6后4，中间替换为****
+     * @param address 地址字符串
+     * @return 脱敏后的地址
+     */
     private String maskAddress(String address) {
         if (StringUtils.isEmpty(address) || address.length() <= ADDRESS_MIN_LEN) {
             return address;

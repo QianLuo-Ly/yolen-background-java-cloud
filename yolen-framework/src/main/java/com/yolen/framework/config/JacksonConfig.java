@@ -20,6 +20,10 @@ public class JacksonConfig {
 
     private static final String DATE_TIME_PATTERN = DateUtils.DATETIME_PATTERN;
 
+    /**
+     * 全局 LocalDateTime 序列化/反序列化自定义配置
+     * @return Jackson构建器自定义器
+     */
     @Bean
     public Jackson2ObjectMapperBuilderCustomizer localDateTimeCustomizer() {
         return builder -> builder

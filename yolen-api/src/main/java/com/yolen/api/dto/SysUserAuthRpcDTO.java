@@ -9,7 +9,7 @@ import java.io.Serializable;
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
  * @Describe: 认证用传输对象（含密码哈希，仅供auth模块RPC调用）
- **/
+ */
 @Data
 public class SysUserAuthRpcDTO implements Serializable {
 

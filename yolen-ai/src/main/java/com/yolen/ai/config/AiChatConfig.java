@@ -5,14 +5,18 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Spring AI 聊天客户端配置
- *
- * <p>Spring AI 1.0.x 自动配置只提供 {@link ChatClient.Builder} Bean，
- * 需要手动调用 {@code builder.build()} 创建 {@link ChatClient} Bean。
+ * @Author: YoLen
+ * @Date: 2026/07/08 10:00
+ * @Describe: Spring AI 聊天客户端配置（手动创建 ChatClient Bean）
  */
 @Configuration
 public class AiChatConfig {
 
+    /**
+     * 创建 Spring AI 聊天客户端 Bean
+     * @param builder Spring AI 自动配置的 Builder
+     * @return 构建完成的 ChatClient 实例
+     */
     @Bean
     public ChatClient chatClient(ChatClient.Builder builder) {
         return builder.build();

@@ -40,6 +40,7 @@ ai:
   api-key: ${AI_API_KEY:}
   model: ${AI_MODEL:deepseek-v4-flash}
   max-tokens: 2048
+  gateway-url: ${GATEWAY_URL:http://localhost:8081}
   session-ttl: 86400
   system-prompt: |
     你是 YoLen Cloud 智能助手，由 YoLen 团队基于大语言模型技术构建。

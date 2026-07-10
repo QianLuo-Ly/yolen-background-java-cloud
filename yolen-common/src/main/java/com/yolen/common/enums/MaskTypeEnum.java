@@ -7,7 +7,7 @@ import lombok.Getter;
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
  * @Describe: 数据脱敏类型枚举
- **/
+ */
 @Getter
 @AllArgsConstructor
 public enum MaskTypeEnum {

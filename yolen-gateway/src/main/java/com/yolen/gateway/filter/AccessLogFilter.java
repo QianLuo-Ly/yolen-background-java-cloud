@@ -19,10 +19,8 @@ import java.util.Set;
 
 /**
  * @Author: YoLen
- * @Date: 2026/07/02 10:00
- * @Describe: 访问日志过滤器 — 记录请求/响应关键信息
- * <p>
- * 在 TraceId 之后执行，输出格式：[TraceId] method path → status (耗时ms)
+ * @Date: 2026/07/01 10:00
+ * @Describe: 访问日志过滤器，记录请求/响应关键信息
  **/
 @Slf4j
 @Component
@@ -35,11 +33,21 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
     private Set<String> skipExtensionSet;
     private int lastExtensionHash;
 
+    /**
+     * 过滤器执行优先级，在 TraceId 之后执行
+     * @return 优先级数值
+     */
     @Override
     public int getOrder() {
         return -190;
     }
 
+    /**
+     * 记录请求与响应信息，跳过静态资源和健康检查
+     * @param exchange 当前请求上下文
+     * @param chain 过滤器链
+     * @return Mono信号
+     */
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         ServerHttpRequest request = exchange.getRequest();
@@ -77,8 +85,9 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
     }
 
     /**
-     * 获取客户端真实 IP<br/>
-     * 优先从 X-Forwarded-For 获取，否则取 RemoteAddress
+     * 获取客户端真实 IP，优先从 X-Forwarded-For 获取
+     * @param request HTTP请求
+     * @return 客户端 IP 地址
      */
     private String getClientIp(ServerHttpRequest request) {
         String xff = request.getHeaders().getFirst("X-Forwarded-For");
@@ -95,8 +104,9 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
     }
 
     /**
-     * 判断是否跳过日志记录<br/>
-     * 静态资源、健康检查等无需记录。路径前缀匹配，扩展名用 HashSet O(1) 判断
+     * 判断是否跳过日志记录，静态资源和健康检查等无需记录
+     * @param path 请求路径
+     * @return true=跳过
      */
     private boolean shouldSkip(String path) {
         for (String skipPath : gatewayProperties.getAccessLog().getSkipPaths()) {

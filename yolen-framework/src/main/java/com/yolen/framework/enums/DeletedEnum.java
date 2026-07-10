@@ -8,7 +8,7 @@ import lombok.Getter;
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
  * @Describe: 逻辑删除状态枚举（归属 framework 层，供所有业务模块共用）
- **/
+ */
 @Getter
 @AllArgsConstructor
 public enum DeletedEnum {

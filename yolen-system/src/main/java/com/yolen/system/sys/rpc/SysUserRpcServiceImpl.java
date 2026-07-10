@@ -37,12 +37,23 @@ public class SysUserRpcServiceImpl implements SysUserRpcService {
     private final SysUserMapper sysUserMapper;
     private final ISysLoginLogService sysLoginLogService;
 
+    /**
+     * 根据用户 ID 查询用户信息
+     * @param id 用户ID
+     * @return 用户信息，不存在返回null
+     */
     @Override
     public SysUserRpcDTO getById(Long id) {
         SysUserEntity entity = sysUserMapper.selectById(id);
         return BeanConvertUtil.convert(entity, SysUserRpcDTO.class);
     }
 
+    /**
+     * 分页查询用户列表
+     * @param current 当前页
+     * @param size 每页条数
+     * @return 分页结果
+     */
     @Override
     public PageResult<SysUserRpcVO> pageUsers(int current, int size) {
         Page<SysUserEntity> page = sysUserMapper.selectPage(new Page<>(current, size), null);
@@ -50,6 +61,10 @@ public class SysUserRpcServiceImpl implements SysUserRpcService {
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);
     }
 
+    /**
+     * 新增用户，密码 BCrypt 加密后入库
+     * @param dto 用户新增参数
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void addUser(SysUserAddRpcDTO dto) {
@@ -58,6 +73,10 @@ public class SysUserRpcServiceImpl implements SysUserRpcService {
         sysUserMapper.insert(entity);
     }
 
+    /**
+     * 更新用户信息，密码非空时重新加密
+     * @param dto 用户更新参数
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateUser(SysUserUpdateRpcDTO dto) {
@@ -70,12 +89,21 @@ public class SysUserRpcServiceImpl implements SysUserRpcService {
         sysUserMapper.updateById(entity);
     }
 
+    /**
+     * 删除用户
+     * @param id 用户ID
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteUser(Long id) {
         sysUserMapper.deleteById(id);
     }
 
+    /**
+     * 根据用户名查询用户认证信息
+     * @param username 用户名
+     * @return 用户认证信息，不存在返回null
+     */
     @Override
     public SysUserAuthRpcDTO getByUsernameForAuth(String username) {
         SysUserEntity entity = sysUserMapper.selectOne(
@@ -83,6 +111,10 @@ public class SysUserRpcServiceImpl implements SysUserRpcService {
         return BeanConvertUtil.convert(entity, SysUserAuthRpcDTO.class);
     }
 
+    /**
+     * 记录登录日志
+     * @param dto 登录日志参数
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void recordLoginLog(SysLoginLogRpcDTO dto) {

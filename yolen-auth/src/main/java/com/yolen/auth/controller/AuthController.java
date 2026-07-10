@@ -30,6 +30,12 @@ public class AuthController {
     private final IAuthService authService;
     private final JwtUtil jwtUtil;
 
+    /**
+     * 用户登录
+     * @param authLoginDTO 登录参数
+     * @param request HTTP 请求
+     * @return 登录结果（含 token）
+     */
     @PostMapping("login")
     @Operation(summary = "用户登录")
     public Result<Map<String, Object>> login(@Valid @RequestBody AuthLoginDTO authLoginDTO, HttpServletRequest request) {
@@ -37,6 +43,11 @@ public class AuthController {
         return Result.ok(data);
     }
 
+    /**
+     * 获取当前登录用户信息
+     * @param request HTTP 请求
+     * @return 用户 ID
+     */
     @GetMapping("info")
     @Operation(summary = "获取当前用户信息")
     public Result<String> info(HttpServletRequest request) {
@@ -47,6 +58,10 @@ public class AuthController {
         return Result.ok(jwtUtil.getUserId(token));
     }
 
+    /**
+     * 用户退出登录
+     * @return 操作结果
+     */
     @PostMapping("logout")
     @Operation(summary = "用户退出")
     public Result<Void> logout() {

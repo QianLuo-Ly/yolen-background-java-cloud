@@ -8,7 +8,7 @@ import lombok.Getter;
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
  * @Describe: 用户状态枚举
- **/
+ */
 @Getter
 @AllArgsConstructor
 public enum UserStatusEnum {

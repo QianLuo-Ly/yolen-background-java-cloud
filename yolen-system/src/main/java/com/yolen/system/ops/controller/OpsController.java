@@ -23,6 +23,10 @@ public class OpsController {
 
     private final IOpsService opsService;
 
+    /**
+     * 获取服务器运行状态（CPU / 内存 / 磁盘）
+     * @return 服务器状态信息
+     */
     @GetMapping("/server-info")
     @Operation(summary = "获取服务器运行状态（CPU / 内存 / 磁盘）")
     public Result<ServerInfoVO> serverInfo() {

@@ -15,7 +15,7 @@ import java.lang.management.ManagementFactory;
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
  * @Describe: 服务启动横幅
- **/
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -23,6 +23,10 @@ public class StartupBanner implements ApplicationListener<ApplicationReadyEvent>
 
     private final Environment env;
 
+    /**
+     * 应用启动完成后打印服务信息横幅
+     * @param event 应用就绪事件
+     */
     @Override
     public void onApplicationEvent(@NonNull ApplicationReadyEvent event) {
         String appName = env.getProperty("spring.application.name", "Unknown");

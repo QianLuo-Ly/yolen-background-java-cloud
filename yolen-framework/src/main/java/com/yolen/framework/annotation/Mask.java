@@ -10,17 +10,8 @@ import java.lang.annotation.*;
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 数据脱敏注解，标注在 String 字段上，Jackson 序列化时自动脱敏
- * <pre>
- *     // 手机号自动脱敏：138****5678
- *     {@code @Mask(type = MaskTypeEnum.MOBILE)}
- *     private String phone;
- *
- *     // 自定义脱敏：保留前2后3
- *     {@code @Mask(type = MaskTypeEnum.CUSTOM, prefixLen = 2, suffixLen = 3)}
- *     private String customField;
- * </pre>
- **/
+ * @Describe: 数据脱敏注解，Jackson 序列化时自动脱敏
+ */
 @Target(ElementType.FIELD)
 @Retention(RetentionPolicy.RUNTIME)
 @Documented

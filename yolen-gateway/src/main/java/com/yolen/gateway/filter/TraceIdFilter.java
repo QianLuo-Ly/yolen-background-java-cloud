@@ -14,9 +14,7 @@ import reactor.core.publisher.Mono;
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 链路追踪过滤器 — 为每个请求生成唯一 TraceId 并全链路透传
- * <p>
- * 优先级最高（order=-200），在鉴权之前生成 TraceId，确保异常/日志均能关联
+ * @Describe: 链路追踪过滤器，为每个请求生成唯一 TraceId 并全链路透传
  **/
 @Slf4j
 @Component
@@ -24,11 +22,21 @@ public class TraceIdFilter implements GlobalFilter, Ordered {
 
     public static final String TRACE_ID_HEADER = "X-Trace-Id";
 
+    /**
+     * 过滤器执行优先级，优先级最高，在鉴权之前执行
+     * @return 优先级数值
+     */
     @Override
     public int getOrder() {
         return -200;
     }
 
+    /**
+     * 生成 TraceId 并透传给下游及响应头，完成时清理 MDC
+     * @param exchange 当前请求上下文
+     * @param chain 过滤器链
+     * @return Mono信号
+     */
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         String traceId = StringUtils.uuid();

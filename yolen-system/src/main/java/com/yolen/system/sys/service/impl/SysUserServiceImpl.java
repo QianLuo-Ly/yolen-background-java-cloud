@@ -54,6 +54,11 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
 
     // ==================== 用户标准CRUD ====================
 
+    /**
+     * 根据 ID 查询用户详情
+     * @param id 用户ID
+     * @return 用户信息
+     */
     @Override
     @Transactional(readOnly = true)
     public SysUserRpcVO getUserById(Long id) {
@@ -61,6 +66,12 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
         return BeanConvertUtil.convert(entity, SysUserRpcVO.class);
     }
 
+    /**
+     * 分页查询用户列表
+     * @param current 当前页
+     * @param size 每页条数
+     * @return 分页结果
+     */
     @Override
     @Transactional(readOnly = true)
     public PageResult<SysUserRpcVO> pageUsers(int current, int size) {
@@ -69,6 +80,10 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);
     }
 
+    /**
+     * 新增用户，校验用户名唯一性，密码 BCrypt 加密
+     * @param dto 用户新增参数
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void addUser(SysUserAddRpcDTO dto) {
@@ -82,6 +97,10 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
         this.save(entity);
     }
 
+    /**
+     * 更新用户信息，密码非空时重新加密
+     * @param dto 用户更新参数
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateUser(SysUserUpdateRpcDTO dto) {
@@ -94,6 +113,10 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
         this.updateById(entity);
     }
 
+    /**
+     * 删除用户
+     * @param id 用户ID
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteUser(Long id) {
@@ -103,9 +126,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
     // ==================== 用户业务 ====================
 
     /**
-     * 为用户分配角色<br/>
-     * 先删除用户已有的所有角色关联，再批量插入新的关联（保证原子性）
-     *
+     * 为用户分配角色，先全量删除再批量插入（原子性）
      * @param userId  用户 ID
      * @param roleIds 角色 ID 列表，为空时仅清空
      */
@@ -129,6 +150,10 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
 
     // ==================== 导出 ====================
 
+    /**
+     * 导出用户列表，手机号和邮箱脱敏处理
+     * @return 用户导出 VO 列表
+     */
     @Override
     @Transactional(readOnly = true)
     public List<SysUserExportVO> exportUsers() {
@@ -142,9 +167,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
     }
 
     /**
-     * 获取用户权限标识集合<br/>
-     * 查询链路：用户 → 角色关联 → 过滤启用角色 → 角色菜单关联 → 菜单权限标识
-     *
+     * 获取用户权限标识集合，查询链路：用户→角色→菜单权限标识
      * @param userId 用户 ID
      * @return 权限标识集合，无权限时返回空集合
      */

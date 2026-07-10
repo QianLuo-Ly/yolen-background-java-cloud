@@ -1,6 +1,8 @@
 package com.yolen.common.util;
 
+import lombok.AccessLevel;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
@@ -13,11 +15,11 @@ import java.util.stream.Collectors;
  * @Describe: 树形结构工具类（菜单树、部门树等）
  */
 @Slf4j
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class TreeUtils {
 
     /**
      * 构建树形结构
-     *
      * @param allNodes 所有节点列表
      * @param rootId   根节点ID
      * @param <T>      节点类型
@@ -43,7 +45,6 @@ public class TreeUtils {
 
     /**
      * 递归构建子节点
-     *
      * @param parentNode 父节点
      * @param allNodes   所有节点
      * @param <T>        节点类型
@@ -63,7 +64,6 @@ public class TreeUtils {
 
     /**
      * 获取树中某个节点的路径
-     *
      * @param allNodes 所有节点
      * @param targetId 目标节点ID
      * @param <T>      节点类型
@@ -77,7 +77,6 @@ public class TreeUtils {
 
     /**
      * 递归查找节点路径
-     *
      * @param nodes    当前层级节点
      * @param targetId 目标ID
      * @param path     路径集合
@@ -111,7 +110,6 @@ public class TreeUtils {
 
     /**
      * 计算树的深度
-     *
      * @param nodes 节点列表
      * @param <T>   节点类型
      * @return 树的深度
@@ -132,7 +130,6 @@ public class TreeUtils {
 
     /**
      * 获取节点深度
-     *
      * @param node 节点
      * @param <T>  节点类型
      * @return 节点深度

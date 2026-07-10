@@ -13,9 +13,9 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 /**
- * AI Function Calling 演示控制器
- * <p>
- * 仅做参数校验和路由分发，业务逻辑下沉到 Service 层。
+ * @Author: YoLen
+ * @Date: 2026/07/08 10:00
+ * @Describe: AI Function Calling 演示控制器
  */
 @Tag(name = "AI Function Calling 演示")
 @RestController
@@ -25,6 +25,11 @@ public class AiFuncCallController {
 
     private final IAiFuncCallService funcCallService;
 
+    /**
+     * Function Calling 演示
+     * @param message 用户消息
+     * @return 工具调用结果
+     */
     @Operation(summary = "Function Calling 演示（非流式）")
     @PostMapping("/demo")
     public Result<Map<String, Object>> demo(@RequestParam String message) {

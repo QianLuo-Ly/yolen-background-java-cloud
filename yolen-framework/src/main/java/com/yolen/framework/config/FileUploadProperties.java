@@ -60,22 +60,42 @@ public class FileUploadProperties {
 
     // ======== 便捷查询方法 ========
 
+    /**
+     * 获取图片扩展名集合
+     * @return 图片扩展名Set
+     */
     public Set<String> getImageExtensionSet() {
         return new HashSet<>(allowedImageExtensions);
     }
 
+    /**
+     * 获取文档扩展名集合
+     * @return 文档扩展名Set
+     */
     public Set<String> getDocumentExtensionSet() {
         return new HashSet<>(allowedDocumentExtensions);
     }
 
+    /**
+     * 获取音频扩展名集合
+     * @return 音频扩展名Set
+     */
     public Set<String> getAudioExtensionSet() {
         return new HashSet<>(allowedAudioExtensions);
     }
 
+    /**
+     * 获取视频扩展名集合
+     * @return 视频扩展名Set
+     */
     public Set<String> getVideoExtensionSet() {
         return new HashSet<>(allowedVideoExtensions);
     }
 
+    /**
+     * 获取危险扩展名黑名单
+     * @return 危险扩展名Set
+     */
     public Set<String> getDangerousExtensionSet() {
         return new HashSet<>(dangerousExtensions);
     }

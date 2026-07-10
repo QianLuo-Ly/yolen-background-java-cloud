@@ -14,7 +14,7 @@ import org.springframework.context.annotation.Configuration;
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
  * @Describe: API文档配置
- **/
+ */
 @Configuration
 public class SpringDocConfig {
 
@@ -34,9 +34,7 @@ public class SpringDocConfig {
     private String contactEmail;
 
     /**
-     * 构建 OpenAPI 文档信息 Bean，包含 Bearer Token 认证方案<br/>
-     * Swagger UI 右上角会出现「Authorize」按钮，点击后粘贴 JWT Token 即可测试受保护接口
-     *
+     * 构建 OpenAPI 文档信息 Bean，包含 Bearer Token 认证方案
      * @return OpenAPI 实例
      */
     @Bean

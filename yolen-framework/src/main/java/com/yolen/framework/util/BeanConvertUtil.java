@@ -3,6 +3,8 @@ package com.yolen.framework.util;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.yolen.common.response.PageResult;
 import com.yolen.framework.exception.BusinessException;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 
@@ -16,16 +18,13 @@ import java.util.stream.Collectors;
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
  * @Describe: Bean 属性拷贝工具，语义化命名：convert 表示单个转换，convertList/Set/Page 表示集合转换
- **/
+ */
 @Slf4j
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class BeanConvertUtil {
 
-    private BeanConvertUtil() {}
-
     /**
-     * 单个对象转换<br/>
-     * 通过反射创建目标对象实例，使用 Spring BeanUtils 拷贝同名属性
-     *
+     * 单个对象转换，通过反射创建目标对象实例，使用 Spring BeanUtils 拷贝同名属性
      * @param source      源对象
      * @param targetClass 目标类
      * @param <S>         源类型
@@ -48,7 +47,6 @@ public class BeanConvertUtil {
 
     /**
      * 列表对象转换
-     *
      * @param sourceList  源列表
      * @param targetClass 目标元素类
      * @param <S>         源类型
@@ -66,7 +64,6 @@ public class BeanConvertUtil {
 
     /**
      * 列表转换（自定义转换器），用于复杂映射场景
-     *
      * @param sourceList  源列表
      * @param targetClass 目标元素类（仅用于类型声明）
      * @param converter   自定义转换函数
@@ -83,7 +80,6 @@ public class BeanConvertUtil {
 
     /**
      * 列表转集合（去重）
-     *
      * @param sourceList  源列表
      * @param targetClass 目标元素类
      * @param <S>         源类型
@@ -101,7 +97,6 @@ public class BeanConvertUtil {
 
     /**
      * 将 MyBatis-Plus 分页对象包装为统一分页结果
-     *
      * @param page MyBatis-Plus 分页对象
      * @param <T>  数据类型
      * @return 统一分页结果
@@ -115,7 +110,6 @@ public class BeanConvertUtil {
 
     /**
      * 分页数据转换（先转为 VO 再包装分页）
-     *
      * @param page        MyBatis-Plus 分页对象
      * @param targetClass 目标 VO 类
      * @param <S>         源 entity 类型

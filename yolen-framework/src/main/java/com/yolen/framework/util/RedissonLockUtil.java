@@ -22,9 +22,7 @@ public class RedissonLockUtil {
     private final RedissonClient redissonClient;
 
     /**
-     * 阻塞加锁，直到获取成功才执行业务<br/>
-     * 注意：无超时控制，高并发下可能长时间等待
-     *
+     * 阻塞加锁，直到获取成功才执行业务，注意无超时控制
      * @param key     锁的 Redis Key
      * @param runnable 加锁后执行的业务逻辑
      */
@@ -40,7 +38,6 @@ public class RedissonLockUtil {
 
     /**
      * 阻塞加锁（带返回值）
-     *
      * @param key      锁的 Redis Key
      * @param supplier 加锁后执行的业务逻辑
      * @param <T>      返回类型
@@ -58,7 +55,6 @@ public class RedissonLockUtil {
 
     /**
      * 尝试加锁，超时返回 false（推荐使用此方法替代阻塞锁）
-     *
      * @param waitTime  等待获取锁的最大时间
      * @param leaseTime 持有锁的最长时间（到期自动释放，防止死锁）
      * @param unit      时间单位
@@ -85,7 +81,6 @@ public class RedissonLockUtil {
 
     /**
      * 判断锁是否被任意线程持有
-     *
      * @param key 锁的 Redis Key
      * @return true=已被持有
      */

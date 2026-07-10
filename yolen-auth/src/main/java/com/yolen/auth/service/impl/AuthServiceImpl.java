@@ -51,8 +51,10 @@ public class AuthServiceImpl implements IAuthService {
     // ==================== 认证 ====================
 
     /**
-     * 用户登录认证<br/>
-     * 通过 Dubbo RPC 调用 system 服务查询用户 → 校验锁定状态 → 校验密码 → 检查状态 → 签发 JWT → 缓存权限 → 记录登录日志
+     * 用户登录认证，通过 RPC 查询用户、校验状态、签发 JWT、缓存权限、记录日志
+     * @param authLoginDTO 登录请求（含用户名、密码、可选经纬度）
+     * @param request      HTTP 请求（用于获取客户端 IP）
+     * @return token、userId、username、nickname
      */
     @Override
     public Map<String, Object> login(AuthLoginDTO authLoginDTO, HttpServletRequest request) {
@@ -125,9 +127,7 @@ public class AuthServiceImpl implements IAuthService {
     }
 
     /**
-     * 用户登出<br/>
-     * 清除 Redis 中的 Token 和权限缓存
-     *
+     * 用户登出，清除 Redis 中的 Token 和权限缓存
      * @param userId 用户 ID
      */
     @Override
@@ -138,7 +138,10 @@ public class AuthServiceImpl implements IAuthService {
 
     // ==================== 防暴力破解 ====================
 
-    /** 检查账号是否被锁定 */
+    /**
+     * 检查账号是否被锁定，被锁则抛异常
+     * @param username 用户名
+     */
     private void checkLoginLocked(String username) {
         String lockKey = cacheProperties.getLoginLockKey() + username;
         if (redisUtil.hasKey(lockKey)) {
@@ -147,7 +150,10 @@ public class AuthServiceImpl implements IAuthService {
         }
     }
 
-    /** 记录登录失败，超过阈值则锁定 */
+    /**
+     * 记录登录失败，超过阈值则锁定账号
+     * @param username 用户名
+     */
     private void recordLoginFailure(String username) {
         String failKey = cacheProperties.getLoginFailKey() + username;
         Long count = redisUtil.incr(failKey);
@@ -161,7 +167,10 @@ public class AuthServiceImpl implements IAuthService {
         }
     }
 
-    /** 登录成功清除失败计数 */
+    /**
+     * 登录成功，清除失败计数
+     * @param username 用户名
+     */
     private void clearLoginFailure(String username) {
         redisUtil.delete(cacheProperties.getLoginFailKey() + username);
     }

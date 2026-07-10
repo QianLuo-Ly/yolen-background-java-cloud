@@ -1,5 +1,7 @@
 package com.yolen.common.util;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import okhttp3.*;
 
@@ -14,13 +16,16 @@ import java.util.concurrent.TimeUnit;
  * @Describe: HTTP客户端工具类（基于OkHttp3）—— 超时读yml中 okhttp.connect-timeout 等配置
  */
 @Slf4j
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class HttpUtil {
-
-    private HttpUtil() {}
 
     private static final MediaType JSON = MediaType.parse("application/json; charset=utf-8");
     private static volatile OkHttpClient okHttpClient;
 
+    /**
+     * 获取 OkHttpClient 单例（双重检查锁）
+     * @return OkHttpClient 实例
+     */
     private static OkHttpClient client() {
         if (okHttpClient == null) {
             synchronized (HttpUtil.class) {
@@ -41,7 +46,6 @@ public final class HttpUtil {
 
     /**
      * GET 请求
-     *
      * @param url 请求地址
      * @return 响应体字符串
      */
@@ -51,7 +55,6 @@ public final class HttpUtil {
 
     /**
      * GET 请求（带参数）
-     *
      * @param url    请求地址
      * @param params URL 查询参数
      * @return 响应体字符串
@@ -62,7 +65,6 @@ public final class HttpUtil {
 
     /**
      * GET 请求（带参数和自定义 Header）
-     *
      * @param url     请求地址
      * @param params  URL 查询参数
      * @param headers 自定义请求头
@@ -95,7 +97,6 @@ public final class HttpUtil {
 
     /**
      * POST 请求，Content-Type 为 application/json
-     *
      * @param url  请求地址
      * @param json JSON 请求体
      * @return 响应体字符串
@@ -106,7 +107,6 @@ public final class HttpUtil {
 
     /**
      * POST JSON 请求（带自定义 Header）
-     *
      * @param url     请求地址
      * @param json    JSON 请求体
      * @param headers 自定义请求头
@@ -133,7 +133,6 @@ public final class HttpUtil {
 
     /**
      * POST 表单请求，Content-Type 为 application/x-www-form-urlencoded
-     *
      * @param url    请求地址
      * @param params 表单参数
      * @return 响应体字符串
@@ -144,7 +143,6 @@ public final class HttpUtil {
 
     /**
      * POST 表单请求（带自定义 Header）
-     *
      * @param url     请求地址
      * @param params  表单参数
      * @param headers 自定义请求头
@@ -173,7 +171,6 @@ public final class HttpUtil {
 
     /**
      * 异步 GET 请求，结果通过 Callback 回调
-     *
      * @param url      请求地址
      * @param callback OkHttp 回调
      */
@@ -183,7 +180,6 @@ public final class HttpUtil {
 
     /**
      * 异步 POST JSON 请求
-     *
      * @param url      请求地址
      * @param json     JSON 请求体
      * @param callback OkHttp 回调
@@ -195,6 +191,12 @@ public final class HttpUtil {
 
     // ==================== 兜底 ====================
 
+    /**
+     * 统一处理 HTTP 响应，非成功状态打印警告日志
+     * @param resp OkHttp 响应对象
+     * @return 响应体字符串，body 为空时返回 null
+     * @throws IOException 读取响应体异常
+     */
     private static String handleResponse(Response resp) throws IOException {
         if (!resp.isSuccessful()) {
             log.warn("HTTP请求非200: {} {}", resp.code(), resp.message());

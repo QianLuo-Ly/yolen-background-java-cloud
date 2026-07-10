@@ -38,9 +38,7 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
     private final GatewayProperties gatewayProperties;
 
     /**
-     * 过滤器执行优先级<br/>
-     * 值越小优先级越高，默认 -100，可通过 {@code gateway.filter.auth-order} 配置
-     *
+     * 过滤器执行优先级，值越小优先级越高，默认 -100
      * @return 优先级数值
      */
     @Override
@@ -49,12 +47,7 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
     }
 
     /**
-     * 全局鉴权过滤器核心逻辑<br/>
-     * 1. OPTIONS 预检请求直接放行<br/>
-     * 2. 白名单路径直接放行<br/>
-     * 3. 校验 Authorization 请求头中的 Bearer Token<br/>
-     * 4. Token 校验通过后将用户 ID 写入请求头 {@value RequestUtil#HEADER_USER_ID} 并向下游透传
-     *
+     * 全局鉴权过滤器核心逻辑：OPTIONS 预检直接放行，白名单直接放行，校验 Bearer Token 并透传用户 ID
      * @param exchange 当前请求上下文
      * @param chain    过滤器链
      * @return Mono 信号
@@ -90,9 +83,7 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
     }
 
     /**
-     * 判断当前请求路径是否在白名单内<br/>
-     * 使用前缀匹配，支持路径通配
-     *
+     * 判断当前请求路径是否在白名单内，使用前缀匹配
      * @param path 请求路径
      * @return true 在白名单内
      */
@@ -102,7 +93,6 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
 
     /**
      * 返回 401 未授权 JSON 响应
-     *
      * @param exchange 当前请求上下文
      * @param msg      错误提示信息
      * @return Mono 信号，表示响应已写入

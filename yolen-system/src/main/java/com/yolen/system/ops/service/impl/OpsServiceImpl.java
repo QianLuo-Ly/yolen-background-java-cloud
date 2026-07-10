@@ -21,6 +21,10 @@ import java.util.List;
 @Service
 public class OpsServiceImpl implements IOpsService {
 
+    /**
+     * 采集服务器运行时数据：操作系统、CPU、内存、磁盘
+     * @return 服务器状态信息
+     */
     @Override
     public ServerInfoVO getServerInfo() {
         OperatingSystemMXBean sunOsBean = (OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean();
@@ -70,10 +74,20 @@ public class OpsServiceImpl implements IOpsService {
                 .build();
     }
 
+    /**
+     * 字节转 GB，保留两位小数
+     * @param bytes 字节数
+     * @return GB 值
+     */
     private static double toGb(long bytes) {
         return round((double) bytes / (1024 * 1024 * 1024));
     }
 
+    /**
+     * 四舍五入保留两位小数
+     * @param v 原始值
+     * @return 四舍五入后的值
+     */
     private static double round(double v) {
         return Math.round(v * 100.0) / 100.0;
     }

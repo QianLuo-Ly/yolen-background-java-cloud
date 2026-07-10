@@ -24,9 +24,7 @@ import java.util.regex.Pattern;
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: XSS防护过滤器 — 清洗请求参数中的危险脚本注入
- * <p>
- * 在鉴权之前执行，对 Query 参数做无害化处理，拦截常见 XSS 攻击向量
+ * @Describe: XSS防护过滤器，清洗请求参数中的危险脚本注入
  **/
 @Slf4j
 @Component
@@ -53,11 +51,21 @@ public class XssFilter implements GlobalFilter, Ordered {
     private static final Pattern EXPRESSION = Pattern.compile("\\bexpression\\s*\\(",
             Pattern.CASE_INSENSITIVE);
 
+    /**
+     * 过滤器执行优先级，在鉴权之前执行
+     * @return 优先级数值
+     */
     @Override
     public int getOrder() {
         return -150;
     }
 
+    /**
+     * 对 Query 参数执行 XSS 清洗，脏数据重建 URI 后转发
+     * @param exchange 当前请求上下文
+     * @param chain 过滤器链
+     * @return Mono信号
+     */
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         ServerHttpRequest request = exchange.getRequest();
@@ -99,7 +107,11 @@ public class XssFilter implements GlobalFilter, Ordered {
         return chain.filter(exchange.mutate().request(mutated).build());
     }
 
-    /** 清洗单个值 */
+    /**
+     * 清洗单个字符串值，先 URL 解码再移除危险内容
+     * @param value 原始值
+     * @return 清洗后的安全值
+     */
     private String clean(String value) {
         if (value == null || value.isEmpty()) {
             return value;
@@ -117,6 +129,11 @@ public class XssFilter implements GlobalFilter, Ordered {
         return value;
     }
 
+    /**
+     * 将 Map 转换为 Spring MultiValueMap
+     * @param map 源 Map
+     * @return MultiValueMap 实例
+     */
     private static MultiValueMap<String, String> mapToMultiValueMap(Map<String, String> map) {
         LinkedMultiValueMap<String, String> result = new LinkedMultiValueMap<>();
         map.forEach(result::add);

@@ -22,7 +22,6 @@ public class SysRoleRpcServiceImpl implements SysRoleRpcService {
 
     /**
      * Dubbo RPC 实现：查询用户权限集合
-     *
      * @param userId 用户 ID
      * @return 权限标识集合
      */

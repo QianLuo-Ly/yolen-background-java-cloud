@@ -38,14 +38,16 @@ public interface ISysUserService extends IService<SysUserEntity> {
     // ==================== 用户业务 ====================
 
     /**
-     * 为用户分配角色<br/>
-     * 先删除用户已有的所有角色关联，再批量插入新的关联（保证原子性）
+     * 为用户分配角色，先全量删除再批量插入（原子性）
+     * @param userId  用户 ID
+     * @param roleIds 角色 ID 列表，为空时仅清空
      */
     void assignRoles(Long userId, List<Long> roleIds);
 
     /**
-     * 获取用户权限标识集合<br/>
-     * 查询链路：用户 → 角色关联 → 过滤启用角色 → 角色菜单关联 → 菜单权限标识
+     * 获取用户权限标识集合，查询链路：用户→角色→菜单权限标识
+     * @param userId 用户 ID
+     * @return 权限标识集合
      */
     Set<String> getUserPermissions(Long userId);
 

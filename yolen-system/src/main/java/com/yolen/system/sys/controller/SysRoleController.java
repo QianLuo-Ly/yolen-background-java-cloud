@@ -31,6 +31,12 @@ public class SysRoleController {
 
     private final ISysRoleService sysRoleService;
 
+    /**
+     * 分页查询角色
+     * @param current 当前页
+     * @param size 每页条数
+     * @return 分页结果
+     */
     @GetMapping("/page")
     @PreAuthorize("hasAuthority('sys:role:list')")
     @Operation(summary = "分页查询角色")
@@ -39,6 +45,11 @@ public class SysRoleController {
         return Result.ok(sysRoleService.pageRoles(current, size));
     }
 
+    /**
+     * 角色详情
+     * @param id 角色ID
+     * @return 角色信息
+     */
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('sys:role:list')")
     @Operation(summary = "角色详情")
@@ -46,6 +57,11 @@ public class SysRoleController {
         return Result.ok(sysRoleService.getRoleById(id));
     }
 
+    /**
+     * 新增角色
+     * @param dto 角色新增参数
+     * @return 操作结果
+     */
     @PostMapping
     @PreAuthorize("hasAuthority('sys:role:add')")
     @Operation(summary = "新增角色")
@@ -54,6 +70,11 @@ public class SysRoleController {
         return Result.ok();
     }
 
+    /**
+     * 更新角色
+     * @param dto 角色更新参数
+     * @return 操作结果
+     */
     @PutMapping
     @PreAuthorize("hasAuthority('sys:role:edit')")
     @Operation(summary = "更新角色")
@@ -62,6 +83,11 @@ public class SysRoleController {
         return Result.ok();
     }
 
+    /**
+     * 删除角色
+     * @param id 角色ID
+     * @return 操作结果
+     */
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('sys:role:delete')")
     @Operation(summary = "删除角色")
@@ -72,6 +98,10 @@ public class SysRoleController {
 
     // ==================== 导出 ====================
 
+    /**
+     * 导出角色列表
+     * @param response HTTP响应
+     */
     @GetMapping("/export")
     @PreAuthorize("hasAuthority('sys:role:list')")
     @Operation(summary = "导出角色列表")

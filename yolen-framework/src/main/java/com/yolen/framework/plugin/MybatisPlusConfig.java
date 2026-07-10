@@ -6,13 +6,17 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * MyBatis-Plus 插件配置
- *
- * @author YoLen
+ * @Author: YoLen
+ * @Date: 2026/07/01 10:00
+ * @Describe: MyBatis-Plus 插件配置
  */
 @Configuration
 public class MybatisPlusConfig {
 
+    /**
+     * 配置 MyBatis-Plus 拦截器（分页插件）
+     * @return MyBatis-Plus拦截器
+     */
     @Bean
     public MybatisPlusInterceptor mybatisPlusInterceptor() {
         MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();

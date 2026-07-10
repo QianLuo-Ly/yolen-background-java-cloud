@@ -28,6 +28,12 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final SecurityProperties securityProperties;
 
+    /**
+     * 配置 Spring Security 过滤链，禁用 CSRF/Session，集成 JWT 过滤器
+     * @param http HttpSecurity 配置对象
+     * @return SecurityFilterChain 实例
+     * @throws Exception 配置异常
+     */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         var matchers = securityProperties.getIgnorePaths().stream()

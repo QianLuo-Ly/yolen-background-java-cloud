@@ -31,6 +31,12 @@ public class SysMenuController {
 
     private final ISysMenuService sysMenuService;
 
+    /**
+     * 分页查询菜单
+     * @param current 当前页
+     * @param size 每页条数
+     * @return 分页结果
+     */
     @GetMapping("/page")
     @PreAuthorize("hasAuthority('sys:menu:list')")
     @Operation(summary = "分页查询菜单")
@@ -39,6 +45,10 @@ public class SysMenuController {
         return Result.ok(sysMenuService.pageMenus(current, size));
     }
 
+    /**
+     * 查询菜单树
+     * @return 菜单树列表
+     */
     @GetMapping("/tree")
     @PreAuthorize("hasAuthority('sys:menu:list')")
     @Operation(summary = "查询菜单树")
@@ -46,6 +56,11 @@ public class SysMenuController {
         return Result.ok(sysMenuService.listTree());
     }
 
+    /**
+     * 菜单详情
+     * @param id 菜单ID
+     * @return 菜单信息
+     */
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('sys:menu:list')")
     @Operation(summary = "菜单详情")
@@ -53,6 +68,11 @@ public class SysMenuController {
         return Result.ok(sysMenuService.getMenuById(id));
     }
 
+    /**
+     * 新增菜单
+     * @param dto 菜单新增参数
+     * @return 操作结果
+     */
     @PostMapping
     @PreAuthorize("hasAuthority('sys:menu:add')")
     @Operation(summary = "新增菜单")
@@ -61,6 +81,11 @@ public class SysMenuController {
         return Result.ok();
     }
 
+    /**
+     * 更新菜单
+     * @param dto 菜单更新参数
+     * @return 操作结果
+     */
     @PutMapping
     @PreAuthorize("hasAuthority('sys:menu:edit')")
     @Operation(summary = "更新菜单")
@@ -69,6 +94,11 @@ public class SysMenuController {
         return Result.ok();
     }
 
+    /**
+     * 删除菜单
+     * @param id 菜单ID
+     * @return 操作结果
+     */
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('sys:menu:delete')")
     @Operation(summary = "删除菜单")
@@ -77,6 +107,12 @@ public class SysMenuController {
         return Result.ok();
     }
 
+    /**
+     * 为角色分配菜单
+     * @param roleId 角色ID
+     * @param menuIds 菜单ID列表
+     * @return 操作结果
+     */
     @PostMapping("/assignToRole")
     @PreAuthorize("hasAuthority('sys:menu:assign')")
     @Operation(summary = "为角色分配菜单")
@@ -87,6 +123,10 @@ public class SysMenuController {
 
     // ==================== 导出 ====================
 
+    /**
+     * 导出菜单列表
+     * @param response HTTP响应
+     */
     @GetMapping("/export")
     @PreAuthorize("hasAuthority('sys:menu:list')")
     @Operation(summary = "导出菜单列表")

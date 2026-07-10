@@ -44,6 +44,11 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
 
     // ==================== 菜单标准CRUD ====================
 
+    /**
+     * 根据 ID 查询菜单详情
+     * @param id 菜单ID
+     * @return 菜单信息
+     */
     @Override
     @Transactional(readOnly = true)
     public SysMenuVO getMenuById(Long id) {
@@ -51,6 +56,12 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
         return BeanConvertUtil.convert(entity, SysMenuVO.class);
     }
 
+    /**
+     * 分页查询菜单列表，按排序字段升序
+     * @param current 当前页
+     * @param size 每页条数
+     * @return 分页结果
+     */
     @Override
     @Transactional(readOnly = true)
     public PageResult<SysMenuVO> pageMenus(int current, int size) {
@@ -60,6 +71,10 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);
     }
 
+    /**
+     * 新增菜单
+     * @param dto 菜单新增参数
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void addMenu(SysMenuAddDTO dto) {
@@ -67,6 +82,10 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
         this.save(entity);
     }
 
+    /**
+     * 更新菜单
+     * @param dto 菜单更新参数
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateMenu(SysMenuUpdateDTO dto) {
@@ -74,6 +93,10 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
         this.updateById(entity);
     }
 
+    /**
+     * 删除菜单，若角色有关联则禁止删除
+     * @param id 菜单ID
+     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteMenu(Long id) {
@@ -87,6 +110,10 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
 
     // ==================== 导出 ====================
 
+    /**
+     * 导出全量菜单列表，按排序字段升序
+     * @return 菜单导出 VO 列表
+     */
     @Override
     @Transactional(readOnly = true)
     public List<SysMenuExportVO> exportMenus() {
@@ -98,8 +125,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
     // ==================== 菜单业务 ====================
 
     /**
-     * 查询全部菜单并按排序字段升序返回 VO 列表
-     *
+     * 查询全部菜单，按排序升序返回
      * @return 菜单 VO 列表
      */
     @Override
@@ -110,6 +136,10 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
         return BeanConvertUtil.convertList(list, SysMenuVO.class);
     }
 
+    /**
+     * 查询菜单树，从根节点递归构建
+     * @return 菜单树列表
+     */
     @Override
     @Transactional(readOnly = true)
     public List<SysMenuVO> listTree() {
@@ -121,7 +151,6 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
 
     /**
      * 递归构建菜单树
-     *
      * @param all      全部菜单 VO
      * @param parentId 当前层级父节点 ID
      * @return 该层级子节点列表
@@ -137,8 +166,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
     }
 
     /**
-     * 根据菜单 ID 查询菜单并转为 VO 返回
-     *
+     * 根据菜单 ID 查询菜单并转为 VO
      * @param id 菜单 ID
      * @return 菜单 VO，不存在时返回 null
      */
@@ -150,9 +178,7 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
     }
 
     /**
-     * 为角色分配菜单权限<br/>
-     * 先删除角色已有的所有菜单关联，再批量插入新的关联（保证原子性）
-     *
+     * 为角色分配菜单权限，先全量删除再批量插入（原子性）
      * @param roleId  角色 ID
      * @param menuIds 菜单 ID 集合，为空时仅清空
      */

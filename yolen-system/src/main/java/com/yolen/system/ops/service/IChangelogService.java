@@ -9,7 +9,6 @@ public interface IChangelogService {
 
     /**
      * 获取更新日志 Markdown 原文
-     *
      * @return 更新日志内容
      */
     String getChangelog();

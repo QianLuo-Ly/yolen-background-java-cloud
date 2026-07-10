@@ -2,6 +2,7 @@ package com.yolen.ai.service.impl;
 
 import com.yolen.ai.service.IAiFuncCallService;
 import com.yolen.ai.tool.SystemTools;
+import com.yolen.common.enums.ResultCodeEnum;
 import com.yolen.common.response.Result;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -12,10 +13,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * AI Function Calling 服务实现（Spring AI 版）
- *
- * <p>整个 function calling 的复杂编排全部由 Spring AI 在底层完成，
- * Service 层只需要一句话：{@code chatClient.prompt().user(msg).tools(...).call().content()}
+ * @Author: YoLen
+ * @Date: 2026/07/08 10:00
+ * @Describe: AI Function Calling 服务实现（Spring AI 版）
  */
 @Slf4j
 @Service
@@ -28,6 +28,11 @@ public class AiFuncCallAiServiceImpl implements IAiFuncCallService {
     /** @Tool 注解的工具组件，Spring AI 自动扫描并注册 */
     private final SystemTools systemTools;
 
+    /**
+     * Function Calling 演示，完整编排工具注册、AI 调用、结果返回
+     * @param message 用户消息
+     * @return 包含回复内容、调用轮次、耗时的结果
+     */
     @Override
     public Result<Map<String, Object>> demo(String message) {
         long start = System.currentTimeMillis();
@@ -48,11 +53,11 @@ public class AiFuncCallAiServiceImpl implements IAiFuncCallService {
             data.put("reply", reply);
             data.put("rounds", -1);   // Spring AI 屏蔽了底层轮次细节，-1 表示由框架自动编排
             data.put("costMs", System.currentTimeMillis() - start);
-            return Result.ok(data);
 
+            return Result.ok(data);
         } catch (Exception e) {
             log.error("Spring AI 演示异常：message={}", message, e);
-            return Result.fail(500, "Spring AI 演示异常：" + e.getMessage());
+            return Result.fail(ResultCodeEnum.ERROR.getCode(), "Spring AI 演示异常：" + e.getMessage());
         }
     }
 }

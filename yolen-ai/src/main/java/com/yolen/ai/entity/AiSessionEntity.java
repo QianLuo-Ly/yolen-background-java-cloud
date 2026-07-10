@@ -9,9 +9,9 @@ import java.time.LocalDateTime;
 
 /**
  * @Author: YoLen
- * @Date: 2026/07/08
+ * @Date: 2026/07/08 10:00
  * @Describe: AI 对话会话实体
- **/
+ */
 @Data
 @TableName("ai_session")
 public class AiSessionEntity {

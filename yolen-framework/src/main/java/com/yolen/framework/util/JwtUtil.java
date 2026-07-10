@@ -23,13 +23,20 @@ public class JwtUtil {
 
     private final JwtProperties jwtProperties;
 
-    /** 根据配置生成HMAC-SHA256签名密钥 */
+    /**
+     * 根据配置生成HMAC-SHA256签名密钥
+     * @return 签名密钥
+     */
     private SecretKey getSecretKey() {
         byte[] keyBytes = jwtProperties.getSecret().getBytes(StandardCharsets.UTF_8);
         return new SecretKeySpec(keyBytes, jwtProperties.getAlgorithm());
     }
 
-    /** 生成JWT令牌，sub=用户ID */
+    /**
+     * 生成JWT令牌，sub=用户ID
+     * @param userId 用户ID
+     * @return JWT令牌字符串
+     */
     public String generateToken(String userId) {
         Date now = DateUtils.nowUtilDate();
         Date expiration = DateUtils.toDate(now.getTime() + jwtProperties.getExpire());
@@ -42,13 +49,21 @@ public class JwtUtil {
                 .compact();
     }
 
-    /** 从令牌中提取用户ID */
+    /**
+     * 从令牌中提取用户ID
+     * @param token JWT令牌
+     * @return 用户ID
+     */
     public String getUserId(String token) {
         Claims claims = parseToken(token);
         return claims != null ? claims.getSubject() : null;
     }
 
-    /** 校验令牌是否无效（签名错误或已过期） */
+    /**
+     * 校验令牌是否无效（签名错误或已过期）
+     * @param token JWT令牌
+     * @return true=令牌无效
+     */
     public boolean isTokenInvalid(String token) {
         try {
             parseToken(token);
@@ -58,7 +73,11 @@ public class JwtUtil {
         }
     }
 
-    /** 解析令牌负载，失败返回null */
+    /**
+     * 解析令牌负载，失败返回null
+     * @param token JWT令牌
+     * @return Claims负载
+     */
     private Claims parseToken(String token) {
         return Jwts.parser()
                 .verifyWith(getSecretKey())

@@ -10,7 +10,7 @@ import java.io.Serializable;
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
  * @Describe: 用户传输对象
- **/
+ */
 @Data
 @Schema(description = "用户信息")
 public class SysUserRpcDTO implements Serializable {

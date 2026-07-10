@@ -1,27 +1,17 @@
 package com.yolen.framework.util;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
 import java.util.regex.Pattern;
 
 /**
  * @Author: YoLen
- * @Date: 2026/07/03 10:00
- * @Describe: 日志敏感字段脱敏工具 — 将 SQL 参数日志中的密码等字段值替换为 ***
- * <p>
- * 支持多种常见格式的 key=value 匹配：
- * <ul>
- *   <li>标准格式：password=123456</li>
- *   <li>引号包裹：password='123456' 或 password="123456"</li>
- *   <li>JSON 风格："password":"123456"</li>
- *   <li>冒号分隔：password: 123456</li>
- * </ul>
- * 脱敏字段包括：password、secret、token、身份证、手机号、邮箱、银行卡等
- * </p>
- **/
+ * @Date: 2026/07/01 10:00
+ * @Describe: 日志敏感字段脱敏工具，将 SQL 参数中的密码等替换为 ***
+ */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class SensitiveMaskUtil {
-
-    private SensitiveMaskUtil() {
-        // 工具类禁止实例化
-    }
 
     /** 敏感字段关键词列表 */
     private static final String[] SENSITIVE_KEYS = {
@@ -38,12 +28,8 @@ public final class SensitiveMaskUtil {
     };
 
     /**
-     * 匹配模式：可选引号 + 敏感字段名 + 可选引号 + 分隔符(=或:) + 值<br/>
-     * 分组说明：<br/>
-     * $1 = key 前的引号（可选）<br/>
-     * $2 = 敏感字段名<br/>
-     * $3 = 分隔符及前后空白（如 " = "、":"、" : "）<br/>
-     * $4 = 值（含引号或不含）
+     * 匹配模式：可选引号 + 敏感字段名 + 可选引号 + 分隔符(=或:) + 值
+     * $1=key前引号 $2=字段名 $3=分隔符 $4=值
      */
     private static final Pattern MASK_PATTERN;
 
@@ -56,7 +42,6 @@ public final class SensitiveMaskUtil {
 
     /**
      * 对日志文本中的敏感字段值进行脱敏处理
-     *
      * @param text 原始日志文本（如 SQL 参数 toString）
      * @return 脱敏后的文本，null 输入返回 null
      */

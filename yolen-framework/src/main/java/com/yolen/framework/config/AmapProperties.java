@@ -6,9 +6,9 @@ import org.springframework.stereotype.Component;
 
 /**
  * @Author: YoLen
- * @Date: 2026/07/07
+ * @Date: 2026/07/07 10:00
  * @Describe: 高德地图API配置
- **/
+ */
 @Data
 @Component
 @ConfigurationProperties(prefix = "amap")

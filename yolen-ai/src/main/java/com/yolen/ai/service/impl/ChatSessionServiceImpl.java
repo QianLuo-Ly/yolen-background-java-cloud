@@ -27,9 +27,7 @@ import java.util.concurrent.TimeUnit;
 /**
  * @Author: YoLen
  * @Date: 2026/07/08 10:00
- * @Describe: 对话会话管理实现 — 双存储策略：
- * - DB（PostgreSQL）做持久化，重启不丢
- * - Redis 做热缓存 + 用户会话索引（ZSet）
+ * @Describe: 对话会话管理实现（DB + Redis 双存储策略）
  */
 @Slf4j
 @Service
@@ -56,9 +54,7 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
     private static final long MAX_SESSIONS = 50;
 
     /**
-     * 创建新会话。同时向数据库写入会话记录与 system prompt 消息，
-     * 并将消息列表及元数据缓存至 Redis，最后将 sessionId 加入用户的有序集合中。
-     *
+     * 创建新会话，写 DB + 缓存 Redis + 加入用户有序集合
      * @param userId 所属用户唯一标识
      * @return 新创建的会话唯一标识
      */
@@ -101,10 +97,7 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
     }
 
     /**
-     * 使用用户发送的第一条消息自动生成会话标题。
-     *
-     * <p>仅在当前标题为默认值"新对话"时生效，标题超过 30 个字符会被截断并追加省略号。</p>
-     *
+     * 首条消息自动生成会话标题，仅在标题为默认值时生效，超30字截断
      * @param sessionId   目标会话唯一标识
      * @param userMessage 用户发送的消息内容
      */
@@ -129,10 +122,9 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
     }
 
     /**
-     * 手动更新会话标题，同步写 DB 与 Redis。
-     *
+     * 手动更新会话标题，同步写 DB 与 Redis，空值忽略
      * @param sessionId 目标会话唯一标识
-     * @param title     新标题，为 {@code null} 或空字符串时忽略本次更新
+     * @param title     新标题
      */
     @Override
     public void updateTitle(String sessionId, String title) {
@@ -145,8 +137,7 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
     }
 
     /**
-     * 更新会话的最后活跃时间（用于排序），同步写 DB 与 Redis。
-     *
+     * 更新会话最后活跃时间，同步写 DB 与 Redis
      * @param sessionId 目标会话唯一标识
      * @param userId    所属用户唯一标识，用于更新 ZSet 中的 score
      */
@@ -160,10 +151,7 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
     }
 
     /**
-     * 获取用户最近会话列表（最多 {@value #MAX_SESSIONS} 条，按更新时间倒序）。
-     *
-     * <p>优先从 Redis ZSet 读取，若缓存未命中则回退到 DB 查询并重建缓存。</p>
-     *
+     * 获取用户最近会话列表，按更新时间倒序，优先读 Redis 兜底查 DB
      * @param userId 用户唯一标识
      * @return 会话视图列表，无数据时返回空列表
      */
@@ -211,10 +199,7 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
     }
 
     /**
-     * 获取指定会话的完整消息列表（含 system prompt）。
-     *
-     * <p>优先从 Redis 缓存读取 JSON 并反序列化，未命中则查 DB 并回写缓存。</p>
-     *
+     * 获取指定会话的完整消息列表（含 system prompt），优先读 Redis 兜底查 DB
      * @param sessionId 会话唯一标识
      * @return 消息列表，无数据时返回空列表
      */
@@ -241,8 +226,7 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
     }
 
     /**
-     * 获取会话中用户可见的消息列表（过滤掉 system 角色消息）。
-     *
+     * 获取会话中用户可见的消息列表，过滤 system 角色
      * @param sessionId 会话唯一标识
      * @return 过滤后的消息列表
      */
@@ -254,10 +238,9 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
     }
 
     /**
-     * 向指定会话追加一条消息，同时持久化到 DB 并更新 Redis 缓存。
-     *
+     * 向指定会话追加一条消息，同步写 DB 并更新 Redis
      * @param sessionId 会话唯一标识
-     * @param role      消息角色（如 "user"、"assistant"）
+     * @param role      消息角色（user/assistant）
      * @param content   消息内容
      */
     @Override
@@ -278,10 +261,7 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
     }
 
     /**
-     * 更新会话中最后一条指定角色的消息内容。
-     *
-     * <p>常用于流式输出结束后将占位/部分内容替换为完整回复，同步更新 DB 与 Redis 缓存。</p>
-     *
+     * 更新会话中最后一条指定角色的消息，用于流式结束后替换完整回复
      * @param sessionId 会话唯一标识
      * @param role      需更新的消息角色
      * @param content   更新后的完整内容
@@ -314,18 +294,8 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
     }
 
     /**
-     * 删除指定会话及其关联数据。
-     *
-     * <p>操作流程：</p>
-     * <ol>
-     *   <li>先从 Redis 元数据中提取 userId，用于后续清理用户会话列表；</li>
-     *   <li>删除数据库中该会话的所有 AI 消息记录；</li>
-     *   <li>删除数据库中的会话记录；</li>
-     *   <li>清除 Redis 中该会话的缓存数据（Session 数据与 Meta 数据）；</li>
-     *   <li>若会话关联了用户，则从用户的会话有序集合中移除该会话。</li>
-     * </ol>
-     *
-     * @param sessionId 待删除的会话唯一标识，不可为 {@code null}
+     * 删除指定会话及关联数据（DB + Redis + ZSet）
+     * @param sessionId 待删除的会话唯一标识
      */
     @Override
     @Transactional
@@ -350,7 +320,9 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
     // ==================== 私有辅助方法 ====================
 
     /**
-     * 保存会话消息列表到 Redis（覆盖写 + 设置 TTL）
+     * 保存会话消息列表到 Redis，覆盖写并设置 TTL
+     * @param sessionId 会话ID
+     * @param messages  消息列表
      */
     private void saveSessionToRedis(String sessionId, List<ChatMessage> messages) {
         redisUtil.set(SESSION_KEY_PREFIX + sessionId, JsonUtil.toJson(messages),
@@ -359,6 +331,11 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
 
     /**
      * 保存会话元数据到 Redis Hash（标题/用户/时间戳 + TTL）
+     * @param sessionId 会话ID
+     * @param title     会话标题
+     * @param userId    用户ID
+     * @param createdAt 创建时间戳
+     * @param updatedAt 更新时间戳
      */
     private void saveMetaToRedis(String sessionId, String title, String userId,
                                   long createdAt, long updatedAt) {
@@ -373,6 +350,8 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
 
     /**
      * 从 DB 重建用户会话缓存（ZSet + Meta Hash），用于缓存兜底
+     * @param userId   用户ID
+     * @param sessions 会话列表
      */
     private void rebuildUserSessionCache(String userId, List<AiSessionEntity> sessions) {
         String zsetKey = USER_SESSIONS_PREFIX + userId;
@@ -388,6 +367,8 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
 
     /**
      * LocalDateTime 转毫秒时间戳
+     * @param dt 日期时间对象
+     * @return 毫秒时间戳
      */
     private static long toEpochMillis(LocalDateTime dt) {
         return dt.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();

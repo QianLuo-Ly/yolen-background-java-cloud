@@ -1,5 +1,7 @@
 package com.yolen.common.util;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.security.SecureRandom;
@@ -10,9 +12,8 @@ import java.security.SecureRandom;
  * @Describe: ID生成器工具类 — 雪花算法 / UUID / 业务号
  */
 @Slf4j
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class IdGeneratorUtils {
-
-    private IdGeneratorUtils() {}
 
     // ==================== 雪花算法 ====================
 
@@ -34,7 +35,10 @@ public class IdGeneratorUtils {
 
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
-    /** 生成雪花算法ID（分布式唯一） */
+    /**
+     * 生成雪花算法ID（分布式唯一）
+     * @return 结果
+     */
     public static synchronized long generateSnowflakeId() {
         long timestamp = DateUtils.currentTimeMillis();
         if (timestamp < lastTimestamp) {
@@ -55,6 +59,11 @@ public class IdGeneratorUtils {
                 | sequence;
     }
 
+    /**
+     * 等待下一毫秒（时钟回拨时自旋等待）
+     * @param lastTimestamp 上次生成 ID 的时间戳
+     * @return 大于 lastTimestamp 的当前时间戳
+     */
     private static long waitNextMillis(long lastTimestamp) {
         long timestamp = DateUtils.currentTimeMillis();
         while (timestamp <= lastTimestamp) {
@@ -63,6 +72,10 @@ public class IdGeneratorUtils {
         return timestamp;
     }
 
+    /**
+     * 设置雪花算法工作节点 ID
+     * @param workerId 工作节点 ID（0~31）
+     */
     public static void setWorkerId(long workerId) {
         if (workerId < 0 || workerId > MAX_WORKER_ID) {
             throw new IllegalArgumentException("工作节点ID必须在0-" + MAX_WORKER_ID + "之间");
@@ -70,6 +83,10 @@ public class IdGeneratorUtils {
         IdGeneratorUtils.workerId = workerId;
     }
 
+    /**
+     * 设置雪花算法数据中心 ID
+     * @param dataCenterId 数据中心 ID（0~31）
+     */
     public static void setDataCenterId(long dataCenterId) {
         if (dataCenterId < 0 || dataCenterId > MAX_DATA_CENTER_ID) {
             throw new IllegalArgumentException("数据中心ID必须在0-" + MAX_DATA_CENTER_ID + "之间");
@@ -79,26 +96,38 @@ public class IdGeneratorUtils {
 
     // ==================== UUID ====================
 
-    /** UUID（无横杠），委托给 StringUtils */
+    /**
+     * UUID（无横杠），委托给 StringUtils
+     * @return 结果
+     */
     public static String generateUuid() {
         return StringUtils.uuid();
     }
 
-    /** 短UUID（8位） */
+    /**
+     * 短UUID（8位）
+     * @return 结果
+     */
     public static String generateShortUuid() {
         return StringUtils.uuid().substring(0, 8);
     }
 
     // ==================== 业务号 ====================
 
-    /** 订单号：yyyyMMddHHmmss + 6位随机数 */
+    /**
+     * 订单号：yyyyMMddHHmmss + 6位随机数
+     * @return 结果
+     */
     public static String generateOrderNo() {
         String dateStr = DateUtils.format(DateUtils.nowDateTime(), "yyyyMMddHHmmss");
         int randomNum = SECURE_RANDOM.nextInt(900000) + 100000;
         return dateStr + randomNum;
     }
 
-    /** 交易流水号：T + yyyyMMddHHmmssSSS + 8位随机数 */
+    /**
+     * 交易流水号：T + yyyyMMddHHmmssSSS + 8位随机数
+     * @return 结果
+     */
     public static String generateTransactionNo() {
         String dateStr = DateUtils.format(DateUtils.nowDateTime(), "yyyyMMddHHmmssSSS");
         int randomNum = SECURE_RANDOM.nextInt(90000000) + 10000000;

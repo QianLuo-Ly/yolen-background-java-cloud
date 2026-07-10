@@ -16,6 +16,10 @@ public class ChangelogServiceImpl implements IChangelogService {
 
     private static final String CHANGELOG_PATH = "markdown/04-Changelog.md";
 
+    /**
+     * 读取 classpath 下的更新日志 Markdown 文件
+     * @return 更新日志原文
+     */
     @Override
     public String getChangelog() {
         try {

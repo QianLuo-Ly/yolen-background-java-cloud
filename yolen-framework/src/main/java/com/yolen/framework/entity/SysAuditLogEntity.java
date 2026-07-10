@@ -11,7 +11,7 @@ import lombok.EqualsAndHashCode;
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
  * @Describe: 操作审计日志实体
- **/
+ */
 @Data
 @EqualsAndHashCode(callSuper = true)
 @TableName("sys_audit_log")

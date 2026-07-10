@@ -30,7 +30,11 @@ import java.io.StringWriter;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    /** 业务异常：返回自定义消息 */
+    /**
+     * 业务异常：返回自定义消息
+     * @param e 业务异常
+     * @return 统一失败结果
+     */
     @ExceptionHandler(BusinessException.class)
     @ResponseStatus(HttpStatus.OK)
     public Result<Void> handleBusinessException(BusinessException e) {
@@ -38,7 +42,11 @@ public class GlobalExceptionHandler {
         return Result.fail(e.getCode(), e.getMessage());
     }
 
-    /** 请求参数异常：400 */
+    /**
+     * 请求参数异常：400
+     * @param e 请求参数异常
+     * @return 统一失败结果
+     */
     @ExceptionHandler(BadRequestException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Result<Void> handleBadRequestException(BadRequestException e) {
@@ -46,7 +54,11 @@ public class GlobalExceptionHandler {
         return Result.fail(ResultCodeEnum.BAD_REQUEST.getCode(), e.getMessage());
     }
 
-    /** DTO @Valid 校验失败（JSON请求体） */
+    /**
+     * DTO @Valid 校验失败（JSON请求体）
+     * @param e 校验异常
+     * @return 统一失败结果
+     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Result<Void> handleMethodArgumentNotValid(MethodArgumentNotValidException e) {
@@ -57,7 +69,11 @@ public class GlobalExceptionHandler {
         return Result.fail(ResultCodeEnum.BAD_REQUEST.getCode(), msg);
     }
 
-    /** @Valid 校验失败（Query参数/表单） */
+    /**
+     * @Valid 校验失败（Query参数/表单）
+     * @param e 绑定异常
+     * @return 统一失败结果
+     */
     @ExceptionHandler(BindException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Result<Void> handleBindException(BindException e) {
@@ -68,7 +84,11 @@ public class GlobalExceptionHandler {
         return Result.fail(ResultCodeEnum.BAD_REQUEST.getCode(), msg);
     }
 
-    /** @Validated 校验失败（路径/Query参数） */
+    /**
+     * @Validated 校验失败（路径/Query参数）
+     * @param e 约束违反异常
+     * @return 统一失败结果
+     */
     @ExceptionHandler(ConstraintViolationException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Result<Void> handleConstraintViolation(ConstraintViolationException e) {
@@ -79,7 +99,11 @@ public class GlobalExceptionHandler {
         return Result.fail(ResultCodeEnum.BAD_REQUEST.getCode(), msg);
     }
 
-    /** 未授权：401 */
+    /**
+     * 未授权：401
+     * @param e 未授权异常
+     * @return 统一失败结果
+     */
     @ExceptionHandler(UnauthorizedException.class)
     @ResponseStatus(HttpStatus.UNAUTHORIZED)
     public Result<Void> handleUnauthorizedException(UnauthorizedException e) {
@@ -87,7 +111,11 @@ public class GlobalExceptionHandler {
         return Result.fail(ResultCodeEnum.UNAUTHORIZED.getCode(), e.getMessage());
     }
 
-    /** 无权限：403 */
+    /**
+     * 无权限：403
+     * @param e 禁止访问异常
+     * @return 统一失败结果
+     */
     @ExceptionHandler(ForbiddenException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public Result<Void> handleForbiddenException(ForbiddenException e) {
@@ -95,7 +123,11 @@ public class GlobalExceptionHandler {
         return Result.fail(ResultCodeEnum.FORBIDDEN.getCode(), e.getMessage());
     }
 
-    /** Spring Security 权限不足 */
+    /**
+     * Spring Security 权限不足
+     * @param e 权限拒绝异常
+     * @return 统一失败结果
+     */
     @ExceptionHandler(AccessDeniedException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public Result<Void> handleAccessDeniedException(AccessDeniedException e) {
@@ -103,7 +135,11 @@ public class GlobalExceptionHandler {
         return Result.fail(ResultCodeEnum.FORBIDDEN.getCode(), "权限不足");
     }
 
-    /** 兜底：未预期的系统异常 */
+    /**
+     * 兜底：未预期的系统异常
+     * @param e 系统异常
+     * @return 统一失败结果
+     */
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public Result<Void> handleException(Exception e) {
@@ -114,9 +150,7 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 控制台横幅打印异常摘要<br/>
-     * 预期内异常用 WARN 级别，系统异常（含堆栈）用 ERROR 级别
-     *
+     * 控制台横幅打印异常摘要，预期内异常用 WARN 级别，系统异常用 ERROR 级别
      * @param type      异常类型描述
      * @param status    HTTP 状态码
      * @param message   异常消息

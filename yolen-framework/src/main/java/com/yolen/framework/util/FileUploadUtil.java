@@ -36,7 +36,6 @@ public class FileUploadUtil {
 
     /**
      * 统一上传入口：根据文件扩展名自动分发到对应子目录（分类规则来自 YAML 配置）
-     *
      * @param file 上传的文件
      * @return 文件访问 URL（含 accessPrefix）
      * @throws IOException IO异常
@@ -51,13 +50,18 @@ public class FileUploadUtil {
 
     // ==================== 文件操作 ====================
 
-    /** 根据相对路径解析为物理文件路径 */
+    /**
+     * 根据相对路径解析为物理文件路径
+     * @param relativePath 相对路径
+     * @return 物理文件路径
+     */
     public Path resolvePath(String relativePath) {
         return Paths.get(config.getUploadDir(), relativePath);
     }
 
     /**
      * 删除文件
+     * @param filePath 文件相对路径
      */
     public void deleteFile(String filePath) {
         try {
@@ -67,12 +71,20 @@ public class FileUploadUtil {
         }
     }
 
-    /** 检查文件是否存在 */
+    /**
+     * 检查文件是否存在
+     * @param filePath 文件相对路径
+     * @return true=存在
+     */
     public boolean fileExists(String filePath) {
         return Files.exists(Paths.get(config.getUploadDir(), filePath));
     }
 
-    /** 获取文件大小（字节），失败返回0 */
+    /**
+     * 获取文件大小（字节），失败返回0
+     * @param filePath 文件相对路径
+     * @return 文件大小（字节）
+     */
     public long getFileSize(String filePath) {
         try {
             return Files.size(Paths.get(config.getUploadDir(), filePath));
@@ -82,12 +94,19 @@ public class FileUploadUtil {
         }
     }
 
-    /** 获取上传根目录 */
+    /**
+     * 获取上传根目录
+     * @return 上传根目录路径
+     */
     public String getUploadDir() {
         return config.getUploadDir();
     }
 
-    /** 编码文件名（下载时避免中文乱码） */
+    /**
+     * 编码文件名（下载时避免中文乱码）
+     * @param filename 文件名
+     * @return URL编码后的文件名
+     */
     public String encodeFilename(String filename) {
         return URLEncoder.encode(filename, StandardCharsets.UTF_8).replaceAll("\\+", "%20");
     }
@@ -96,7 +115,6 @@ public class FileUploadUtil {
 
     /**
      * 上传文件到指定目录
-     *
      * @param file      上传的文件
      * @param targetDir 目标目录（绝对路径）
      * @return 文件相对路径（相对 targetDir）
@@ -125,7 +143,6 @@ public class FileUploadUtil {
 
     /**
      * 根据扩展名解析目标目录（绝对路径）
-     *
      * @param extension 文件扩展名（不含点号）
      * @return 目标目录绝对路径
      */
@@ -147,6 +164,9 @@ public class FileUploadUtil {
 
     /**
      * 将相对 targetDir 的路径转为相对 uploadDir 根目录的路径
+     * @param relativePart 相对 targetDir 的路径
+     * @param targetDir 目标目录
+     * @return 相对 uploadDir 根目录的路径
      */
     private String toUploadRootPath(String relativePart, String targetDir) {
         String subdir = targetDir.substring(config.getUploadDir().length()).replace('\\', '/');
@@ -158,6 +178,7 @@ public class FileUploadUtil {
 
     /**
      * 验证文件（大小、空值、危险扩展名）
+     * @param file 上传的文件
      */
     private void validateFile(MultipartFile file) {
         if (file == null || file.isEmpty()) {
@@ -180,7 +201,11 @@ public class FileUploadUtil {
         }
     }
 
-    /** 获取文件扩展名（不含点号） */
+    /**
+     * 获取文件扩展名（不含点号）
+     * @param filename 文件名
+     * @return 扩展名
+     */
     private String getFileExtension(String filename) {
         if (filename == null || !filename.contains(".")) {
             return StringUtils.EMPTY;
@@ -188,7 +213,11 @@ public class FileUploadUtil {
         return filename.substring(filename.lastIndexOf(".") + 1);
     }
 
-    /** 生成唯一文件名（UUID + 扩展名） */
+    /**
+     * 生成唯一文件名（UUID + 扩展名）
+     * @param extension 扩展名
+     * @return 唯一文件名
+     */
     private String generateFileName(String extension) {
         String uuid = UUID.randomUUID().toString().replace("-", "");
         return extension.isEmpty() ? uuid : uuid + "." + extension;

@@ -16,8 +16,8 @@ import java.io.Serializable;
 @TableName("sys_user_role")
 public class SysUserRoleEntity implements Serializable {
 
-    @TableId(type = IdType.AUTO)
     /** ID */
+    @TableId(type = IdType.AUTO)
     private Long id;
 
     /** 用户ID */

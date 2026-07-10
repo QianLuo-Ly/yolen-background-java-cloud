@@ -2,6 +2,8 @@ package com.yolen.framework.util;
 
 import com.yolen.common.util.StringUtils;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -9,10 +11,9 @@ import org.springframework.web.context.request.ServletRequestAttributes;
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
  * @Describe: 请求工具类
- **/
+ */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class RequestUtil {
-
-    private RequestUtil() {}
 
     // ---- Header 常量 ----
     public static final String HEADER_FORWARDED_FOR = "X-Forwarded-For";
@@ -29,7 +30,6 @@ public class RequestUtil {
 
     /**
      * 获取当前线程绑定的 HttpServletRequest
-     *
      * @return 当前请求对象，非 Web 上下文时返回 null
      */
     public static HttpServletRequest getRequest() {
@@ -39,7 +39,6 @@ public class RequestUtil {
 
     /**
      * 获取当前请求 URI（格式：METHOD /path）
-     *
      * @return 请求 URI 字符串
      */
     public static String getRequestUri() {
@@ -52,7 +51,6 @@ public class RequestUtil {
 
     /**
      * 获取客户端真实 IP（穿透代理），依次检查 X-Forwarded-For → X-Real-IP → remoteAddr
-     *
      * @return 客户端 IP 地址
      */
     public static String getClientIp() {
@@ -72,7 +70,6 @@ public class RequestUtil {
 
     /**
      * 获取 User-Agent 头
-     *
      * @return User-Agent 字符串
      */
     public static String getUserAgent() {
@@ -82,7 +79,6 @@ public class RequestUtil {
 
     /**
      * 判断是否为 AJAX 请求（X-Requested-With: XMLHttpRequest）
-     *
      * @return true=AJAX 请求
      */
     public static boolean isAjax() {
@@ -95,7 +91,6 @@ public class RequestUtil {
 
     /**
      * 从请求头获取网关透传的当前用户 ID
-     *
      * @return 用户 ID，未登录时返回 null
      */
     public static String getCurrentUserId() {
@@ -105,7 +100,6 @@ public class RequestUtil {
 
     /**
      * 从请求头获取网关透传的当前用户名
-     *
      * @return 用户名，未登录时返回 null
      */
     public static String getCurrentUsername() {
@@ -113,7 +107,11 @@ public class RequestUtil {
         return request != null ? request.getHeader(HEADER_USERNAME) : null;
     }
 
-    /** 从 Authorization 头提取 Bearer token */
+    /**
+     * 从 Authorization 头提取 Bearer token
+     * @param request HTTP请求
+     * @return token字符串，未找到返回null
+     */
     public static String getToken(HttpServletRequest request) {
         if (request == null) {
             return null;

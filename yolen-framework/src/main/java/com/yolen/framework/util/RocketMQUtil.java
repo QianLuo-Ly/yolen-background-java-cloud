@@ -29,7 +29,6 @@ public class RocketMQUtil {
 
     /**
      * 同步发送普通消息
-     *
      * @param topic   主题
      * @param payload 消息体（任意对象，自动序列化为JSON）
      * @return 发送结果
@@ -42,7 +41,6 @@ public class RocketMQUtil {
 
     /**
      * 同步发送带 Tag 的消息
-     *
      * @param topic   主题
      * @param tag     标签（格式 topic:tag 拼到 destination）
      * @param payload 消息体
@@ -57,7 +55,6 @@ public class RocketMQUtil {
 
     /**
      * 同步发送带Key的消息（用于顺序消费/去重）
-     *
      * @param topic   主题
      * @param tag     标签
      * @param payload 消息体
@@ -78,7 +75,6 @@ public class RocketMQUtil {
 
     /**
      * 异步发送消息（不阻塞，结果通过回调获取）
-     *
      * @param topic    主题
      * @param payload  消息体
      * @param callback 发送结果回调
@@ -90,7 +86,6 @@ public class RocketMQUtil {
 
     /**
      * 异步发送带 Tag 和回调的消息
-     *
      * @param topic    主题
      * @param tag      标签
      * @param payload  消息体
@@ -105,9 +100,7 @@ public class RocketMQUtil {
     // ==================== 单向发送（不关心结果，最高吞吐） ====================
 
     /**
-     * 单向发送（不等待Broker响应，最高效率）<br/>
-     * 适用场景：日志收集、不重要的通知等对可靠性要求不高的场景
-     *
+     * 单向发送（不等待Broker响应），适用日志收集等对可靠性要求不高的场景
      * @param topic   主题
      * @param payload 消息体
      */
@@ -118,7 +111,6 @@ public class RocketMQUtil {
 
     /**
      * 单向发送带 Tag
-     *
      * @param topic   主题
      * @param tag     标签
      * @param payload 消息体
@@ -133,10 +125,9 @@ public class RocketMQUtil {
 
     /**
      * 发送延迟消息（秒级精度）
-     *
      * @param topic       主题
      * @param payload     消息体
-     * @param delaySeconds 延迟秒数（对应RocketMQ内置延迟等级：1s/5s/10s/30s/1m/2m/3m/4m/5m/6m/7m/8m/9m/10m/20m/30m/1h/2h）
+     * @param delaySeconds 延迟秒数
      * @return 发送结果
      */
     public SendResult syncSendDelay(String topic, Object payload, int delaySeconds) {
@@ -148,7 +139,6 @@ public class RocketMQUtil {
 
     /**
      * 发送延迟消息带Tag（秒级精度）
-     *
      * @param topic        主题
      * @param tag          标签
      * @param payload      消息体
@@ -166,9 +156,7 @@ public class RocketMQUtil {
     // ==================== 顺序消息 ====================
 
     /**
-     * 同步发送顺序消息（同一queue内FIFO）<br/>
-     * 使用hashKey保证相同key的消息进入同一队列，实现局部有序
-     *
+     * 同步发送顺序消息（同一queue内FIFO），使用hashKey保证相同key进入同一队列
      * @param topic   主题
      * @param payload 消息体
      * @param hashKey 哈希Key（如订单ID，相同值进入同一队列）
@@ -182,7 +170,6 @@ public class RocketMQUtil {
 
     /**
      * 同步发送顺序消息带Tag
-     *
      * @param topic   主题
      * @param tag     标签
      * @param payload 消息体
@@ -199,9 +186,7 @@ public class RocketMQUtil {
     // ==================== 事务消息 ====================
 
     /**
-     * 发送事务消息（同步，发送方本地事务 + 回查机制保证最终一致）<br/>
-     * 注意：调用方需自行处理本地事务逻辑和回查（checkListener）
-     *
+     * 发送事务消息，本地事务 + 回查机制保证最终一致
      * @param topic   主题
      * @param payload 消息体
      * @param arg     事务参数（传给本地事务执行器和回查监听器）
@@ -218,7 +203,6 @@ public class RocketMQUtil {
 
     /**
      * 将RocketMQ Message转换为业务对象
-     *
      * @param message RocketMQ消息
      * @param clazz   目标类型
      * @param <T>     泛型
@@ -240,7 +224,6 @@ public class RocketMQUtil {
 
     /**
      * 构建带业务Key的消息体
-     *
      * @param payload 消息体
      * @param key     业务Key
      * @param <T>     消息体类型

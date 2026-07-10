@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
  * @Describe: 实体基类
- **/
+ */
 @Data
 public abstract class BaseEntity implements Serializable {
 

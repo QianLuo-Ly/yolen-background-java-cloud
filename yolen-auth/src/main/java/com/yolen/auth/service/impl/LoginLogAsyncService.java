@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
  * @Author: YoLen
  * @Date: 2026/07/07 10:34
  * @Describe: 登录日志异步记录 — 不影响登录主流程
- **/
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -26,6 +26,14 @@ public class LoginLogAsyncService {
 
     private final AmapGeoUtil amapGeoUtil;
 
+    /**
+     * 异步记录登录日志，不影响登录主流程
+     * @param userId   用户ID
+     * @param username 用户名
+     * @param ip       客户端 IP
+     * @param lng      经度（可为 null）
+     * @param lat      纬度（可为 null）
+     */
     @Async("loginLogExecutor")
     public void recordLoginLog(Long userId, String username, String ip, String lng, String lat) {
         try {

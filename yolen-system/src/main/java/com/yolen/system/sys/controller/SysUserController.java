@@ -34,6 +34,12 @@ public class SysUserController {
 
     // ==================== 用户标准CRUD ====================
 
+    /**
+     * 分页查询用户
+     * @param current 当前页
+     * @param size 每页条数
+     * @return 分页结果
+     */
     @GetMapping("/page")
     @PreAuthorize("hasAuthority('sys:user:list')")
     @Operation(summary = "分页查询用户")
@@ -42,6 +48,11 @@ public class SysUserController {
         return Result.ok(sysUserService.pageUsers(current, size));
     }
 
+    /**
+     * 用户详情
+     * @param id 用户ID
+     * @return 用户信息
+     */
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('sys:user:list')")
     @Operation(summary = "用户详情")
@@ -49,6 +60,11 @@ public class SysUserController {
         return Result.ok(sysUserService.getUserById(id));
     }
 
+    /**
+     * 新增用户
+     * @param dto 用户新增参数
+     * @return 操作结果
+     */
     @PostMapping
     @PreAuthorize("hasAuthority('sys:user:add')")
     @Operation(summary = "新增用户")
@@ -57,6 +73,11 @@ public class SysUserController {
         return Result.ok();
     }
 
+    /**
+     * 更新用户
+     * @param dto 用户更新参数
+     * @return 操作结果
+     */
     @PutMapping
     @PreAuthorize("hasAuthority('sys:user:edit')")
     @Operation(summary = "更新用户")
@@ -65,6 +86,11 @@ public class SysUserController {
         return Result.ok();
     }
 
+    /**
+     * 删除用户
+     * @param id 用户ID
+     * @return 操作结果
+     */
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('sys:user:delete')")
     @Operation(summary = "删除用户")
@@ -75,6 +101,12 @@ public class SysUserController {
 
     // ==================== 用户业务 ====================
 
+    /**
+     * 为用户分配角色
+     * @param userId 用户ID
+     * @param roleIds 角色ID列表
+     * @return 操作结果
+     */
     @PutMapping("/{userId}/roles")
     @PreAuthorize("hasAuthority('sys:user:assignRole')")
     @Operation(summary = "为用户分配角色")
@@ -83,6 +115,11 @@ public class SysUserController {
         return Result.ok();
     }
 
+    /**
+     * 获取用户权限集合
+     * @param userId 用户ID
+     * @return 权限标识集合
+     */
     @GetMapping("/permissions/{userId}")
     @PreAuthorize("hasAuthority('sys:user:list')")
     @Operation(summary = "获取用户权限")
@@ -92,6 +129,10 @@ public class SysUserController {
 
     // ==================== 导出 ====================
 
+    /**
+     * 导出用户列表
+     * @param response HTTP响应
+     */
     @GetMapping("/export")
     @PreAuthorize("hasAuthority('sys:user:list')")
     @Operation(summary = "导出用户列表")

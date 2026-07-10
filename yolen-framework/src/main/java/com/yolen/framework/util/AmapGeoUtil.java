@@ -1,6 +1,7 @@
 package com.yolen.framework.util;
 
 import com.yolen.common.util.JsonUtil;
+import com.yolen.common.util.StringUtils;
 import com.yolen.framework.config.AmapProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -13,7 +14,7 @@ import java.util.Map;
  * @Author: YoLen
  * @Date: 2026/07/07 10:22
  * @Describe: 高德逆地理编码工具 — 根据经纬度获取省市区街道
- **/
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -25,7 +26,6 @@ public class AmapGeoUtil {
 
     /**
      * 根据经纬度获取位置描述（省市区街道）
-     *
      * @param lng 经度
      * @param lat 纬度
      * @return 位置描述，例如"广东省深圳市南山区粤海街道"；解析失败返回 null
@@ -81,7 +81,12 @@ public class AmapGeoUtil {
         }
     }
 
+    /**
+     * 空安全的字符串转换，null返回空串，否则返回trim后的值
+     * @param obj 原始对象
+     * @return 处理后的字符串
+     */
     private static String nullSafeStr(Object obj) {
-        return obj == null ? "" : obj.toString().trim();
+        return obj == null ? StringUtils.EMPTY : obj.toString().trim();
     }
 }

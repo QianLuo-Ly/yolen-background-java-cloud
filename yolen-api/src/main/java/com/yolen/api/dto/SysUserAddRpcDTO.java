@@ -13,7 +13,7 @@ import java.io.Serializable;
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
  * @Describe: 新增用户请求
- **/
+ */
 @Data
 @Schema(description = "新增用户")
 public class SysUserAddRpcDTO implements Serializable {

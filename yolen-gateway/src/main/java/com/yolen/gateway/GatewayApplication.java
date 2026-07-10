@@ -30,6 +30,10 @@ import com.alibaba.druid.spring.boot3.autoconfigure.DruidDataSourceAutoConfigure
 })
 public class GatewayApplication {
 
+    /**
+     * 网关服务启动入口
+     * @param args 启动参数
+     */
     public static void main(String[] args) {
         SpringApplication.run(GatewayApplication.class, args);
     }

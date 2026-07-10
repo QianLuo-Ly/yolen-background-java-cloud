@@ -28,7 +28,6 @@ public class RedisUtil {
 
     /**
      * 存入字符串（永不过期）
-     *
      * @param key   Redis Key
      * @param value 字符串值
      */
@@ -38,7 +37,6 @@ public class RedisUtil {
 
     /**
      * 存入字符串并设置过期时间
-     *
      * @param key     Redis Key
      * @param value   字符串值
      * @param timeout 过期时长
@@ -50,7 +48,6 @@ public class RedisUtil {
 
     /**
      * 获取字符串
-     *
      * @param key Redis Key
      * @return 字符串值，key 不存在时返回 null
      */
@@ -60,7 +57,6 @@ public class RedisUtil {
 
     /**
      * 自增 1（计数器 / 分布式 ID 生成）
-     *
      * @param key Redis Key
      * @return 自增后的值
      */
@@ -70,7 +66,6 @@ public class RedisUtil {
 
     /**
      * 自增指定值
-     *
      * @param key   Redis Key
      * @param delta 增量（可为负数）
      * @return 自增后的值
@@ -81,7 +76,6 @@ public class RedisUtil {
 
     /**
      * 自减 1
-     *
      * @param key Redis Key
      * @return 自减后的值
      */
@@ -91,7 +85,6 @@ public class RedisUtil {
 
     /**
      * 自减指定值
-     *
      * @param key   Redis Key
      * @param delta 减量（可为负数）
      * @return 自减后的值
@@ -104,7 +97,6 @@ public class RedisUtil {
 
     /**
      * 删除键
-     *
      * @param key Redis Key
      * @return true=删除成功
      */
@@ -114,7 +106,6 @@ public class RedisUtil {
 
     /**
      * 批量删除键
-     *
      * @param keys Redis Key 集合
      * @return 成功删除的数量
      */
@@ -124,7 +115,6 @@ public class RedisUtil {
 
     /**
      * 判断键是否存在
-     *
      * @param key Redis Key
      * @return true=存在
      */
@@ -134,7 +124,6 @@ public class RedisUtil {
 
     /**
      * 设置过期时间
-     *
      * @param key     Redis Key
      * @param timeout 过期时长
      * @param unit    时间单位
@@ -145,7 +134,6 @@ public class RedisUtil {
 
     /**
      * 获取剩余过期时间
-     *
      * @param key  Redis Key
      * @param unit 时间单位
      * @return 剩余时长，-1 表示永不过期，-2 表示 key 不存在
@@ -156,7 +144,6 @@ public class RedisUtil {
 
     /**
      * 模糊匹配查找键（生产慎用，会阻塞 Redis）
-     *
      * @param pattern 匹配模式（如 user:*）
      * @return 匹配的 Key 集合
      */
@@ -168,7 +155,6 @@ public class RedisUtil {
 
     /**
      * 设置位（签到、布隆过滤等场景）
-     *
      * @param key    Redis Key
      * @param offset 位偏移量
      * @param value  true=1, false=0
@@ -180,7 +166,6 @@ public class RedisUtil {
 
     /**
      * 获取位值
-     *
      * @param key    Redis Key
      * @param offset 位偏移量
      * @return true=1, false=0
@@ -191,7 +176,6 @@ public class RedisUtil {
 
     /**
      * 统计位图中 1 的个数
-     *
      * @param key Redis Key
      * @return 1 的个数
      */
@@ -207,7 +191,6 @@ public class RedisUtil {
 
     /**
      * 左侧入队（头插）
-     *
      * @param key   Redis Key
      * @param value 元素值
      * @return 列表当前长度
@@ -218,7 +201,6 @@ public class RedisUtil {
 
     /**
      * 批量左侧入队
-     *
      * @param key    Redis Key
      * @param values 元素集合
      * @return 列表当前长度
@@ -229,7 +211,6 @@ public class RedisUtil {
 
     /**
      * 右侧入队（尾插）
-     *
      * @param key   Redis Key
      * @param value 元素值
      * @return 列表当前长度
@@ -240,7 +221,6 @@ public class RedisUtil {
 
     /**
      * 批量右侧入队
-     *
      * @param key    Redis Key
      * @param values 元素集合
      * @return 列表当前长度
@@ -251,7 +231,6 @@ public class RedisUtil {
 
     /**
      * 左侧出队（头部弹出）
-     *
      * @param key Redis Key
      * @return 弹出的元素，列表为空时返回 null
      */
@@ -261,7 +240,6 @@ public class RedisUtil {
 
     /**
      * 右侧出队（尾部弹出）
-     *
      * @param key Redis Key
      * @return 弹出的元素，列表为空时返回 null
      */
@@ -271,7 +249,6 @@ public class RedisUtil {
 
     /**
      * 按索引范围查询（0 起始，-1 表示最后一个）
-     *
      * @param key   Redis Key
      * @param start 起始索引
      * @param end   结束索引
@@ -283,7 +260,6 @@ public class RedisUtil {
 
     /**
      * 获取列表长度
-     *
      * @param key Redis Key
      * @return 元素个数
      */
@@ -293,7 +269,6 @@ public class RedisUtil {
 
     /**
      * 按索引获取元素
-     *
      * @param key   Redis Key
      * @param index 索引（0 起始，负数从尾部倒数）
      * @return 元素值，越界时返回 null
@@ -306,7 +281,6 @@ public class RedisUtil {
 
     /**
      * 添加元素（自动去重）
-     *
      * @param key    Redis Key
      * @param values 元素数组
      * @return 成功添加的元素个数
@@ -317,7 +291,6 @@ public class RedisUtil {
 
     /**
      * 获取全部成员
-     *
      * @param key Redis Key
      * @return 成员集合
      */
@@ -327,7 +300,6 @@ public class RedisUtil {
 
     /**
      * 判断是否为集合成员
-     *
      * @param key   Redis Key
      * @param value 待检查元素
      * @return true=是成员
@@ -338,7 +310,6 @@ public class RedisUtil {
 
     /**
      * 获取集合大小
-     *
      * @param key Redis Key
      * @return 元素个数
      */
@@ -348,7 +319,6 @@ public class RedisUtil {
 
     /**
      * 移除元素
-     *
      * @param key    Redis Key
      * @param values 待移除元素
      * @return 成功移除的个数
@@ -359,7 +329,6 @@ public class RedisUtil {
 
     /**
      * 求交集
-     *
      * @param key      Redis Key
      * @param otherKey 另一个 Key
      * @return 交集集合
@@ -370,7 +339,6 @@ public class RedisUtil {
 
     /**
      * 求并集
-     *
      * @param key      Redis Key
      * @param otherKey 另一个 Key
      * @return 并集集合
@@ -381,7 +349,6 @@ public class RedisUtil {
 
     /**
      * 求差集（key - otherKey）
-     *
      * @param key      Redis Key
      * @param otherKey 另一个 Key
      * @return 差集集合
@@ -394,7 +361,6 @@ public class RedisUtil {
 
     /**
      * 设置单个字段
-     *
      * @param key   Redis Key
      * @param field 字段名
      * @param value 字段值
@@ -405,7 +371,6 @@ public class RedisUtil {
 
     /**
      * 批量设置字段
-     *
      * @param key Redis Key
      * @param map 字段键值对
      */
@@ -415,7 +380,6 @@ public class RedisUtil {
 
     /**
      * 获取单个字段值
-     *
      * @param key   Redis Key
      * @param field 字段名
      * @return 字段值，不存在时返回 null
@@ -426,7 +390,6 @@ public class RedisUtil {
 
     /**
      * 获取全部字段及值
-     *
      * @param key Redis Key
      * @return 所有字段的键值对
      */
@@ -436,7 +399,6 @@ public class RedisUtil {
 
     /**
      * 删除指定字段
-     *
      * @param key    Redis Key
      * @param fields 字段名数组
      * @return 成功删除的字段数
@@ -447,7 +409,6 @@ public class RedisUtil {
 
     /**
      * 判断字段是否存在
-     *
      * @param key   Redis Key
      * @param field 字段名
      * @return true=存在
@@ -458,7 +419,6 @@ public class RedisUtil {
 
     /**
      * 获取 Hash 字段数量
-     *
      * @param key Redis Key
      * @return 字段个数
      */
@@ -468,7 +428,6 @@ public class RedisUtil {
 
     /**
      * 字段值自增
-     *
      * @param key   Redis Key
      * @param field 字段名
      * @param delta 增量
@@ -480,7 +439,6 @@ public class RedisUtil {
 
     /**
      * 获取全部字段的值（不含字段名）
-     *
      * @param key Redis Key
      * @return 值列表
      */
@@ -492,7 +450,6 @@ public class RedisUtil {
 
     /**
      * 添加元素并设置分数
-     *
      * @param key   Redis Key
      * @param value 元素值
      * @param score 分数（用于排序）
@@ -503,7 +460,6 @@ public class RedisUtil {
 
     /**
      * 移除元素
-     *
      * @param key    Redis Key
      * @param values 待移除元素
      */
@@ -513,7 +469,6 @@ public class RedisUtil {
 
     /**
      * 获取元素分数
-     *
      * @param key   Redis Key
      * @param value 元素值
      * @return 分数，不存在时返回 null
@@ -524,7 +479,6 @@ public class RedisUtil {
 
     /**
      * 正序排名（从 0 开始，分数从小到大）
-     *
      * @param key   Redis Key
      * @param value 元素值
      * @return 排名，不存在时返回 null
@@ -535,7 +489,6 @@ public class RedisUtil {
 
     /**
      * 倒序排名（从 0 开始，分数从大到小）
-     *
      * @param key   Redis Key
      * @param value 元素值
      * @return 排名
@@ -546,7 +499,6 @@ public class RedisUtil {
 
     /**
      * 获取有序集合大小
-     *
      * @param key Redis Key
      * @return 元素个数
      */
@@ -556,7 +508,6 @@ public class RedisUtil {
 
     /**
      * 按排名范围正序获取（分数从小到大）
-     *
      * @param key   Redis Key
      * @param start 起始排名（0 开始）
      * @param end   结束排名
@@ -568,7 +519,6 @@ public class RedisUtil {
 
     /**
      * 按排名范围倒序获取（分数从大到小）
-     *
      * @param key   Redis Key
      * @param start 起始排名
      * @param end   结束排名
@@ -580,7 +530,6 @@ public class RedisUtil {
 
     /**
      * 按分数范围获取元素
-     *
      * @param key Redis Key
      * @param min 最小分数
      * @param max 最大分数
@@ -592,7 +541,6 @@ public class RedisUtil {
 
     /**
      * 元素分数自增
-     *
      * @param key   Redis Key
      * @param value 元素值
      * @param delta 增量
@@ -604,7 +552,6 @@ public class RedisUtil {
 
     /**
      * 按分数范围计数
-     *
      * @param key Redis Key
      * @param min 最小分数
      * @param max 最大分数
@@ -618,7 +565,6 @@ public class RedisUtil {
 
     /**
      * 添加坐标点
-     *
      * @param key    Redis Key
      * @param point  经纬度坐标
      * @param member 成员名称
@@ -630,7 +576,6 @@ public class RedisUtil {
 
     /**
      * 计算两点距离
-     *
      * @param key     Redis Key
      * @param member1 成员 1
      * @param member2 成员 2
@@ -643,7 +588,6 @@ public class RedisUtil {
 
     /**
      * 获取成员坐标
-     *
      * @param key     Redis Key
      * @param members 成员名称数组
      * @return 坐标列表
@@ -656,7 +600,6 @@ public class RedisUtil {
 
     /**
      * 添加元素（自动去重统计，适用于 UV 等场景）
-     *
      * @param key    Redis Key
      * @param values 元素数组
      * @return 成功添加的个数
@@ -667,7 +610,6 @@ public class RedisUtil {
 
     /**
      * 估算基数（UV 统计等场景）
-     *
      * @param keys Redis Key 数组
      * @return 估算的去重后元素总数
      */
@@ -677,7 +619,6 @@ public class RedisUtil {
 
     /**
      * 合并多个 HyperLogLog
-     *
      * @param destKey    目标 Key（合并结果存入此 key）
      * @param sourceKeys 源 Key 数组
      */

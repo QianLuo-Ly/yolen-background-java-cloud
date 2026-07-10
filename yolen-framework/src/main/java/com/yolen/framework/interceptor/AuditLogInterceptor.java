@@ -24,7 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
  * @Describe: 操作审计拦截器
- **/
+ */
 @Slf4j
 @Component
 @Intercepts({
@@ -47,6 +47,9 @@ public class AuditLogInterceptor implements Interceptor {
     /**
      * 拦截增删改操作，构造审计日志并写入数据库。
      * 查询操作和审计日志表自身操作不记录。
+     * @param invocation 调用信息
+     * @return 原方法执行结果
+     * @throws Throwable 执行异常
      */
     @Override
     public Object intercept(Invocation invocation) throws Throwable {
@@ -87,7 +90,6 @@ public class AuditLogInterceptor implements Interceptor {
 
     /**
      * 构造审计日志实体并异步写入数据库，写入失败仅记录 warn 日志不影响业务
-     *
      * @param ms   MyBatis MappedStatement
      * @param args 拦截器参数（args[1] 为 SQL 参数对象）
      * @param cost SQL 执行耗时（毫秒）
@@ -116,7 +118,6 @@ public class AuditLogInterceptor implements Interceptor {
 
     /**
      * 从 MappedStatement ID 提取表名（Mapper 全限定类名的 SimpleName），结果缓存
-     *
      * @param ms MyBatis MappedStatement
      * @return 表名，无法解析时返回 "Unknown"
      */
@@ -134,7 +135,6 @@ public class AuditLogInterceptor implements Interceptor {
 
     /**
      * 判断是否审计日志表自身（避免递归记录）
-     *
      * @param tableName 表名
      * @return true=审计日志表
      */

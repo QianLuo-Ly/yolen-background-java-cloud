@@ -10,9 +10,9 @@ import java.time.LocalDateTime;
 
 /**
  * @Author: YoLen
- * @Date: 2026/07/07
+ * @Date: 2026/07/07 10:00
  * @Describe: 登录日志RPC传输对象 — auth登录成功后通过RPC写入system
- **/
+ */
 @Data
 @Builder
 @NoArgsConstructor
