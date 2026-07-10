@@ -16,8 +16,8 @@ import java.io.Serializable;
 @TableName("sys_role_menu")
 public class SysRoleMenuEntity implements Serializable {
 
-    @TableId(type = IdType.AUTO)
     /** ID */
+    @TableId(type = IdType.AUTO)
     private Long id;
 
     /** 角色ID */

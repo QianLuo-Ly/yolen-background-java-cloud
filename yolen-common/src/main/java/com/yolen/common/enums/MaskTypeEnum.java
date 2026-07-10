@@ -33,5 +33,6 @@ public enum MaskTypeEnum {
     /** 自定义：通过 prefixLen / suffixLen 控制保留位数 */
     CUSTOM("自定义");
 
+    /** 描述 */
     private final String description;
 }

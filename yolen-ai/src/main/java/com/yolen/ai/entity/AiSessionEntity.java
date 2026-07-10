@@ -16,6 +16,7 @@ import java.time.LocalDateTime;
 @TableName("ai_session")
 public class AiSessionEntity {
 
+    /** 主键 ID */
     @TableId(type = IdType.AUTO)
     private Long id;
 

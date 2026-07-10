@@ -34,8 +34,13 @@ import java.util.concurrent.TimeUnit;
 @RequiredArgsConstructor
 public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessionEntity> implements IChatSessionService {
 
+    /** Redis 工具类 */
     private final RedisUtil redisUtil;
+
+    /** AI 模型配置 */
     private final AiProperties aiProperties;
+
+    /** 消息 Mapper */
     private final AiMessageMapper aiMessageMapper;
 
     /** 会话消息 Key 前缀 */

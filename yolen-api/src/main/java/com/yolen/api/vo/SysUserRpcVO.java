@@ -18,29 +18,37 @@ import java.time.LocalDateTime;
 @Schema(description = "用户信息")
 public class SysUserRpcVO implements Serializable {
 
+    /** 用户 ID */
     @Schema(description = "用户ID")
     private Long id;
 
+    /** 用户名 */
     @Schema(description = "用户名")
     private String username;
 
+    /** 昵称 */
     @Schema(description = "昵称")
     private String nickname;
 
+    /** 手机号 */
     @Schema(description = "手机号")
     @Mask(type = MaskTypeEnum.MOBILE)
     private String phone;
 
+    /** 邮箱 */
     @Schema(description = "邮箱")
     @Mask(type = MaskTypeEnum.EMAIL)
     private String email;
 
+    /** 状态 */
     @Schema(description = "状态")
     private UserStatusEnum status;
 
+    /** 创建时间 */
     @Schema(description = "创建时间")
     private LocalDateTime createTime;
 
+    /** 更新时间 */
     @Schema(description = "更新时间")
     private LocalDateTime updateTime;
 }

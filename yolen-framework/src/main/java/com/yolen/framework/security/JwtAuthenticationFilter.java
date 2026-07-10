@@ -36,8 +36,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private static final String BEARER_PREFIX = "Bearer ";
 
+    /** JWT 工具类 */
     private final JwtUtil jwtUtil;
+
+    /** Redis 工具类 */
     private final RedisUtil redisUtil;
+
+    /** 缓存配置 */
     private final CacheProperties cacheProperties;
 
     /**

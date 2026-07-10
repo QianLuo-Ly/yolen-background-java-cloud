@@ -27,7 +27,10 @@ import java.util.Map;
 @Tag(name = "登录管理", description = "登录相关接口")
 public class AuthController {
 
+    /** 认证服务 */
     private final IAuthService authService;
+
+    /** JWT 工具类 */
     private final JwtUtil jwtUtil;
 
     /**

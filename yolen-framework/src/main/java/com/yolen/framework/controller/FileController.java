@@ -21,6 +21,7 @@ import java.io.IOException;
 @Tag(name = "文件管理", description = "文件上传下载接口")
 public class FileController {
 
+    /** 文件上传工具类 */
     private final FileUploadUtil fileUploadUtil;
 
     /**

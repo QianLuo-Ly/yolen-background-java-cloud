@@ -29,8 +29,13 @@ public class AccessLogFilter implements GlobalFilter, Ordered {
 
     private static final String START_TIME_ATTR = "accessLogStartTime";
 
+    /** 网关配置 */
     private final GatewayProperties gatewayProperties;
+
+    /** 跳过扩展名集合 */
     private Set<String> skipExtensionSet;
+
+    /** 扩展名哈希缓存 */
     private int lastExtensionHash;
 
     /**

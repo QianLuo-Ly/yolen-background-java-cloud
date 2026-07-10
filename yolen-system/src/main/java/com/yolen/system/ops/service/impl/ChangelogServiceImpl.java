@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 @Service
 public class ChangelogServiceImpl implements IChangelogService {
 
+    /** 更新日志文件路径 */
     private static final String CHANGELOG_PATH = "markdown/04-Changelog.md";
 
     /**

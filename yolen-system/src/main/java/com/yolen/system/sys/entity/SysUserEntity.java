@@ -18,8 +18,8 @@ import lombok.EqualsAndHashCode;
 @TableName("sys_user")
 public class SysUserEntity extends BaseEntity {
 
+    /** 用户 ID */
     @TableId(type = IdType.AUTO)
-    /** 用户ID */
     private Long id;
 
     /** 用户名 */

@@ -18,12 +18,16 @@ import java.util.List;
 @AllArgsConstructor
 public class PageResult<T> implements Serializable {
 
+    /** 总记录数 */
     private long total;
 
+    /** 当前页码 */
     private long current;
 
+    /** 每页大小 */
     private long size;
 
+    /** 当前页数据 */
     private List<T> records;
 
     /**

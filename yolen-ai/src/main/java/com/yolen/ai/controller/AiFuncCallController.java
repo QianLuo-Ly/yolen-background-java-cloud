@@ -23,6 +23,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class AiFuncCallController {
 
+    /** AI Function Calling 服务 */
     private final IAiFuncCallService funcCallService;
 
     /**

@@ -27,7 +27,10 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class AiChatController {
 
+    /** AI 聊天服务 */
     private final IAiChatService aiChatService;
+
+    /** 会话管理服务 */
     private final IChatSessionService sessionService;
 
     /**

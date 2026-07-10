@@ -16,7 +16,10 @@ public enum RoleStatusEnum {
     ENABLED(0, "启用"),
     DISABLED(1, "禁用");
 
+    /** 状态码 */
     @EnumValue
     private final int code;
+
+    /** 描述 */
     private final String desc;
 }

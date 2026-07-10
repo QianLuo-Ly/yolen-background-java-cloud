@@ -16,22 +16,28 @@ import java.io.Serializable;
 @Schema(description = "更新角色")
 public class SysRoleUpdateDTO implements Serializable {
 
+    /** 角色 ID */
     @NotNull
     @Schema(description = "角色ID", requiredMode = Schema.RequiredMode.REQUIRED)
     private Long id;
 
+    /** 角色名称 */
     @Schema(description = "角色名称")
     private String roleName;
 
+    /** 角色编码 */
     @Schema(description = "角色编码")
     private String roleCode;
 
+    /** 状态 */
     @Schema(description = "状态 0=启用 1=禁用")
     private RoleStatusEnum status;
 
+    /** 排序 */
     @Schema(description = "排序")
     private Integer sort;
 
+    /** 备注 */
     @Schema(description = "备注")
     private String remark;
 }

@@ -15,21 +15,27 @@ import java.io.Serializable;
 @Schema(description = "用户信息")
 public class SysUserRpcDTO implements Serializable {
 
+    /** 用户 ID */
     @Schema(description = "用户ID")
     private Long id;
 
+    /** 用户名 */
     @Schema(description = "用户名")
     private String username;
 
+    /** 昵称 */
     @Schema(description = "昵称")
     private String nickname;
 
+    /** 手机号 */
     @Schema(description = "手机号")
     private String phone;
 
+    /** 邮箱 */
     @Schema(description = "邮箱")
     private String email;
 
+    /** 状态 */
     @Schema(description = "状态")
     private UserStatusEnum status;
 }

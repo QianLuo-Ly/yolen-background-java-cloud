@@ -29,6 +29,7 @@ import java.util.List;
 @Tag(name = "角色管理", description = "角色相关接口")
 public class SysRoleController {
 
+    /** 角色服务 */
     private final ISysRoleService sysRoleService;
 
     /**

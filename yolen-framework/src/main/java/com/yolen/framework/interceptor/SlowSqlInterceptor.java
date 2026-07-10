@@ -31,6 +31,7 @@ import java.sql.Statement;
 })
 public class SlowSqlInterceptor implements Interceptor {
 
+    /** 慢 SQL 配置 */
     private final SlowSqlProperties slowSqlProperties;
 
     /**

@@ -17,7 +17,10 @@ public enum MenuTypeEnum {
     MENU(1, "菜单"),
     BUTTON(2, "按钮");
 
+    /** 类型码 */
     @EnumValue
     private final int code;
+
+    /** 描述 */
     private final String desc;
 }

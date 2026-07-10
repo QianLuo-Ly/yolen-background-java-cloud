@@ -15,24 +15,31 @@ import java.time.LocalDateTime;
 @Data
 public class SysUserExportVO implements Serializable {
 
+    /** 用户 ID */
     @ExcelProperty("用户ID")
     private Long id;
 
+    /** 用户名 */
     @ExcelProperty("用户名")
     private String username;
 
+    /** 昵称 */
     @ExcelProperty("昵称")
     private String nickname;
 
+    /** 手机号 */
     @ExcelProperty("手机号")
     private String phone;
 
+    /** 邮箱 */
     @ExcelProperty("邮箱")
     private String email;
 
+    /** 状态 */
     @ExcelProperty("状态")
     private UserStatusEnum status;
 
+    /** 创建时间 */
     @ExcelProperty("创建时间")
     private LocalDateTime createTime;
 }

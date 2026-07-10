@@ -34,7 +34,10 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SysUserRpcServiceImpl implements SysUserRpcService {
 
+    /** 用户 Mapper */
     private final SysUserMapper sysUserMapper;
+
+    /** 登录日志服务 */
     private final ISysLoginLogService sysLoginLogService;
 
     /**

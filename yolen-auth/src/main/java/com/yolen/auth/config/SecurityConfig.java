@@ -23,7 +23,10 @@ import org.springframework.security.web.servlet.util.matcher.PathPatternRequestM
 @RequiredArgsConstructor
 public class SecurityConfig {
 
+    /** JWT 认证过滤器 */
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+
+    /** 安全白名单配置 */
     private final SecurityProperties securityProperties;
 
     /**

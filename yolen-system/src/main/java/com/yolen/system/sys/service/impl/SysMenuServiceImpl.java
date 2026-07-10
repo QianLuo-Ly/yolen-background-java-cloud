@@ -36,10 +36,19 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity> implements ISysMenuService {
 
+    /** 角色菜单 Mapper */
     private final SysRoleMenuMapper sysRoleMenuMapper;
+
+    /** 角色菜单服务 */
     private final ISysRoleMenuService sysRoleMenuService;
+
+    /** 用户角色 Mapper */
     private final SysUserRoleMapper sysUserRoleMapper;
+
+    /** Redis 工具类 */
     private final RedisUtil redisUtil;
+
+    /** 缓存配置 */
     private final CacheProperties cacheProperties;
 
     // ==================== 菜单标准CRUD ====================

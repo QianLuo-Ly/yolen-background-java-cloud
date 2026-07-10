@@ -37,6 +37,7 @@ public class AuditLogInterceptor implements Interceptor {
     private static final String DEFAULT_OPERATOR = "system";
     private static final String AUDIT_LOG_TABLE_NAME = SysAuditLogEntity.class.getSimpleName();
 
+    /** 审计日志 Mapper */
     private final SysAuditLogMapper sysAuditLogMapper;
 
     private static final ThreadLocal<Boolean> AUDIT_GUARD = ThreadLocal.withInitial(() -> false);

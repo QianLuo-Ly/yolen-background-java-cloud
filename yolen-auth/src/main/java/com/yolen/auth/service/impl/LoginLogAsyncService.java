@@ -21,9 +21,11 @@ import java.time.LocalDateTime;
 @RequiredArgsConstructor
 public class LoginLogAsyncService {
 
+    /** 用户 RPC 服务 */
     @DubboReference
     private SysUserRpcService sysUserRpcService;
 
+    /** 高德地图工具类 */
     private final AmapGeoUtil amapGeoUtil;
 
     /**

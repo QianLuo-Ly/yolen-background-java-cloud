@@ -16,7 +16,10 @@ public enum UserStatusEnum {
     ENABLED(0, "正常"),
     DISABLED(1, "禁用");
 
+    /** 状态码 */
     @EnumValue
     private final int code;
+
+    /** 描述 */
     private final String desc;
 }

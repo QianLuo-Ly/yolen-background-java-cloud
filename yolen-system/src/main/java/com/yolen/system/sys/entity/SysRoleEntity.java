@@ -18,8 +18,8 @@ import lombok.EqualsAndHashCode;
 @TableName("sys_role")
 public class SysRoleEntity extends BaseEntity {
 
+    /** 角色 ID */
     @TableId(type = IdType.AUTO)
-    /** 角色ID */
     private Long id;
 
     /** 角色名称 */

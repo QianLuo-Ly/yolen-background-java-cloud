@@ -16,10 +16,13 @@ import lombok.Setter;
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class Result<T> {
 
+    /** 状态码 */
     private final int code;
 
+    /** 提示信息 */
     private final String msg;
 
+    /** 响应数据 */
     private final T data;
 
     /**

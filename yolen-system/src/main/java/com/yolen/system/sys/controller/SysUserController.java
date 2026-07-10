@@ -30,6 +30,7 @@ import java.util.Set;
 @Tag(name = "用户管理", description = "用户相关接口")
 public class SysUserController {
 
+    /** 用户服务 */
     private final ISysUserService sysUserService;
 
     // ==================== 用户标准CRUD ====================

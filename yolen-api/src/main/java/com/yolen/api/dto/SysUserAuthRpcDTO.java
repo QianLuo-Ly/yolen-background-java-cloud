@@ -13,14 +13,18 @@ import java.io.Serializable;
 @Data
 public class SysUserAuthRpcDTO implements Serializable {
 
+    /** 用户 ID */
     private Long id;
 
+    /** 用户名 */
     private String username;
 
     /** BCrypt 密码哈希，仅供登录校验 */
     private String password;
 
+    /** 昵称 */
     private String nickname;
 
+    /** 状态 */
     private UserStatusEnum status;
 }

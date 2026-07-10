@@ -32,7 +32,10 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRoleEntity> implements ISysRoleService {
 
+    /** 用户角色 Mapper */
     private final SysUserRoleMapper sysUserRoleMapper;
+
+    /** 角色菜单 Mapper */
     private final SysRoleMenuMapper sysRoleMenuMapper;
 
     // ==================== 角色标准CRUD ====================

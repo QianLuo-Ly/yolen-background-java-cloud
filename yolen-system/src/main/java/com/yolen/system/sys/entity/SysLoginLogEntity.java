@@ -16,6 +16,7 @@ import java.time.LocalDateTime;
 @TableName("sys_login_log")
 public class SysLoginLogEntity {
 
+    /** 主键 ID */
     @TableId(type = IdType.AUTO)
     private Long id;
 

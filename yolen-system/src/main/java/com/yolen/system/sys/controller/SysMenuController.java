@@ -29,6 +29,7 @@ import java.util.List;
 @Tag(name = "菜单管理", description = "菜单相关接口")
 public class SysMenuController {
 
+    /** 菜单服务 */
     private final ISysMenuService sysMenuService;
 
     /**

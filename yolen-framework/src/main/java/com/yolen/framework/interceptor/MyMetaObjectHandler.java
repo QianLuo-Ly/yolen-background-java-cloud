@@ -18,6 +18,7 @@ import java.time.LocalDateTime;
 @Component
 public class MyMetaObjectHandler implements MetaObjectHandler {
 
+    /** 默认操作人 */
     private static final String DEFAULT_OPERATOR = "system";
 
     /**

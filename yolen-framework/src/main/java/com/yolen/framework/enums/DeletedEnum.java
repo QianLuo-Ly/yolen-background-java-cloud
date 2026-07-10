@@ -16,7 +16,10 @@ public enum DeletedEnum {
     NORMAL(0, "正常"),
     DELETED(1, "已删除");
 
+    /** 状态码 */
     @EnumValue
     private final int code;
+
+    /** 描述 */
     private final String desc;
 }

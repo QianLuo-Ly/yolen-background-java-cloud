@@ -18,6 +18,7 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class SysRoleRpcServiceImpl implements SysRoleRpcService {
 
+    /** 用户服务 */
     private final ISysUserService sysUserService;
 
     /**

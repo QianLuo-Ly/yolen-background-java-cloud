@@ -44,12 +44,25 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity> implements ISysUserService {
 
+    /** 用户角色 Mapper */
     private final SysUserRoleMapper sysUserRoleMapper;
+
+    /** 用户角色服务 */
     private final ISysUserRoleService sysUserRoleService;
+
+    /** 角色菜单 Mapper */
     private final SysRoleMenuMapper sysRoleMenuMapper;
+
+    /** 菜单 Mapper */
     private final SysMenuMapper sysMenuMapper;
+
+    /** 角色服务 */
     private final ISysRoleService sysRoleService;
+
+    /** Redis 工具类 */
     private final RedisUtil redisUtil;
+
+    /** 缓存配置 */
     private final CacheProperties cacheProperties;
 
     // ==================== 用户标准CRUD ====================

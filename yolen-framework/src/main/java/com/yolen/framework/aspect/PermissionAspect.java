@@ -26,7 +26,10 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class PermissionAspect {
 
+    /** 缓存配置 */
     private final CacheProperties cacheProperties;
+
+    /** Redis 工具类 */
     private final RedisUtil redisUtil;
 
     /**

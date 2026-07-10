@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "运维监控", description = "系统运维相关接口")
 public class OpsController {
 
+    /** 运维服务 */
     private final IOpsService opsService;
 
     /**

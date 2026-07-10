@@ -19,6 +19,9 @@ public enum ResultCodeEnum {
     FORBIDDEN(403, "禁止访问"),
     NOT_FOUND(404, "资源不存在");
 
+    /** 状态码 */
     private final int code;
+
+    /** 提示信息 */
     private final String msg;
 }

@@ -27,6 +27,7 @@ public class GatewayProperties {
     public static class AccessLog {
         /** 跳过日志记录的路径前缀 */
         private List<String> skipPaths = new ArrayList<>();
+
         /** 跳过日志记录的文件后缀 */
         private List<String> skipExtensions = new ArrayList<>();
     }

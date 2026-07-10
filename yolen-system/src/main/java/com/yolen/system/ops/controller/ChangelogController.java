@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "更新日志", description = "更新日志相关接口")
 public class ChangelogController {
 
+    /** 更新日志服务 */
     private final IChangelogService changelogService;
 
     /**

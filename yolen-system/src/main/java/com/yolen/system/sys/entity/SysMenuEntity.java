@@ -18,8 +18,8 @@ import lombok.EqualsAndHashCode;
 @TableName("sys_menu")
 public class SysMenuEntity extends BaseEntity {
 
+    /** 菜单 ID */
     @TableId(type = IdType.AUTO)
-    /** 菜单ID */
     private Long id;
 
     /** 父菜单ID */

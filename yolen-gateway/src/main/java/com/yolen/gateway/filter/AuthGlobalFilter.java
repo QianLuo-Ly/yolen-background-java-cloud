@@ -34,7 +34,10 @@ import java.nio.charset.StandardCharsets;
 @RequiredArgsConstructor
 public class AuthGlobalFilter implements GlobalFilter, Ordered {
 
+    /** JWT 工具类 */
     private final JwtUtil jwtUtil;
+
+    /** 网关配置 */
     private final GatewayProperties gatewayProperties;
 
     /**

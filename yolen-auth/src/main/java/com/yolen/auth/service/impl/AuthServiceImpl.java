@@ -36,16 +36,27 @@ import java.util.concurrent.TimeUnit;
 @RequiredArgsConstructor
 public class AuthServiceImpl implements IAuthService {
 
+    /** 用户 RPC 服务 */
     @DubboReference
     private SysUserRpcService sysUserRpcService;
 
+    /** 角色 RPC 服务 */
     @DubboReference
     private SysRoleRpcService sysRoleRpcService;
 
+    /** JWT 工具类 */
     private final JwtUtil jwtUtil;
+
+    /** JWT 配置 */
     private final JwtProperties jwtProperties;
+
+    /** 缓存配置 */
     private final CacheProperties cacheProperties;
+
+    /** Redis 工具类 */
     private final RedisUtil redisUtil;
+
+    /** 登录日志异步服务 */
     private final LoginLogAsyncService loginLogAsyncService;
 
     // ==================== 认证 ====================
