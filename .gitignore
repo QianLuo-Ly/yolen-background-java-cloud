@@ -16,6 +16,7 @@ target/
 
 # IDE
 .idea/
+!.idea/sqldialects.xml
 *.iml
 *.ipr
 *.iws
