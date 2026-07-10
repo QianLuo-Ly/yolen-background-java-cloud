@@ -44,6 +44,10 @@ public class SysUserRpcVO implements Serializable {
     @Schema(description = "状态")
     private UserStatusEnum status;
 
+    /** 头像URL */
+    @Schema(description = "头像URL")
+    private String avatar;
+
     /** 创建时间 */
     @Schema(description = "创建时间")
     private LocalDateTime createTime;

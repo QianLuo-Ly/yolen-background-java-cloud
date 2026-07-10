@@ -173,6 +173,9 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
         if (StringUtils.isNotBlank(dto.getPassword())) {
             entity.setPassword(BCryptUtil.encode(dto.getPassword()));
         }
+        if (dto.getAvatar() != null) {
+            entity.setAvatar(dto.getAvatar());
+        }
         this.updateById(entity);
     }
 

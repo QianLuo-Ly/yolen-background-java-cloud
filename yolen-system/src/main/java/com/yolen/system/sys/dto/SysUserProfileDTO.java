@@ -33,4 +33,8 @@ public class SysUserProfileDTO implements Serializable {
     /** 新密码（不传则不修改） */
     @Schema(description = "新密码(明文，不传则不修改)")
     private String password;
+
+    /** 头像URL（先调文件上传接口拿到URL，再传入） */
+    @Schema(description = "头像URL")
+    private String avatar;
 }

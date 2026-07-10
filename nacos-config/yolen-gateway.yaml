@@ -69,6 +69,7 @@ gateway:
       - .jpg
   white-list:
     - /auth/login
+    - /file/download/
     - /swagger-ui.html
     - /swagger-ui/
     - /v3/

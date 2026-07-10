@@ -38,4 +38,8 @@ public class SysUserRpcDTO implements Serializable {
     /** 状态 */
     @Schema(description = "状态")
     private UserStatusEnum status;
+
+    /** 头像URL */
+    @Schema(description = "头像URL")
+    private String avatar;
 }

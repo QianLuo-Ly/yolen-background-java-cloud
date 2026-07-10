@@ -17,3 +17,4 @@ security:
     - /webjars/**
     - /changelog
     - /ops/server-info
+    - /file/download/**

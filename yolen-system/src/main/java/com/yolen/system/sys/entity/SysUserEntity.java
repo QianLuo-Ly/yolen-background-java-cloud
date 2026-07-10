@@ -39,4 +39,7 @@ public class SysUserEntity extends BaseEntity {
 
     /** 状态 */
     private UserStatusEnum status;
+
+    /** 头像URL */
+    private String avatar;
 }

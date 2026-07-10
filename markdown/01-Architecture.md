@@ -25,6 +25,7 @@ graph TB
     Client -->|"HTTP"| Gateway
     Gateway -->|"/auth/**"| Auth
     Gateway -->|"/system/**"| System
+    Gateway -->|"/file/**"| System
     Gateway -->|"/ai/**"| AI
     Auth <-->|"Dubbo RPC"| System
 
@@ -44,12 +45,12 @@ graph TB
 
 ## 📦 模块职责
 
-### 模块总览（143 个 Java 类）
+### 模块总览（144 个 Java 类）
 
 | 模块 | 端口 | 文件数 | 职责 |
 |------|------|--------|------|
 | **yolen-common** | — | 13 | 纯工具包（零框架依赖）：8 个工具类 + 3 个公共枚举 + 统一响应体（Result / PageResult） |
-| **yolen-framework** | — | 40 | 框架基础设施：12 个工具类 + 1 个高德工具类 + 9 个配置类（含 AmapProperties）+ 1 个框架层枚举 + 4 种业务异常 + 全局异常处理 + 权限注解/AOP + 3 个 MyBatis 拦截器 + 审计日志 + 启动 Banner + 文件上传控制器 + 数据脱敏 + JWT 过滤器 + Flyway 迁移脚本 |
+| **yolen-framework** | — | 41 | 框架基础设施：12 个工具类 + 1 个高德工具类 + 9 个配置类（含 AmapProperties / WebMvcConfig）+ 1 个框架层枚举 + 4 种业务异常 + 全局异常处理 + 权限注解/AOP + 3 个 MyBatis 拦截器 + 审计日志 + 启动 Banner + 文件上传控制器 + 静态资源映射 + 数据脱敏 + JWT 过滤器 + Flyway 迁移脚本 |
 | **yolen-api** | — | 8 | Dubbo RPC 接口定义（`UserRpcService`、`SysRoleRpcService`、`SysUserRpcService`）+ DTO + VO |
 | **yolen-gateway** | 8081 | 7 | `AuthGlobalFilter`（JWT 鉴权）+ `AccessLogFilter`（访问日志）+ `XssFilter`（XSS 清洗）+ `GatewayProperties` 配置类 + 全局异常兜底 |
 | **yolen-auth** | 9001 | 8 | 登录/退出（`IAuthService`）+ 异步登录日志记录（`LoginLogAsyncService`）+ `AsyncConfig` 线程池配置 + Dubbo RPC 暴露 `UserRpcServiceImpl` |
@@ -185,6 +186,7 @@ erDiagram
         varchar phone "手机号"
         varchar email "邮箱"
         int status "状态(0启用1禁用)"
+        varchar avatar "头像URL"
     }
 
     sys_role {

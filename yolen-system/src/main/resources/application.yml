@@ -30,3 +30,4 @@ security:
     - /changelog
     - /ops/server-info
     - /user/register
+    - /file/download/**
