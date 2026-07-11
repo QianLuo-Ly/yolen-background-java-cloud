@@ -12,7 +12,7 @@
 
 > 默认 PostgreSQL 密码 `yolen888`，Redis 无密码。可通过环境变量 `PG_PASSWORD` / `REDIS_PASSWORD` 覆盖。
 > 高德地图 API Key 通过 `AMAP_KEY` 传入（可选，不影响启动），用于登录日志逆地理编码。
-> RocketMQ NameServer 地址通过 `ROCKETMQ_NAMESRV` 覆盖，ES 地址通过 `ES_HOST` / `ES_PORT` / `ES_SCHEME` / `ES_USERNAME` / `ES_PASSWORD` 覆盖。
+> RocketMQ NameServer 地址通过 `ROCKETMQ_NAMESRV` 覆盖，ES 地址通过 `ES_HOST` / `ES_PORT` / `ES_USERNAME` / `ES_PASSWORD` 覆盖。
 
 ## 📋 前置依赖
 
@@ -103,7 +103,7 @@ mvn spring-boot:run -pl yolen-ai
 2. 左侧选中服务启动类（如 `SystemApplication`）
 3. 在 `Environment variables` 输入框中填写环境变量：
    ```
-   PG_USER=postgres;PG_PASSWORD=yolen888;PG_HOST=127.0.0.1;PG_PORT=5432;PG_DB=yolen_cloud;ROCKETMQ_NAMESRV=127.0.0.1:9876;ES_HOST=127.0.0.1;ES_PORT=9200;ES_SCHEME=https;ES_USERNAME=elastic;ES_PASSWORD=your_password
+   PG_USER=postgres;PG_PASSWORD=yolen888;PG_HOST=127.0.0.1;PG_PORT=5432;PG_DB=yolen_cloud;ROCKETMQ_NAMESRV=127.0.0.1:9876;ES_HOST=127.0.0.1;ES_PORT=9200;ES_USERNAME=elastic;ES_PASSWORD=your_password
    ```
 4. 点击 `Apply` → `OK` 保存
 

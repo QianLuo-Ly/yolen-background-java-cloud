@@ -118,7 +118,6 @@ rocketmq:
 elasticsearch:
   host: ${ES_HOST:127.0.0.1}
   port: ${ES_PORT:9200}
-  scheme: ${ES_SCHEME:https}
   username: ${ES_USERNAME:elastic}
   password: ${ES_PASSWORD:zotxfv1AwhpRF6tN3z31}
 

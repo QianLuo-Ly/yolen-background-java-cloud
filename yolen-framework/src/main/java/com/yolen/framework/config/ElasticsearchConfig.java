@@ -13,7 +13,9 @@ import org.apache.hc.client5.http.impl.nio.PoolingAsyncClientConnectionManagerBu
 import org.apache.hc.client5.http.ssl.ClientTlsStrategyBuilder;
 import org.apache.hc.client5.http.ssl.NoopHostnameVerifier;
 import org.apache.hc.client5.http.ssl.TrustAllStrategy;
+import org.apache.hc.core5.http.Header;
 import org.apache.hc.core5.http.HttpHost;
+import org.apache.hc.core5.http.message.BasicHeader;
 import org.apache.hc.core5.ssl.SSLContextBuilder;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -43,9 +45,6 @@ public class ElasticsearchConfig {
     @Value("${elasticsearch.port:9200}")
     private int port;
 
-    @Value("${elasticsearch.scheme:https}")
-    private String scheme;
-
     @Value("${elasticsearch.username:}")
     private String username;
 
@@ -61,32 +60,30 @@ public class ElasticsearchConfig {
 
     @Bean(destroyMethod = "close")
     public ElasticsearchClient elasticsearchClient() {
-        Rest5ClientBuilder builder = Rest5Client.builder(new HttpHost(scheme, host, port));
+        Rest5ClientBuilder builder = Rest5Client.builder(new HttpHost("https", host, port));
 
-        if ("https".equals(scheme)) {
-            try {
-                var sslContext = SSLContextBuilder.create()
-                        .loadTrustMaterial(null, TrustAllStrategy.INSTANCE)
-                        .build();
-                var tlsStrategy = ClientTlsStrategyBuilder.create()
-                        .setSslContext(sslContext)
-                        .setHostnameVerifier(NoopHostnameVerifier.INSTANCE)
-                        .buildAsync();
-                connManager = PoolingAsyncClientConnectionManagerBuilder.create()
-                        .setTlsStrategy(tlsStrategy)
-                        .build();
-                builder.setHttpClientConfigCallback(httpClientBuilder ->
-                        httpClientBuilder.setConnectionManager(connManager));
-            } catch (Exception e) {
-                log.warn("ES SSL 上下文创建失败，使用默认配置: {}", e.getMessage());
-            }
+        try {
+            var sslContext = SSLContextBuilder.create()
+                    .loadTrustMaterial(null, TrustAllStrategy.INSTANCE)
+                    .build();
+            var tlsStrategy = ClientTlsStrategyBuilder.create()
+                    .setSslContext(sslContext)
+                    .setHostnameVerifier(NoopHostnameVerifier.INSTANCE)
+                    .buildAsync();
+            connManager = PoolingAsyncClientConnectionManagerBuilder.create()
+                    .setTlsStrategy(tlsStrategy)
+                    .build();
+            builder.setHttpClientConfigCallback(httpClientBuilder ->
+                    httpClientBuilder.setConnectionManager(connManager));
+        } catch (Exception e) {
+            log.warn("ES SSL 上下文创建失败，使用默认配置: {}", e.getMessage());
         }
 
         if (username != null && !username.isEmpty()) {
             String creds = Base64.getEncoder()
                     .encodeToString((username + ":" + password).getBytes());
-            builder.setDefaultHeaders(new org.apache.hc.core5.http.Header[]{
-                    new org.apache.hc.core5.http.message.BasicHeader("Authorization", "Basic " + creds)
+            builder.setDefaultHeaders(new Header[]{
+                    new BasicHeader("Authorization", "Basic " + creds)
             });
         }
 
@@ -113,16 +110,13 @@ public class ElasticsearchConfig {
         @Value("${elasticsearch.port:9200}")
         private int port;
 
-        @Value("${elasticsearch.scheme:https}")
-        private String scheme;
-
         @EventListener(ApplicationReadyEvent.class)
         public void onReady() {
             try {
                 String clusterName = esClient.info().clusterName();
-                log.info("✅ Elasticsearch 连接正常 → {}://{}:{}, cluster={}", scheme, host, port, clusterName);
+                log.info("✅ Elasticsearch 连接正常 → https://{}:{}, cluster={}", host, port, clusterName);
             } catch (Exception e) {
-                log.warn("❌ Elasticsearch 连接失败 → {}://{}:{} — {}", scheme, host, port, e.getMessage());
+                log.warn("❌ Elasticsearch 连接失败 → https://{}:{} — {}", host, port, e.getMessage());
             }
         }
     }
