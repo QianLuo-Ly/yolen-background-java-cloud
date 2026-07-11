@@ -50,7 +50,7 @@ bash deploy/start.sh
 
 ## ✨ 核心特性
 
-- ✅ 146 个 Java 类 · 7 模块 · 20+ 工具类 · 4 种业务异常 · 8 个 Service 接口
+- ✅ 166 个 Java 类 · 7 模块 · 20+ 工具类 · 4 种业务异常 · 8 个 Service 接口
 - ✅ 统一响应体 [`Result<T>`](yolen-common/src/main/java/com/yolen/common/core/response/Result.java) + `PageResult<T>` + 全局异常拦截
 - ✅ JWT 无状态认证 + 网关层 Bearer Token 校验 + 用户 ID 透传 + 白名单放行
 - ✅ `@RequirePermission` 注解 + AOP 切面实现方法级权限控制
@@ -59,7 +59,7 @@ bash deploy/start.sh
 - ✅ Redis（Lettuce 连接池）+ Redisson 分布式锁 + CacheProperties 统一 Key 前缀
 - ✅ 20+ 工具类：加密/JSON/HTTP/文件/二维码/雪花ID/树形/Bean转换/日期/IP/字符串/高德逆地理编码等
 - ✅ 数据库 Flyway 自动迁移（Flyway 管理建表 + admin 管理员 + 20 条菜单树 + 角色种子数据）
-- ✅ RocketMQ 消息队列（启动时自动检测 NameServer 连接状态）+ Elasticsearch 全文搜索（启动时自动检测连接状态）
+- ✅ RocketMQ 消息队列（启动时自动检测 NameServer 连接状态）+ Elasticsearch 全文搜索（HTTPS + Basic Auth，启动时自动检测连接状态）
 - ✅ Docker / Docker Compose / K8s / GitLab CI/CD 全套部署方案
 
 ## 📚 接口文档

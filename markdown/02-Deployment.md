@@ -8,11 +8,11 @@
 2. **启动 Nacos**：`127.0.0.1:8848`（服务注册 & 配置中心）
 3. **启动 Redis**：`127.0.0.1:6379`（缓存 & 分布式锁，默认无密码）
 4. **启动 RocketMQ**：`127.0.0.1:9876`（NameServer，消息队列，未启动不影响服务启动，仅控制台打印连接失败）
-5. **启动 Elasticsearch**：`127.0.0.1:9200`（全文搜索引擎，未启动不影响服务启动，仅控制台打印连接失败）
+5. **启动 Elasticsearch**：`https://127.0.0.1:9200`（全文搜索引擎，默认 HTTPS + Basic Auth，未启动不影响服务启动，仅控制台打印连接失败）
 
 > 默认 PostgreSQL 密码 `yolen888`，Redis 无密码。可通过环境变量 `PG_PASSWORD` / `REDIS_PASSWORD` 覆盖。
 > 高德地图 API Key 通过 `AMAP_KEY` 传入（可选，不影响启动），用于登录日志逆地理编码。
-> RocketMQ NameServer 地址通过 `ROCKETMQ_NAMESRV` 覆盖，ES 地址通过 `ES_HOST` / `ES_PORT` / `ES_USERNAME` / `ES_PASSWORD` 覆盖。
+> RocketMQ NameServer 地址通过 `ROCKETMQ_NAMESRV` 覆盖，ES 地址通过 `ES_HOST` / `ES_PORT` / `ES_SCHEME` / `ES_USERNAME` / `ES_PASSWORD` 覆盖。
 
 ## 📋 前置依赖
 
@@ -24,7 +24,7 @@
 | PostgreSQL | `127.0.0.1:5432` | 业务数据库 |
 | Redis | `127.0.0.1:6379` | 缓存 & 分布式锁 |
 | RocketMQ | `127.0.0.1:9876` | 消息队列（NameServer） |
-| Elasticsearch | `127.0.0.1:9200` | 全文搜索引擎 |
+| Elasticsearch | `https://127.0.0.1:9200` | 全文搜索引擎（HTTPS + Basic Auth） |
 
 ## 🗄️ 数据库初始化
 
@@ -103,7 +103,7 @@ mvn spring-boot:run -pl yolen-ai
 2. 左侧选中服务启动类（如 `SystemApplication`）
 3. 在 `Environment variables` 输入框中填写环境变量：
    ```
-   PG_USER=postgres;PG_PASSWORD=yolen888;PG_HOST=127.0.0.1;PG_PORT=5432;PG_DB=yolen_cloud;ROCKETMQ_NAMESRV=127.0.0.1:9876;ES_HOST=127.0.0.1;ES_PORT=9200
+   PG_USER=postgres;PG_PASSWORD=yolen888;PG_HOST=127.0.0.1;PG_PORT=5432;PG_DB=yolen_cloud;ROCKETMQ_NAMESRV=127.0.0.1:9876;ES_HOST=127.0.0.1;ES_PORT=9200;ES_SCHEME=https;ES_USERNAME=elastic;ES_PASSWORD=your_password
    ```
 4. 点击 `Apply` → `OK` 保存
 

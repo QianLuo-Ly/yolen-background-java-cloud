@@ -2,6 +2,13 @@
 
 ---
 
+## v1.3.3 `2026-07-11`
+
+- 🔐 Elasticsearch 9.4.3 适配 HTTPS：协议从 http 切换为 https，配置自签名证书信任（TrustAll + NoopHostnameVerifier）
+- 🔑 ES 账号密码配置化：支持 Basic Auth 认证，环境变量 `ES_USERNAME` / `ES_PASSWORD` 可覆盖
+- 🧹 HC client5 5.5+ API 适配：弃用 `ClientTlsStrategyBuilder.build()`，改用 `buildAsync()`
+- ♻️ ES 连接池资源管理：`PoolingAsyncClientConnectionManager` 通过 `@PreDestroy` 显式关闭，避免资源泄漏
+
 ## v1.3.2 `2026-07-10`
 
 - 🗃️ Flyway 迁移脚本整合：10 个碎片脚本（V1.0.0~V1.0.9）合并为单一 `V2.0.0__baseline.sql`，baseline-version 调整为 0
