@@ -11,7 +11,7 @@
 | Redis | `127.0.0.1:6379` | 缓存 & 分布式锁 |
 > 默认 PostgreSQL 密码，Redis 无密码。可通过环境变量 `PG_PASSWORD` / `REDIS_PASSWORD` 覆盖。
 > 高德地图 API Key 通过 `AMAP_KEY` 传入（可选，不影响启动），用于登录日志逆地理编码。
-> RocketMQ、Elasticsearch、Seata 为非必需中间件，未启动不影响微服务运行，仅控制台打印连接失败日志。
+> RocketMQ、Elasticsearch、Seata、Zipkin 为非必需中间件，未启动不影响微服务运行，仅控制台打印连接失败日志。
 > RocketMQ NameServer 地址通过 `ROCKETMQ_NAMESRV` 覆盖，ES 地址通过 `ES_HOST` / `ES_PORT` / `ES_USERNAME` / `ES_PASSWORD` 覆盖。
 
 ## 🗺️ 部署地址总览
@@ -32,6 +32,7 @@
 | 🛡️ 中间件 | Seata NamingServer | `http://localhost:8081` | Seata 服务发现（v2.5.0） |
 | 🛡️ 中间件 | Seata Server | `http://localhost:8091` | Seata TC 控制台（v2.5.0） |
 | 🔀 中间件 | Sentinel Dashboard | `http://localhost:8180` | 流量监控 & 熔断降级（8180 / sentinel / sentinel） |
+| 🔍 中间件 | Zipkin | `http://localhost:9411` | 链路追踪可视化（3.6.1） |
 | 📊 监控 | Prometheus | `http://localhost:9090` | 指标采集 & 时序数据库 |
 | 📈 监控 | Grafana | `http://localhost:3000` | 可视化面板（admin / admin） |
 
@@ -190,6 +191,12 @@ Actuator 已默认开启，端点：`health` `info` `prometheus`（Gateway 额�
 
 > Grafana 首次使用需添加 Prometheus 数据源（`http://prometheus:9090`），然后导入 JVM / Spring Boot 面板（推荐 ID: 4701 / 12900）。
 
+### 🔍 Zipkin 链路追踪
+
+各服务已集成 Micrometer Tracing，启动后自动将请求链路上报到 Zipkin。访问 `http://localhost:9411` 查看追踪数据。
+
+> 本地启动 Zipkin：`java -jar zipkin.jar`（默认端口 9411），docker-compose 已包含 Zipkin 服务。
+
 ### 🩺 Druid SQL 监控面板
 
 | 服务 | 监控面板 |
@@ -214,7 +221,7 @@ docker build -t yolen-ai:latest      -f yolen-ai/Dockerfile      .
 ### Docker Compose 一键编排
 
 ```bash
-# 启动全部（Nacos + PostgreSQL + Redis + 4 微服务 + Prometheus + Grafana）
+# 启动全部（Nacos + PostgreSQL + Redis + 4 微服务 + Prometheus + Grafana + Zipkin）
 docker-compose -f deploy/docker-compose.yml up -d
 
 # 查看状态

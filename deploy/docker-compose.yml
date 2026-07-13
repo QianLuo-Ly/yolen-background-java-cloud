@@ -286,6 +286,20 @@ services:
     networks:
       - yolen-net
 
+  # ==========================================
+  # 🔍 Zipkin 链路追踪 (:9411)
+  # ==========================================
+  zipkin:
+    image: openzipkin/zipkin:latest
+    container_name: yolen-zipkin
+    restart: unless-stopped
+    ports:
+      - "9411:9411"
+    environment:
+      - TZ=Asia/Shanghai
+    networks:
+      - yolen-net
+
 # ==========================================
 # 数据卷
 # ==========================================

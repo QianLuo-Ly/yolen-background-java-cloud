@@ -20,6 +20,7 @@ graph TB
         Nacos["📋 Nacos :8848"]
         PG[("🗄️ PostgreSQL")]
         Redis[("⚡ Redis :6379")]
+        Zipkin["🔍 Zipkin :9411"]
     end
 
     Client --> Gateway
@@ -37,6 +38,8 @@ graph TB
     Auth -.-> Nacos
     System -.-> Nacos
     AI -.-> Nacos
+    Auth -.-> Zipkin
+    System -.-> Zipkin
 ```
 
 ## 📦 模块职责
@@ -72,6 +75,7 @@ graph TB
 | 搜索引擎 | Elasticsearch | 9.4.3 | 全文搜索 + 日志分析 |
 | 服务容错 | Sentinel | — | 流量控制、熔断降级 |
 | 指标采集 | Prometheus + Micrometer | — | JVM / CPU / 内存 / GC / HTTP 指标 |
+| 链路追踪 | Micrometer Tracing + Zipkin | — | 分布式链路追踪，traceId 自动注入日志 |
 | 可视化监控 | Grafana | — | Prometheus 数据源可视化面板 |
 | 工具库 | Hutool | 5.8.44 | JSON/文件/加密/二维码等 |
 
@@ -276,23 +280,18 @@ erDiagram
 
 三层配置体系，公共项集中管理，各服务只保留独有内容：
 
-- 🔹 **`application-common.yml` / `yolen-common.yaml`（公共层，位于 yolen-framework）**：数据库连接、MyBatis-Plus、Druid、JWT、BCrypt、Dubbo 注册、RocketMQ、Elasticsearch（HTTPS + Basic Auth）、Sentinel 服务容错、Micrometer + Prometheus 指标暴露、API 文档等
+- 🔹 **`application-common.yml` / `yolen-common.yaml`（公共层，位于 yolen-framework）**：数据库连接、MyBatis-Plus、Druid、JWT、BCrypt、Dubbo 注册、RocketMQ、Elasticsearch（HTTPS + Basic Auth）、Sentinel 服务容错、Micrometer + Prometheus 指标暴露、Zipkin 链路追踪（采样率 100%）、API 文档等
 - 🔸 **`application.yml` / 服务专属 Nacos 配置**：端口、日志路径、Redis、Dubbo 应用名、安全白名单等服务独有内容
 - 🟢 **`@ConfigurationProperties`（yolen-framework）**：`JwtProperties`、`CacheProperties`、`FileUploadProperties`、`AuditProperties`、`SlowSqlProperties`、`BCryptProperties`、`SecurityProperties`、`GatewayProperties`
 
 > Nacos 配置导入格式：`spring.config.import: optional:nacos:{dataId}`（Spring Cloud 2025.0+ 要求显式声明 dataId）
-
-## 🚀 CI/CD
-
-- 🤖 **GitHub Actions**：`.github/workflows/maven-ci.yml` — push main / PR 时自动编译打包，构建产物上传为 Artifact
-- 📛 **Build Badge**：README 顶部展示 build passing 状态徽章
 
 ### 🐳 容器编排
 
 | 方案 | 文件 | 说明 |
 |------|------|------|
 | Docker Compose | `deploy/docker-compose.yml` | 一键启动全部中间件 + 微服务，含健康检查 + 资源限制 |
-| Kubernetes | `deploy/k8s-deployment.yaml` | 完整部署清单：Nacos/PG/Redis + 4 个业务模块 + Prometheus/Grafana，配 HPA + ResourceQuota |
+| Kubernetes | `deploy/k8s-deployment.yaml` | 完整部署清单：Nacos/PG/Redis + 4 个业务模块 + Prometheus/Grafana/Zipkin，配 HPA + ResourceQuota |
 
 ---
 

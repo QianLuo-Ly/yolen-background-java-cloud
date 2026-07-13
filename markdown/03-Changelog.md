@@ -15,8 +15,7 @@
 - 📈 Actuator 暴露 prometheus 端点，Micrometer 注册全局
 - 🐳 docker-compose 所有微服务新增内存限制（Gateway/Auth/System 上限 512M，AI 上限 1G）
 - ☸️ k8s 补全基础设施部署（Nacos、PostgreSQL、Redis），新增 AI 模块 HPA
-- 📛 README 顶部挂载 build passing 徽章
-- 🤖 新增 GitHub Actions CI 流水线：push / PR 时自动编译打包
+- 🔍 集成 Micrometer Tracing + Zipkin 链路追踪：请求自动上报，traceId 注入日志，docker-compose 同步新增 Zipkin 服务（:9411）
 
 ## v1.3.3 `2026-07-11`
 
