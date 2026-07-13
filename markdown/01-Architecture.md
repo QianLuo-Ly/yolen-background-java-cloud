@@ -4,50 +4,36 @@
 
 ```mermaid
 graph TB
-    Client["🖥️ Client<br/>Browser / App"]
+    Client["🖥️ Client"]
 
     subgraph GW["网关层"]
-        Gateway["🌐 Gateway :9000<br/>JWT 鉴权 / 白名单 / CORS"]
+        Gateway["🌐 Gateway :9000"]
     end
 
     subgraph SVC["服务层"]
-        Auth["🔐 yolen-auth :9001<br/>登录认证 / Token 管理"]
-        System["⚙️ yolen-system :9002<br/>菜单 / 角色 / 权限"]
-        AI["🤖 yolen-ai :9003<br/>AI 对话 / SSE 流式"]
+        Auth["🔐 yolen-auth :9001"]
+        System["⚙️ yolen-system :9002"]
+        AI["🤖 yolen-ai :9003"]
     end
 
-    subgraph INFRA["基础设施层"]
-        Nacos["📋 Nacos :8848<br/>注册中心 / 配置中心"]
-        PostgreSQL[("🗄️ PostgreSQL<br/>yolen_cloud")]
-        Redis[("⚡ Redis :6379<br/>缓存 / 分布式锁")]
-        MQ["📨 RocketMQ :9876<br/>NameServer / 消息队列"]
-        ES[("🔍 Elasticsearch :9200<br/>全文搜索引擎")]
-        Sentinel["🔀 Sentinel :8180<br/>限流 / 熔断 / 降级"]
-        Prometheus["📊 Prometheus :9090<br/>指标采集 / 时序 DB"]
+    subgraph INFRA["基础设施"]
+        Nacos["📋 Nacos :8848"]
+        PG[("🗄️ PostgreSQL")]
+        Redis[("⚡ Redis :6379")]
     end
 
-    Client -->|"HTTP"| Gateway
-    Gateway -->|"/auth/**"| Auth
-    Gateway -->|"/system/**"| System
-    Gateway -->|"/file/**"| System
-    Gateway -->|"/ai/**"| AI
-    Auth <-->|"Dubbo RPC"| System
+    Client --> Gateway
+    Gateway --> Auth
+    Gateway --> System
+    Gateway --> AI
+    Auth <--> System
 
-    Auth --> PostgreSQL
-    System --> PostgreSQL
-    AI --> PostgreSQL
-
+    Auth --> PG
+    System --> PG
+    AI --> PG
     Auth --> Redis
     System --> Redis
     AI --> Redis
-
-    Auth --> ES
-    System --> ES
-
-    Auth --> MQ
-    System --> MQ
-
-    Gateway -.-> Nacos
     Auth -.-> Nacos
     System -.-> Nacos
     AI -.-> Nacos
