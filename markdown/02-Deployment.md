@@ -45,6 +45,7 @@
 | 🔍 中间件 | Elasticsearch | `https://localhost:9200` | 全文搜索引擎（9.4.3） |
 | 🛡️ 中间件 | Seata NamingServer | `http://localhost:8081` | Seata 服务发现（v2.5.0） |
 | 🛡️ 中间件 | Seata Server | `http://localhost:8091` | Seata TC 控制台（v2.5.0） |
+| 🔀 中间件 | Sentinel Dashboard | `http://localhost:8180` | 流量监控 & 熔断降级（8180 / sentinel / sentinel） |
 
 ## 🗄️ 数据库初始化
 

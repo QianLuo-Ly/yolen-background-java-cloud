@@ -16,6 +16,11 @@ spring:
           max-active: 8
           max-idle: 8
           min-idle: 0
+  cloud:
+    sentinel:
+      transport:
+        dashboard: localhost:8180
+        port: 8719
   flyway:
     enabled: true
     locations: classpath:db/migration

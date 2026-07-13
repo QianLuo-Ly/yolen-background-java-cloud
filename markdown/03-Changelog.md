@@ -9,6 +9,8 @@
 - 🔧 Seata 注册模式统一为 file 直连
 - 🧹 Gateway 排除 Seata 依赖，网关不参与分布式事务
 - 🔌 Seata 数据源代理开关化，支持按需启用
+- ⚡ 集成 Sentinel 服务容错：启动即接入本地 Dashboard
+- 🔀 Sentinel Dashboard 管理入口：流量监控 & 熔断降级配置可视化
 
 ## v1.3.3 `2026-07-11`
 

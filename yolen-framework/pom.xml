@@ -102,7 +102,7 @@
             <artifactId>redisson-spring-boot-starter</artifactId>
         </dependency>
 
-        <!-- ===== 6. 消息队列 + 搜索引擎 + 分布式事务 ===== -->
+        <!-- ===== 6. 消息队列 + 搜索引擎 + 分布式事务 + 服务容错 ===== -->
         <dependency>
             <groupId>org.apache.rocketmq</groupId>
             <artifactId>rocketmq-spring-boot-starter</artifactId>
@@ -114,6 +114,10 @@
         <dependency>
             <groupId>org.apache.seata</groupId>
             <artifactId>seata-spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-sentinel</artifactId>
         </dependency>
 
         <!-- ===== 7. 工具库 ===== -->
