@@ -9,14 +9,10 @@
 | Nacos | `127.0.0.1:8848` | 服务注册 & 配置中心 |
 | PostgreSQL | `127.0.0.1:5432` | 业务数据库 |
 | Redis | `127.0.0.1:6379` | 缓存 & 分布式锁 |
-| RocketMQ | `127.0.0.1:9876` | 消息队列（NameServer） |
-| Elasticsearch | `https://127.0.0.1:9200` | 全文搜索引擎（HTTPS + Basic Auth） |
-| Seata | `http://127.0.0.1:7091` | 分布式事务协调器（TC，注册到 Nacos） |
-
-> 默认 PostgreSQL 密码 `yolen888`，Redis 无密码。可通过环境变量 `PG_PASSWORD` / `REDIS_PASSWORD` 覆盖。
+> 默认 PostgreSQL 密码，Redis 无密码。可通过环境变量 `PG_PASSWORD` / `REDIS_PASSWORD` 覆盖。
 > 高德地图 API Key 通过 `AMAP_KEY` 传入（可选，不影响启动），用于登录日志逆地理编码。
+> RocketMQ、Elasticsearch、Seata 为非必需中间件，未启动不影响微服务运行，仅控制台打印连接失败日志。
 > RocketMQ NameServer 地址通过 `ROCKETMQ_NAMESRV` 覆盖，ES 地址通过 `ES_HOST` / `ES_PORT` / `ES_USERNAME` / `ES_PASSWORD` 覆盖。
-> RocketMQ、Elasticsearch、Seata 未启动不影响微服务启动，仅控制台打印连接失败日志。
 
 ## 🗺️ 部署地址总览
 
