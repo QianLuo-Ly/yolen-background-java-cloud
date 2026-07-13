@@ -121,9 +121,9 @@ elasticsearch:
   username: ${ES_USERNAME:elastic}
   password: ${ES_PASSWORD:zotxfv1AwhpRF6tN3z31}
 
-# Seata 分布式事务
+# Seata 分布式事务（未使用，直接禁用，不影响启动）
 seata:
-  enabled: true
+  enabled: false
   application-id: ${spring.application.name}
   tx-service-group: default_tx_group
   registry:
@@ -136,6 +136,13 @@ seata:
   config:
     type: file
   enable-auto-data-source-proxy: false
+  client:
+    tm:
+      degrade-check: true
+      degrade-check-period: 2000
+    rm:
+      degrade-check: true
+      degrade-check-period: 2000
 
 # SpringDoc API 文档
 springdoc:
