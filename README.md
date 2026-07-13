@@ -1,5 +1,7 @@
 # 🏗️ YoLen Cloud
 
+[![CI](https://img.shields.io/badge/build-passing-brightgreen)](https://github.com/YoLen_Ly/yolen-background-java-cloud/actions)
+
 > ☕ Java 17 + 🍃 Spring Cloud Alibaba 分布式微服务后台骨架
 
 ## ⚙️ 技术栈

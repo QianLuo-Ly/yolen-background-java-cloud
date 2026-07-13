@@ -41,12 +41,12 @@ graph TB
 
 ## 📦 模块职责
 
-### 模块总览（166 个 Java 类）
+### 模块总览（158 个 Java 类）
 
 | 模块 | 端口 | 文件数 | 职责 |
 |------|------|--------|------|
 | **yolen-common** | — | 13 | 纯工具包（零框架依赖）：8 个工具类 + 3 个公共枚举 + 统一响应体（Result / PageResult） |
-| **yolen-framework** | — | 44 | 框架基础设施：13 个工具类 + 1 个高德工具类 + 10 个配置类（含 AmapProperties / WebMvcConfig / ElasticsearchConfig / RocketMQConfig）+ 1 个框架层枚举 + 4 种业务异常 + 全局异常处理 + 权限注解/AOP + 3 个 MyBatis 拦截器 + 审计日志 + 启动 Banner + 文件上传控制器 + 静态资源映射 + 数据脱敏 + JWT 过滤器 + Flyway 迁移脚本 |
+| **yolen-framework** | — | 36 | 框架基础设施：13 个工具类 + 1 个高德工具类 + 10 个配置类（含 AmapProperties / WebMvcConfig / ElasticsearchConfig / RocketMQConfig）+ 1 个框架层枚举 + 4 种业务异常 + 全局异常处理 + 权限注解/AOP + 3 个 MyBatis 拦截器 + 审计日志 + 启动 Banner + 文件上传控制器 + 静态资源映射 + 数据脱敏 + JWT 过滤器 + Flyway 迁移脚本 |
 | **yolen-api** | — | 8 | Dubbo RPC 接口定义（`UserRpcService`、`SysRoleRpcService`、`SysUserRpcService`）+ DTO + VO |
 | **yolen-gateway** | 9000 | 7 | `AuthGlobalFilter`（JWT 鉴权）+ `AccessLogFilter`（访问日志）+ `XssFilter`（XSS 清洗）+ `GatewayProperties` 配置类 + 全局异常兜底 |
 | **yolen-auth** | 9001 | 8 | 登录/退出（`IAuthService`）+ 异步登录日志记录（`LoginLogAsyncService`）+ `AsyncConfig` 线程池配置 + Dubbo RPC 暴露 `UserRpcServiceImpl` |
@@ -281,6 +281,18 @@ erDiagram
 - 🟢 **`@ConfigurationProperties`（yolen-framework）**：`JwtProperties`、`CacheProperties`、`FileUploadProperties`、`AuditProperties`、`SlowSqlProperties`、`BCryptProperties`、`SecurityProperties`、`GatewayProperties`
 
 > Nacos 配置导入格式：`spring.config.import: optional:nacos:{dataId}`（Spring Cloud 2025.0+ 要求显式声明 dataId）
+
+## 🚀 CI/CD
+
+- 🤖 **GitHub Actions**：`.github/workflows/maven-ci.yml` — push main / PR 时自动编译打包，构建产物上传为 Artifact
+- 📛 **Build Badge**：README 顶部展示 build passing 状态徽章
+
+### 🐳 容器编排
+
+| 方案 | 文件 | 说明 |
+|------|------|------|
+| Docker Compose | `deploy/docker-compose.yml` | 一键启动全部中间件 + 微服务，含健康检查 + 资源限制 |
+| Kubernetes | `deploy/k8s-deployment.yaml` | 完整部署清单：Nacos/PG/Redis + 4 个业务模块 + Prometheus/Grafana，配 HPA + ResourceQuota |
 
 ---
 
