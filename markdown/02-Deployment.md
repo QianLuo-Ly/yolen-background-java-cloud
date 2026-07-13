@@ -1,20 +1,5 @@
 # 🚢 02-Deployment — 运维部署
 
-## ⚠️ 启动前必备
-
-**服务启动前必须按顺序完成以下三步，否则启动必报错：**
-
-1. **初始化数据库**：应用启动时 Flyway 自动执行 `db/migration/` 下的迁移脚本（建 `yolen_cloud` 库 + 建表 + 种子数据：3 个用户 + 3 个角色 + 22 条菜单 + 字典数据）
-2. **启动 Nacos**：`127.0.0.1:8848`（服务注册 & 配置中心）
-3. **启动 Redis**：`127.0.0.1:6379`（缓存 & 分布式锁，默认无密码）
-4. **启动 RocketMQ**：`127.0.0.1:9876`（NameServer，消息队列，未启动不影响服务启动，仅控制台打印连接失败）
-5. **启动 Elasticsearch**：`https://127.0.0.1:9200`（全文搜索引擎，默认 HTTPS + Basic Auth，未启动不影响服务启动，仅控制台打印连接失败）
-6. **启动 Seata**：`http://127.0.0.1:7091`（分布式事务协调器，TC 服务需注册到 Nacos，未启动不影响服务启动）
-
-> 默认 PostgreSQL 密码 `yolen888`，Redis 无密码。可通过环境变量 `PG_PASSWORD` / `REDIS_PASSWORD` 覆盖。
-> 高德地图 API Key 通过 `AMAP_KEY` 传入（可选，不影响启动），用于登录日志逆地理编码。
-> RocketMQ NameServer 地址通过 `ROCKETMQ_NAMESRV` 覆盖，ES 地址通过 `ES_HOST` / `ES_PORT` / `ES_USERNAME` / `ES_PASSWORD` 覆盖。
-
 ## 📋 前置依赖
 
 部署前确保以下中间件已就绪：
@@ -27,6 +12,11 @@
 | RocketMQ | `127.0.0.1:9876` | 消息队列（NameServer） |
 | Elasticsearch | `https://127.0.0.1:9200` | 全文搜索引擎（HTTPS + Basic Auth） |
 | Seata | `http://127.0.0.1:7091` | 分布式事务协调器（TC，注册到 Nacos） |
+
+> 默认 PostgreSQL 密码 `yolen888`，Redis 无密码。可通过环境变量 `PG_PASSWORD` / `REDIS_PASSWORD` 覆盖。
+> 高德地图 API Key 通过 `AMAP_KEY` 传入（可选，不影响启动），用于登录日志逆地理编码。
+> RocketMQ NameServer 地址通过 `ROCKETMQ_NAMESRV` 覆盖，ES 地址通过 `ES_HOST` / `ES_PORT` / `ES_USERNAME` / `ES_PASSWORD` 覆盖。
+> RocketMQ、Elasticsearch、Seata 未启动不影响微服务启动，仅控制台打印连接失败日志。
 
 ## 🗺️ 部署地址总览
 
@@ -46,6 +36,8 @@
 | 🛡️ 中间件 | Seata NamingServer | `http://localhost:8081` | Seata 服务发现（v2.5.0） |
 | 🛡️ 中间件 | Seata Server | `http://localhost:8091` | Seata TC 控制台（v2.5.0） |
 | 🔀 中间件 | Sentinel Dashboard | `http://localhost:8180` | 流量监控 & 熔断降级（8180 / sentinel / sentinel） |
+| 📊 监控 | Prometheus | `http://localhost:9090` | 指标采集 & 时序数据库 |
+| 📈 监控 | Grafana | `http://localhost:3000` | 可视化面板（admin / admin） |
 
 ## 🗄️ 数据库初始化
 
@@ -180,23 +172,34 @@ log/
 
 ## 💚 健康检查
 
-Actuator 已默认开启，端点：`health` `info`（Gateway 额外开启 `gateway`）。
+Actuator 已默认开启，端点：`health` `info` `prometheus`（Gateway 额外开启 `gateway`）。
 
-| 服务 | 健康检查 |
-|------|----------|
-| Gateway | `http://localhost:9000/actuator/health` |
-| Auth | `http://localhost:9001/actuator/health` |
-| System | `http://localhost:9002/actuator/health` |
-| AI | `http://localhost:9003/actuator/health` |
+各服务已集成 Micrometer，通过 `/actuator/prometheus` 暴露 JVM、CPU、内存、GC、HTTP 请求等指标，由 Prometheus 定时抓取。
+
+| 服务 | 健康检查 | Prometheus 指标 |
+|------|----------|-----------------|
+| Gateway | `http://localhost:9000/actuator/health` | `http://localhost:9000/actuator/prometheus` |
+| Auth | `http://localhost:9001/actuator/health` | `http://localhost:9001/actuator/prometheus` |
+| System | `http://localhost:9002/actuator/health` | `http://localhost:9002/actuator/prometheus` |
+| AI | `http://localhost:9003/actuator/health` | `http://localhost:9003/actuator/prometheus` |
+
+### 📊 Prometheus + Grafana 监控
+
+`docker-compose up -d` 已包含 Prometheus 和 Grafana，启动后访问：
+
+| 服务 | 地址 |
+|------|------|
+| Prometheus | [http://localhost:9090](http://localhost:9090) |
+| Grafana | [http://localhost:3000](http://localhost:3000)（admin / admin） |
+
+> Grafana 首次使用需添加 Prometheus 数据源（`http://prometheus:9090`），然后导入 JVM / Spring Boot 面板（推荐 ID: 4701 / 12900）。
 
 ### 🩺 Druid SQL 监控面板
 
-启动后访问（账号 `admin` / 密码 `admin123`）：
-
 | 服务 | 监控面板 |
 |------|----------|
-| Auth | `http://localhost:9001/druid/` |
-| System | `http://localhost:9002/druid/` |
+| Auth | `http://localhost:9001/druid/`（admin / admin123） |
+| System | `http://localhost:9002/druid/`（admin / admin123） |
 
 ## 🐳 Docker 部署
 
@@ -215,7 +218,7 @@ docker build -t yolen-ai:latest      -f yolen-ai/Dockerfile      .
 ### Docker Compose 一键编排
 
 ```bash
-# 启动全部（Nacos + PostgreSQL + Redis + 4 微服务）
+# 启动全部（Nacos + PostgreSQL + Redis + 4 微服务 + Prometheus + Grafana）
 docker-compose -f deploy/docker-compose.yml up -d
 
 # 查看状态
@@ -226,6 +229,7 @@ docker-compose -f deploy/docker-compose.yml down
 ```
 
 > 首次启动 Flyway 会自动建表并插入种子数据。
+> Prometheus 配置文件为 `deploy/prometheus.yml`，Grafana 首次使用需手动添加 Prometheus 数据源。
 
 ## ☸️ K8s 部署
 
@@ -239,48 +243,6 @@ kubectl get pods -n yolen
 kubectl get svc -n yolen
 ```
 
-## 🔄 GitLab CI/CD
-
-流水线定义在 `.gitlab-ci.yml`，6 个阶段，Docker 构建使用四个独立的 Dockerfile：
-
-```mermaid
-graph LR
-    A["🔨 编译测试"] --> B["🔍 代码质量"]
-    B --> C["🐳 Docker 镜像"]
-    C --> D["🚀 测试部署"]
-    D --> E["🧪 集成测试"]
-    E -.->|"手动确认"| F["🏭 生产部署"]
-```
-
-| 阶段 | 触发条件 | 说明 |
-|------|----------|------|
-| build-test | MR / main / develop | Maven 编译 + 单元测试 |
-| code-quality | MR / main（注释状态） | SonarQube 代码扫描 |
-| docker-image | main / develop | 构建 4 个镜像，main 分支打 latest |
-| test-deploy | develop（自动） | 滚动更新测试环境 |
-| integration-test | develop（自动） | 健康检查验证 |
-| prod-deploy | main（手动触发） | 滚动更新生产环境 |
-
-### 构建命令（CI 自动执行）
-
-```bash
-# CI 中直接用独立 Dockerfile，无需 ARG
-docker build -t registry/yolen-gateway:$TAG -f yolen-gateway/Dockerfile .
-docker build -t registry/yolen-auth:$TAG    -f yolen-auth/Dockerfile    .
-docker build -t registry/yolen-system:$TAG  -f yolen-system/Dockerfile  .
-docker build -t registry/yolen-ai:$TAG      -f yolen-ai/Dockerfile      .
-```
-
-需要在 GitLab Settings → CI/CD → Variables 配置以下变量：
-
-| 变量名 | 说明 |
-|--------|------|
-| `DOCKER_REGISTRY` | 镜像仓库地址，如 `harbor.example.com/yolen` |
-| `CI_REGISTRY_USER` | 仓库登录用户名 |
-| `CI_REGISTRY_PASSWORD` | 仓库登录密码 |
-| `KUBE_CONFIG` | K8s kubeconfig 的 Base64 编码 |
-| `SONAR_HOST_URL` | SonarQube 地址（可选） |
-
 ## 🛠️ 常用运维命令
 
 ```bash
@@ -290,9 +252,15 @@ curl http://127.0.0.1:8848/nacos/v1/ns/service/list
 # 健康检查
 curl http://localhost:9001/actuator/health
 
+# Prometheus 指标
+curl http://localhost:9001/actuator/prometheus | head -20
+
 # 查看 JVM 信息
 jinfo <pid>
 jstat -gc <pid> 1000
+
+# 查看 Prometheus 采集目标
+curl http://localhost:9090/api/v1/targets
 ```
 
 ---

@@ -11,6 +11,8 @@
 - 🔌 Seata 数据源代理开关化，支持按需启用
 - ⚡ 集成 Sentinel 服务容错：启动即接入本地 Dashboard
 - 🔀 Sentinel Dashboard 管理入口：流量监控 & 熔断降级配置可视化
+- 📊 集成 Prometheus 指标采集 + Grafana 可视化面板
+- 📈 Actuator 暴露 prometheus 端点，Micrometer 注册全局
 
 ## v1.3.3 `2026-07-11`
 
@@ -21,29 +23,34 @@
 
 ## v1.3.2 `2026-07-10`
 
+### 🗄️ 数据库
 - 🗃️ Flyway 迁移脚本整合：10 个碎片脚本（V1.0.0~V1.0.9）合并为单一 `V2.0.0__baseline.sql`，baseline-version 调整为 0
 - 👥 种子数据完善：3 个测试用户（admin / ops / tourist）对应 3 个角色（超级管理员/运营管理员/游客）
 - 🗄️ 新增字典表结构（sys_dict + sys_dict_data）+ 10 个字典类型 + 31 条字典数据种子
-- 📝 架构/部署文档同步更新：ER 图补字典表、种子数据描述对齐
 
+### 📝 注释规范
 - 📝 全量注释规范治理：7 个模块 134+ 个 Java 文件逐一审查，补齐缺失方法 Javadoc
 - 🧹 Javadoc 三段式规范化：描述与 @param/@return/@throws 之间不留空行（framework 模块批量修复 75 处）
 - 📋 新增 javadoc-spec Skill：类头注释、方法注释、字段注释、行内注释等 7 大类规范沉淀
 - 📝 全项目字段注释整改：7 个模块约 40 个文件，310 处字段补齐 `/** */` 注释 + 字段间空行
 - 🧹 注释规范补充：枚举成员字段、内部静态类字段统一纳入 `/** */` 注释覆盖范围
+
+### 📚 文档重构
 - 🏛️ 架构图重构：Mermaid 按 subgraph 三层分层（网关层 / 服务层 / 基础设施层），去除冗余连接标签
-- 🗃️ ER 图按业务域拆分：系统权限域（用户/角色/菜单/登录日志）+ AI 对话域，表名去除 `_entity` 后缀
-- 📚 文档结构精简：`02-Development.md` 并入 `02-Deployment.md`（IDEA 运行配置作为启动方式五），四篇缩三篇
+- 🗃️ ER 图按业务域拆分：系统权限域 + AI 对话域，表名去除 `_entity` 后缀
+- 📚 文档结构精简：`02-Development.md` 并入 `02-Deployment.md`，四篇缩三篇
+- 📝 ER 图补字典表、avatar 字段、路由图同步更新
 
-- 🖼️ 用户头像功能：sys_user 表新增 avatar 字段（Flyway V2.1.0），实体/VO/DTO 同步跟进
-- 📝 个人中心接口支持更新头像：前端先调文件上传接口拿 URL，再随个人信息一起提交
-- 🗂️ 新增 WebMvcConfig：映射 /file/download/** 到上传目录，上传文件可直接通过 URL 访问
-- 🔓 安全白名单 + 网关白名单放行 /file/download/**，头像图片无需登录即可访问
-- 📝 架构文档同步更新：ER 图补 avatar 字段、架构图补 /file/** 路由、模块表计数更新
+### 🖼️ 用户头像
+- 🖼️ sys_user 表新增 avatar 字段（Flyway V2.1.0），实体/VO/DTO 同步跟进
+- 📝 个人中心接口支持更新头像：先调文件上传拿 URL，再随个人信息提交
+- 🗂️ 新增 WebMvcConfig 映射 /file/download/**，头像可直接通过 URL 访问
+- 🔓 安全白名单 + 网关放行 /file/download/**，头像无需登录即可访问
 
-- 🔍 集成 Elasticsearch 9.4.3：官方 Java API Client（elasticsearch-java），支持索引管理、文档 CRUD、全文搜索、批量操作
-- 🛠️ 新增 ElasticsearchUtil 工具类：封装常用 ES 操作，构造器注入，与 RocketMQUtil 风格一致
-- ⚙️ ElasticsearchConfig 配置类：支持 Basic Auth 认证，启动时自动检测连接状态并打印日志
+### 🔍 Elasticsearch & RocketMQ
+- 🔍 集成 Elasticsearch 9.4.3：官方 Java API Client，支持索引管理、文档 CRUD、全文搜索
+- 🛠️ 新增 ElasticsearchUtil 工具类：封装常用 ES 操作，构造器注入
+- ⚙️ ElasticsearchConfig 配置类：支持 Basic Auth 认证，启动时自动检测连接状态
 - 🩺 RocketMQConfig 连接检测：启动时 TCP 探测 NameServer，控制台打印连接状态
 
 ## v1.3.1 `2026-07-09`

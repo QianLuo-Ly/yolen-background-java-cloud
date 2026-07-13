@@ -22,6 +22,8 @@ graph TB
         Redis[("⚡ Redis :6379<br/>缓存 / 分布式锁")]
         MQ["📨 RocketMQ :9876<br/>NameServer / 消息队列"]
         ES[("🔍 Elasticsearch :9200<br/>全文搜索引擎")]
+        Sentinel["🔀 Sentinel :8180<br/>限流 / 熔断 / 降级"]
+        Prometheus["📊 Prometheus :9090<br/>指标采集 / 时序 DB"]
     end
 
     Client -->|"HTTP"| Gateway
@@ -82,6 +84,9 @@ graph TB
 | HTTP 客户端 | OkHttp | 4.12.0 | HTTP 调用 |
 | 消息队列 | RocketMQ | 2.3.6 | 分布式消息 |
 | 搜索引擎 | Elasticsearch | 9.4.3 | 全文搜索 + 日志分析 |
+| 服务容错 | Sentinel | — | 流量控制、熔断降级 |
+| 指标采集 | Prometheus + Micrometer | — | JVM / CPU / 内存 / GC / HTTP 指标 |
+| 可视化监控 | Grafana | — | Prometheus 数据源可视化面板 |
 | 工具库 | Hutool | 5.8.44 | JSON/文件/加密/二维码等 |
 
 ## 🔗 调用链路
@@ -285,7 +290,7 @@ erDiagram
 
 三层配置体系，公共项集中管理，各服务只保留独有内容：
 
-- 🔹 **`application-common.yml` / `yolen-common.yaml`（公共层，位于 yolen-framework）**：数据库连接、MyBatis-Plus、Druid、JWT、BCrypt、Dubbo 注册、RocketMQ、Elasticsearch（HTTPS + Basic Auth）、API 文档等
+- 🔹 **`application-common.yml` / `yolen-common.yaml`（公共层，位于 yolen-framework）**：数据库连接、MyBatis-Plus、Druid、JWT、BCrypt、Dubbo 注册、RocketMQ、Elasticsearch（HTTPS + Basic Auth）、Sentinel 服务容错、Micrometer + Prometheus 指标暴露、API 文档等
 - 🔸 **`application.yml` / 服务专属 Nacos 配置**：端口、日志路径、Redis、Dubbo 应用名、安全白名单等服务独有内容
 - 🟢 **`@ConfigurationProperties`（yolen-framework）**：`JwtProperties`、`CacheProperties`、`FileUploadProperties`、`AuditProperties`、`SlowSqlProperties`、`BCryptProperties`、`SecurityProperties`、`GatewayProperties`
 

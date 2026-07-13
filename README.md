@@ -22,6 +22,7 @@ graph LR
     subgraph 业务层
         Auth["🔐 yolen-auth<br/>:9001<br/>登录 / 用户管理"]
         Sys["⚙️ yolen-system<br/>:9002<br/>菜单 / 角色 / 权限"]
+        AI["🤖 yolen-ai<br/>:9003<br/>AI 对话 / SSE 流式"]
     end
 
     subgraph 支撑层
@@ -31,6 +32,7 @@ graph LR
 
     GW -->|"/auth/**"| Auth
     GW -->|"/system/**"| Sys
+    GW -->|"/ai/**"| AI
     Auth <-->|"Dubbo RPC"| Sys
     Auth -.-> API
     Sys -.-> API
@@ -42,9 +44,7 @@ graph LR
 ## 🚀 快速启动
 
 ```bash
-# 1. 启动 Nacos（8848）、PostgreSQL（5432）、Redis（6379）、RocketMQ（9876）、Elasticsearch（9200）
-# 2. 启动各微服务（Flyway 自动建表+初始化种子数据）
-# 3. 一键启动全部微服务
+# 一键启动全部微服务
 bash deploy/start.sh
 ```
 
@@ -60,7 +60,8 @@ bash deploy/start.sh
 - ✅ 20+ 工具类：加密/JSON/HTTP/文件/二维码/雪花ID/树形/Bean转换/日期/IP/字符串/高德逆地理编码等
 - ✅ 数据库 Flyway 自动迁移（Flyway 管理建表 + admin 管理员 + 20 条菜单树 + 角色种子数据）
 - ✅ RocketMQ 消息队列（启动时自动检测 NameServer 连接状态）+ Elasticsearch 全文搜索（HTTPS + Basic Auth，启动时自动检测连接状态）
-- ✅ Docker / Docker Compose / K8s / GitLab CI/CD 全套部署方案
+- ✅ Sentinel 服务容错（Dashboard 限流/熔断/降级配置）+ Prometheus 指标采集 + Grafana 可视化面板
+- ✅ Docker / Docker Compose / K8s 全套部署方案
 
 ## 📚 接口文档
 
