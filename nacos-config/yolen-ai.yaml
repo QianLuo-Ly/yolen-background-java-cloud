@@ -29,7 +29,7 @@ ai:
   api-key: ${AI_API_KEY:}
   model: ${AI_MODEL:deepseek-v4-flash}
   max-tokens: 2048
-  gateway-url: ${GATEWAY_URL:http://localhost:8081}
+  gateway-url: ${GATEWAY_URL:http://localhost:9000}
   session-ttl: 86400
   # System Prompt — 修改后实时生效，无需重启
   system-prompt: |

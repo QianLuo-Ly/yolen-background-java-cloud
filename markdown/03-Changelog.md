@@ -2,6 +2,14 @@
 
 ---
 
+## v1.4.0 `2026-07-13`
+
+- 🏗️ 集成 Seata 2.5.0 分布式事务 AT 模式
+- 🗄️ Flyway 新增 undo_log 表迁移脚本
+- 🔧 Seata 注册模式统一为 file 直连
+- 🧹 Gateway 排除 Seata 依赖，网关不参与分布式事务
+- 🔌 Seata 数据源代理开关化，支持按需启用
+
 ## v1.3.3 `2026-07-11`
 
 - 🔐 Elasticsearch 9.4.3 适配 HTTPS：协议从 http 切换为 https，配置自签名证书信任（TrustAll + NoopHostnameVerifier）

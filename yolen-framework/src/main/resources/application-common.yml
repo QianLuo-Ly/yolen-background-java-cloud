@@ -121,6 +121,22 @@ elasticsearch:
   username: ${ES_USERNAME:elastic}
   password: ${ES_PASSWORD:zotxfv1AwhpRF6tN3z31}
 
+# Seata 分布式事务
+seata:
+  enabled: true
+  application-id: ${spring.application.name}
+  tx-service-group: default_tx_group
+  registry:
+    type: file
+  service:
+    vgroupMapping:
+      default_tx_group: default
+    grouplist:
+      default: 127.0.0.1:8091
+  config:
+    type: file
+  enable-auto-data-source-proxy: false
+
 # SpringDoc API 文档
 springdoc:
   swagger-ui:
@@ -188,6 +204,8 @@ logging:
     io.micrometer: ERROR
     co.elastic.clients: WARN
     org.elasticsearch: WARN
+    io.seata: WARN
+    org.apache.seata: WARN
 
 # Actuator 监控端点
 management:

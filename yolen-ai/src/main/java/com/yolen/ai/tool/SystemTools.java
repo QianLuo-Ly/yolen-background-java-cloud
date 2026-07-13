@@ -26,7 +26,7 @@ import java.util.Map;
 public class SystemTools {
 
     /** 网关地址（从配置注入，支持不同环境切换） */
-    @Value("${ai.gateway-url:http://localhost:8081}")
+    @Value("${ai.gateway-url:http://localhost:9000}")
     private String gatewayUrl;
 
     /** JSON 序列化 */

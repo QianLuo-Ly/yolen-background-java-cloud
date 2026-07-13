@@ -16,7 +16,7 @@
 ```mermaid
 graph LR
     subgraph 入口层
-        GW["🌐 yolen-gateway<br/>:8081<br/>JWT 鉴权 / 路由"]
+        GW["🌐 yolen-gateway<br/>:9000<br/>JWT 鉴权 / 路由"]
     end
 
     subgraph 业务层

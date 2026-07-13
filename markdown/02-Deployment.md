@@ -9,6 +9,7 @@
 3. **启动 Redis**：`127.0.0.1:6379`（缓存 & 分布式锁，默认无密码）
 4. **启动 RocketMQ**：`127.0.0.1:9876`（NameServer，消息队列，未启动不影响服务启动，仅控制台打印连接失败）
 5. **启动 Elasticsearch**：`https://127.0.0.1:9200`（全文搜索引擎，默认 HTTPS + Basic Auth，未启动不影响服务启动，仅控制台打印连接失败）
+6. **启动 Seata**：`http://127.0.0.1:7091`（分布式事务协调器，TC 服务需注册到 Nacos，未启动不影响服务启动）
 
 > 默认 PostgreSQL 密码 `yolen888`，Redis 无密码。可通过环境变量 `PG_PASSWORD` / `REDIS_PASSWORD` 覆盖。
 > 高德地图 API Key 通过 `AMAP_KEY` 传入（可选，不影响启动），用于登录日志逆地理编码。
@@ -25,6 +26,25 @@
 | Redis | `127.0.0.1:6379` | 缓存 & 分布式锁 |
 | RocketMQ | `127.0.0.1:9876` | 消息队列（NameServer） |
 | Elasticsearch | `https://127.0.0.1:9200` | 全文搜索引擎（HTTPS + Basic Auth） |
+| Seata | `http://127.0.0.1:7091` | 分布式事务协调器（TC，注册到 Nacos） |
+
+## 🗺️ 部署地址总览
+
+> 本地开发环境统一地址记录，方便查阅。
+
+| 类型 | 名称 | 地址 | 说明 |
+|------|------|------|------|
+| 🌐 微服务 | yolen-gateway | `http://localhost:9000` | 统一入口网关，JWT 鉴权 / 路由 |
+| 🔐 微服务 | yolen-auth | `http://localhost:9001` | 登录注册 / Token 签发 |
+| ⚙️ 微服务 | yolen-system | `http://localhost:9002` | 菜单 / 角色 / 权限 |
+| 🤖 微服务 | yolen-ai | `http://localhost:9003` | AI 对话 / SSE 流式 |
+| 📋 中间件 | Nacos | `http://localhost:8848` | 服务注册 & 配置中心（v3.2.2） |
+| 🗄️ 中间件 | PostgreSQL | `localhost:5432` | 业务数据库（18.4） |
+| ⚡ 中间件 | Redis | `localhost:6379` | 缓存 & 分布式锁（8.8.0） |
+| 📨 中间件 | RocketMQ | `localhost:9876` | NameServer（5.5.0） |
+| 🔍 中间件 | Elasticsearch | `https://localhost:9200` | 全文搜索引擎（9.4.3） |
+| 🛡️ 中间件 | Seata NamingServer | `http://localhost:8081` | Seata 服务发现（v2.5.0） |
+| 🛡️ 中间件 | Seata Server | `http://localhost:8091` | Seata TC 控制台（v2.5.0） |
 
 ## 🗄️ 数据库初始化
 
@@ -163,7 +183,7 @@ Actuator 已默认开启，端点：`health` `info`（Gateway 额外开启 `gate
 
 | 服务 | 健康检查 |
 |------|----------|
-| Gateway | `http://localhost:8081/actuator/health` |
+| Gateway | `http://localhost:9000/actuator/health` |
 | Auth | `http://localhost:9001/actuator/health` |
 | System | `http://localhost:9002/actuator/health` |
 | AI | `http://localhost:9003/actuator/health` |

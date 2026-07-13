@@ -61,10 +61,10 @@ spec:
         - name: gateway
           image: <REGISTRY>/yolen-gateway:<TAG>
           ports:
-            - containerPort: 8081
+            - containerPort: 9000
           env:
             - name: SERVER_PORT
-              value: "8081"
+              value: "9000"
           envFrom:
             - configMapRef:
                 name: yolen-config
@@ -80,13 +80,13 @@ spec:
           livenessProbe:
             httpGet:
               path: /actuator/health
-              port: 8081
+              port: 9000
             initialDelaySeconds: 60
             periodSeconds: 30
           readinessProbe:
             httpGet:
               path: /actuator/health
-              port: 8081
+              port: 9000
             initialDelaySeconds: 30
             periodSeconds: 10
 ---
@@ -99,8 +99,8 @@ metadata:
 spec:
   type: ClusterIP
   ports:
-    - port: 8081
-      targetPort: 8081
+    - port: 9000
+      targetPort: 9000
   selector:
     app: yolen-gateway
 ---
