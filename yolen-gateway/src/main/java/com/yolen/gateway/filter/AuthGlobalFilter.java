@@ -79,10 +79,13 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
         }
 
         String userId = jwtUtil.getUserId(token);
-        ServerHttpRequest mutated = request.mutate()
-                .header(RequestUtil.HEADER_USER_ID, userId)
-                .build();
-        return chain.filter(exchange.mutate().request(mutated).build());
+        String username = jwtUtil.getUsername(token);
+        ServerHttpRequest.Builder builder = request.mutate()
+                .header(RequestUtil.HEADER_USER_ID, userId);
+        if (username != null) {
+            builder.header(RequestUtil.HEADER_USERNAME, username);
+        }
+        return chain.filter(exchange.mutate().request(builder.build()).build());
     }
 
     /**

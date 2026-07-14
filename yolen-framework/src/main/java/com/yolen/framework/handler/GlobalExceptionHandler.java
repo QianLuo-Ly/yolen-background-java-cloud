@@ -11,12 +11,17 @@ import com.yolen.framework.util.RequestUtil;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.BindException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
@@ -147,6 +152,69 @@ public class GlobalExceptionHandler {
         e.printStackTrace(new PrintWriter(sw));
         logBanner("系统异常", ResultCodeEnum.ERROR.getCode(), e.getMessage(), sw.toString());
         return Result.fail(ResultCodeEnum.ERROR.getCode(), ResultCodeEnum.ERROR.getMsg());
+    }
+
+    /**
+     * 请求方法不支持：405
+     * @param e 方法不支持异常
+     * @return 统一失败结果
+     */
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    @ResponseStatus(HttpStatus.METHOD_NOT_ALLOWED)
+    public Result<Void> handleMethodNotSupported(HttpRequestMethodNotSupportedException e) {
+        String msg = "不支持" + e.getMethod() + "请求方法";
+        logBanner("方法不支持", ResultCodeEnum.METHOD_NOT_ALLOWED.getCode(), msg, null);
+        return Result.fail(ResultCodeEnum.METHOD_NOT_ALLOWED.getCode(), msg);
+    }
+
+    /**
+     * 请求体格式错误（JSON解析失败）
+     * @param e 消息不可读异常
+     * @return 统一失败结果
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Result<Void> handleMessageNotReadable(HttpMessageNotReadableException e) {
+        logBanner("请求体格式错误", ResultCodeEnum.BAD_REQUEST.getCode(), "请求体JSON格式错误", null);
+        return Result.fail(ResultCodeEnum.BAD_REQUEST.getCode(), "请求体JSON格式错误");
+    }
+
+    /**
+     * Content-Type不支持：415
+     * @param e 媒体类型不支持异常
+     * @return 统一失败结果
+     */
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    @ResponseStatus(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+    public Result<Void> handleMediaTypeNotSupported(HttpMediaTypeNotSupportedException e) {
+        String msg = "不支持的Content-Type: " + e.getContentType();
+        logBanner("媒体类型不支持", ResultCodeEnum.UNSUPPORTED_MEDIA_TYPE.getCode(), msg, null);
+        return Result.fail(ResultCodeEnum.UNSUPPORTED_MEDIA_TYPE.getCode(), msg);
+    }
+
+    /**
+     * 资源不存在：404
+     * @param e 资源未找到异常
+     * @return 统一失败结果
+     */
+    @ExceptionHandler(NoResourceFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Result<Void> handleNoResourceFound(NoResourceFoundException e) {
+        String msg = "资源不存在: " + e.getResourcePath();
+        logBanner("资源不存在", ResultCodeEnum.NOT_FOUND.getCode(), msg, null);
+        return Result.fail(ResultCodeEnum.NOT_FOUND.getCode(), msg);
+    }
+
+    /**
+     * 文件上传超限：413
+     * @param e 上传超限异常
+     * @return 统一失败结果
+     */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    @ResponseStatus(HttpStatus.PAYLOAD_TOO_LARGE)
+    public Result<Void> handleMaxUploadSize(MaxUploadSizeExceededException e) {
+        logBanner("文件过大", ResultCodeEnum.PAYLOAD_TOO_LARGE.getCode(), ResultCodeEnum.PAYLOAD_TOO_LARGE.getMsg(), null);
+        return Result.fail(ResultCodeEnum.PAYLOAD_TOO_LARGE);
     }
 
     /**

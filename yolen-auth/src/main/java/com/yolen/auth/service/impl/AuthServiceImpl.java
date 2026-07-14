@@ -102,7 +102,7 @@ public class AuthServiceImpl implements IAuthService {
 
         // 6. 生成JWT令牌，存入Redis
         String userId = String.valueOf(user.getId());
-        String token = jwtUtil.generateToken(userId);
+        String token = jwtUtil.generateToken(userId, user.getUsername());
         redisUtil.set(cacheProperties.getTokenKey() + userId, token,
                 jwtProperties.getExpire(), TimeUnit.MILLISECONDS);
 
