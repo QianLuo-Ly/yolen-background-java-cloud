@@ -149,6 +149,12 @@ public class AuthServiceImpl implements IAuthService {
 
     // ==================== 防暴力破解 ====================
 
+    /** 递进锁定时长（秒）：第1次5分钟 → 第2次10分钟 → 第3次30分钟 → 第4次及以上1小时 */
+    private static final long[] LOCK_DURATIONS = {300, 600, 1800, 3600};
+
+    /** 锁定轮次 key 过期时间（24小时，超过后自动重置递进级别） */
+    private static final long LOCK_LEVEL_TTL = 86400;
+
     /**
      * 检查账号是否被锁定，被锁则抛异常
      * @param username 用户名
@@ -157,12 +163,12 @@ public class AuthServiceImpl implements IAuthService {
         String lockKey = cacheProperties.getLoginLockKey() + username;
         if (redisUtil.hasKey(lockKey)) {
             long remain = redisUtil.getExpire(lockKey, TimeUnit.SECONDS);
-            throw new ForbiddenException("账号已被锁定，请" + remain + "秒后重试");
+            throw new ForbiddenException("账号已被锁定，请" + formatDuration(remain) + "后重试");
         }
     }
 
     /**
-     * 记录登录失败，超过阈值则锁定账号
+     * 记录登录失败，每达到阈值触发一次递进锁定（5min/10min/30min/1h）
      * @param username 用户名
      */
     private void recordLoginFailure(String username) {
@@ -172,17 +178,52 @@ public class AuthServiceImpl implements IAuthService {
             redisUtil.expire(failKey, cacheProperties.getLoginFailWindow(), TimeUnit.SECONDS);
         }
         if (count >= cacheProperties.getLoginFailMax()) {
+            // 累计锁定轮次 +1，取对应时长
+            String levelKey = cacheProperties.getLoginLockLevelKey() + username;
+            Long level = redisUtil.incr(levelKey);
+            if (level == 1) {
+                redisUtil.expire(levelKey, LOCK_LEVEL_TTL, TimeUnit.SECONDS);
+            }
+            int index = (int) Math.min(level - 1, LOCK_DURATIONS.length - 1);
+            long lockSeconds = LOCK_DURATIONS[index];
+
             String lockKey = cacheProperties.getLoginLockKey() + username;
-            redisUtil.set(lockKey, "locked", cacheProperties.getLoginLockTtl(), TimeUnit.SECONDS);
+            redisUtil.set(lockKey, String.valueOf(level), lockSeconds, TimeUnit.SECONDS);
             redisUtil.delete(failKey);
         }
     }
 
     /**
-     * 登录成功，清除失败计数
+     * 登录成功，清除失败计数和锁定轮次
      * @param username 用户名
      */
     private void clearLoginFailure(String username) {
         redisUtil.delete(cacheProperties.getLoginFailKey() + username);
+        redisUtil.delete(cacheProperties.getLoginLockLevelKey() + username);
+    }
+
+    /**
+     * 将秒数格式化为可读时长（如“5分钟”“1小时20分钟”）
+     * @param seconds 秒数
+     * @return 可读时长字符串
+     */
+    private String formatDuration(long seconds) {
+        if (seconds <= 0) {
+            return "1秒";
+        }
+        long hours = seconds / 3600;
+        long minutes = (seconds % 3600) / 60;
+        long secs = seconds % 60;
+        StringBuilder sb = new StringBuilder();
+        if (hours > 0) {
+            sb.append(hours).append("小时");
+        }
+        if (minutes > 0) {
+            sb.append(minutes).append("分钟");
+        }
+        if (hours == 0 && minutes == 0) {
+            sb.append(secs).append("秒");
+        }
+        return sb.toString();
     }
 }

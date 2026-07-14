@@ -26,6 +26,9 @@ public class CacheProperties {
     /** 登录锁定前缀 */
     private String loginLockKey = "auth:login:lock:";
 
+    /** 登录锁定轮次前缀（记录累计被锁次数，用于递进锁定时长） */
+    private String loginLockLevelKey = "auth:login:lock-level:";
+
     /** 权限缓存过期时间（秒），默认30分钟，应短于JWT过期时间 */
     private long permTtl = 1800;
 
