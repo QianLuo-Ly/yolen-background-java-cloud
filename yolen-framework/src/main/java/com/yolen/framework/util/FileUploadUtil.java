@@ -103,6 +103,43 @@ public class FileUploadUtil {
     }
 
     /**
+     * 从完整URL中提取存储文件名（最后一段路径）
+     * @param url 完整访问URL
+     * @return 存储文件名
+     */
+    public String extractStoredName(String url) {
+        if (url == null || !url.contains("/")) {
+            return url;
+        }
+        return url.substring(url.lastIndexOf("/") + 1);
+    }
+
+    /**
+     * 从完整URL中提取相对路径（去掉 accessPrefix 前缀）
+     * @param url 完整访问URL
+     * @return 相对路径
+     */
+    public String extractRelativePath(String url) {
+        if (url == null) {
+            return "";
+        }
+        String prefix = config.getAccessPrefix() + "/";
+        if (url.startsWith(prefix)) {
+            return url.substring(prefix.length());
+        }
+        return url;
+    }
+
+    /**
+     * 获取文件扩展名（不含点号）
+     * @param filename 文件名
+     * @return 扩展名
+     */
+    public String getExtension(String filename) {
+        return getFileExtension(filename);
+    }
+
+    /**
      * 编码文件名（下载时避免中文乱码）
      * @param filename 文件名
      * @return URL编码后的文件名

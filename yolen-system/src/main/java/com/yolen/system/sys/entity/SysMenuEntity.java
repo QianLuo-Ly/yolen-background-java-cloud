@@ -1,7 +1,5 @@
 package com.yolen.system.sys.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.yolen.framework.entity.BaseEntity;
 import com.yolen.system.sys.enums.MenuTypeEnum;
@@ -17,10 +15,6 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = true)
 @TableName("sys_menu")
 public class SysMenuEntity extends BaseEntity {
-
-    /** 菜单 ID */
-    @TableId(type = IdType.AUTO)
-    private Long id;
 
     /** 父菜单ID */
     private Long parentId;

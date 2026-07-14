@@ -1,7 +1,5 @@
 package com.yolen.system.sys.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.yolen.framework.entity.BaseEntity;
 import com.yolen.common.enums.UserStatusEnum;
@@ -17,10 +15,6 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = true)
 @TableName("sys_user")
 public class SysUserEntity extends BaseEntity {
-
-    /** 用户 ID */
-    @TableId(type = IdType.AUTO)
-    private Long id;
 
     /** 用户名 */
     private String username;

@@ -1,7 +1,5 @@
 package com.yolen.framework.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -17,11 +15,6 @@ import lombok.EqualsAndHashCode;
 @TableName("sys_audit_log")
 @Schema(description = "操作审计日志")
 public class SysAuditLogEntity extends BaseEntity {
-
-    /** 日志 ID */
-    @TableId(type = IdType.AUTO)
-    @Schema(description = "日志ID")
-    private Long id;
 
     /** 操作类型 */
     @Schema(description = "操作类型 INSERT/UPDATE/DELETE")

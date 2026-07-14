@@ -1,7 +1,5 @@
 package com.yolen.system.sys.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.yolen.framework.entity.BaseEntity;
 import com.yolen.system.sys.enums.DictStatusEnum;
@@ -17,10 +15,6 @@ import lombok.EqualsAndHashCode;
 @EqualsAndHashCode(callSuper = true)
 @TableName("sys_dict")
 public class SysDictEntity extends BaseEntity {
-
-    /** 字典 ID */
-    @TableId(type = IdType.AUTO)
-    private Long id;
 
     /** 字典名称 */
     private String dictName;
