@@ -2,12 +2,12 @@
 # =====================================================
 #  🚀 YoLen Cloud 微服务启动脚本
 #  Created: 2026-07-01
-#  Usage:   ./start.sh [gateway|auth|system|all]
+#  Usage:   ./start.sh [gateway|auth|system|ai|all]
 #
 #  功能：
 #    1. 自动查找各模块 target 下的 jar 包
 #    2. 先杀旧进程（按端口 + jar名双重检查）
-#    3. 按依赖顺序启动：gateway → auth → system
+#    3. 按依赖顺序启动：gateway → auth → system → ai
 # =====================================================
 
 set -e
@@ -26,7 +26,7 @@ declare -A SERVICE_PORT
 declare -A SERVICE_MODULE
 declare -A SERVICE_LOG
 
-SERVICE_PORT[gateway]=8080
+SERVICE_PORT[gateway]=9000
 SERVICE_MODULE[gateway]="yolen-gateway"
 SERVICE_LOG[gateway]="$LOG_DIR/gateway.log"
 
@@ -38,8 +38,12 @@ SERVICE_PORT[system]=9002
 SERVICE_MODULE[system]="yolen-system"
 SERVICE_LOG[system]="$LOG_DIR/system.log"
 
+SERVICE_PORT[ai]=9003
+SERVICE_MODULE[ai]="yolen-ai"
+SERVICE_LOG[ai]="$LOG_DIR/ai.log"
+
 # 启动顺序
-START_ORDER=(gateway auth system)
+START_ORDER=(gateway auth system ai)
 
 # ============================================
 # 🎨 工具函数
@@ -163,12 +167,13 @@ show_menu() {
     echo "  请选择操作："
     echo "    ┌────────────────────────────────────┐"
     echo "    │  1  🚀  重启全部服务                 │"
-    echo "    │  2  🌐  重启 Gateway（8080）        │"
+    echo "    │  2  🌐  重启 Gateway（9000）        │"
     echo "    │  3  🔐  重启 Auth（9001）           │"
     echo "    │  4  ⚙️   重启 System（9002）        │"
+    echo "    │  5  🤖  重启 AI（9003）             │"
     echo "    │  0  ❌  退出                        │"
     echo "    └────────────────────────────────────┘"
-    echo -n "  请输入数字 [0-4]："
+    echo -n "  请输入数字 [0-5]："
 }
 
 # ============================================
@@ -191,12 +196,12 @@ if [ -n "${1:-}" ]; then
                 fi
             done
             ;;
-        gateway|auth|system)
+        gateway|auth|system|ai)
             start_service "$TARGET"
             ;;
         *)
             echo "❌ 未知服务：${TARGET}"
-            echo "   可用：gateway | auth | system | all"
+            echo "   可用：gateway | auth | system | ai | all"
             exit 1
             ;;
     esac
@@ -232,6 +237,10 @@ else
                 start_service "system"
                 break
                 ;;
+            5)
+                start_service "ai"
+                break
+                ;;
             0)
                 echo "👋 已取消"
                 exit 0
@@ -248,13 +257,15 @@ echo ""
 echo "╔══════════════════════════════════════╗"
 echo "║     🎉 微服务启动完成！                 ║"
 echo "╠══════════════════════════════════════╣"
-echo "║  🌐 Gateway : http://localhost:8080  ║"
+echo "║  🌐 Gateway : http://localhost:9000  ║"
 echo "║  🔐 Auth    : http://localhost:9001  ║"
 echo "║  ⚙️ System  : http://localhost:9002  ║"
+echo "║  🤖 AI      : http://localhost:9003  ║"
 echo "╠══════════════════════════════════════╣"
 echo "║  📖 接口文档：                         ║"
 echo "║  http://localhost:9001/swagger-ui.html  ║"
 echo "║  http://localhost:9002/swagger-ui.html  ║"
+echo "║  http://localhost:9003/swagger-ui.html  ║"
 echo "╚══════════════════════════════════════╝"
 echo ""
 echo "💡 常用命令："

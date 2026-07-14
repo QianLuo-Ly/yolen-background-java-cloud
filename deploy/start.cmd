@@ -15,7 +15,7 @@ cd /d "%~dp0.."
 :: 检查 jar 包是否存在
 :: ============================================
 set MISSING=0
-for %%s in (yolen-gateway yolen-auth yolen-system) do (
+for %%s in (yolen-gateway yolen-auth yolen-system yolen-ai) do (
     if not exist "%%s\target\%%s-*.jar" (
         echo   ❌ 找不到 %%s 的 jar 包！
         set MISSING=1
@@ -32,7 +32,7 @@ if !MISSING!==1 (
 :: 先杀旧进程
 :: ============================================
 echo   🔍 正在清理旧进程...
-for %%s in (yolen-gateway yolen-auth yolen-system) do (
+for %%s in (yolen-gateway yolen-auth yolen-system yolen-ai) do (
     for /f "tokens=2" %%a in ('tasklist /fi "WINDOWTITLE eq %%s" 2^>nul ^| findstr /r "[0-9]"') do (
         taskkill /pid %%a /f >nul 2>&1
     )
@@ -45,11 +45,11 @@ echo.
 :: ============================================
 echo   🚀 正在启动服务，请勿关闭本窗口...
 
-:: Gateway (8080)
+:: Gateway (9000)
 for /r "yolen-gateway\target" %%f in (yolen-gateway-*.jar) do (
     echo %%~nxf | findstr /v "sources" >nul
     if not errorlevel 1 (
-        echo   🌐 启动 Gateway :8080
+        echo   🌐 启动 Gateway :9000
         start "yolen-gateway" /MIN java -jar "%%f" >nul 2>&1
         goto :gateway_done
     )
@@ -79,19 +79,33 @@ for /r "yolen-system\target" %%f in (yolen-system-*.jar) do (
     )
 )
 :system_done
+timeout /t 8 /nobreak >nul
+
+:: AI (9003)
+for /r "yolen-ai\target" %%f in (yolen-ai-*.jar) do (
+    echo %%~nxf | findstr /v "sources" >nul
+    if not errorlevel 1 (
+        echo   🤖 启动 AI :9003
+        start "yolen-ai" /MIN java -jar "%%f" >nul 2>&1
+        goto :ai_done
+    )
+)
+:ai_done
 
 echo.
 echo   ╔══════════════════════════════════════════╗
 echo   ║        ✅ 全部启动完成！                    ║
 echo   ╠══════════════════════════════════════════╣
 echo   ║                                          ║
-echo   ║   🌐 Gateway   http://localhost:8080     ║
+echo   ║   🌐 Gateway   http://localhost:9000     ║
 echo   ║   🔐 Auth      http://localhost:9001     ║
 echo   ║   ⚙️ System    http://localhost:9002     ║
+echo   ║   🤖 AI        http://localhost:9003     ║
 echo   ║                                          ║
 echo   ║   📖 接口文档                             ║
 echo   ║   http://localhost:9001/swagger-ui.html  ║
 echo   ║   http://localhost:9002/swagger-ui.html  ║
+echo   ║   http://localhost:9003/swagger-ui.html  ║
 echo   ║                                          ║
 echo   ╚══════════════════════════════════════════╝
 echo.

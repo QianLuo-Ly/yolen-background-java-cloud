@@ -11,7 +11,7 @@ echo.
 :: ============================================
 :: 按窗口标题杀进程
 :: ============================================
-for %%s in (yolen-gateway yolen-auth yolen-system) do (
+for %%s in (yolen-gateway yolen-auth yolen-system yolen-ai) do (
     echo   🔍 %%s ...
     taskkill /fi "WINDOWTITLE eq %%s" /f >nul 2>&1
     if errorlevel 1 (
