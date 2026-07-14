@@ -2,13 +2,12 @@ package com.yolen.framework.serializer;
 
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.BeanProperty;
-import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.databind.ser.ContextualSerializer;
-import com.yolen.framework.annotation.Mask;
 import com.yolen.common.enums.MaskTypeEnum;
 import com.yolen.common.util.StringUtils;
+import com.yolen.framework.annotation.Mask;
 
 import java.io.IOException;
 
@@ -78,10 +77,9 @@ public class MaskSerializer extends JsonSerializer<String> implements Contextual
      * @param prov 序列化器提供者
      * @param property Bean属性
      * @return 上下文序列化器
-     * @throws JsonMappingException 映射异常
      */
     @Override
-    public JsonSerializer<?> createContextual(SerializerProvider prov, BeanProperty property) throws JsonMappingException {
+    public JsonSerializer<?> createContextual(SerializerProvider prov, BeanProperty property) {
         if (property == null) {
             return this;
         }

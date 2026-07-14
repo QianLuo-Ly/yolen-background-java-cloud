@@ -1,6 +1,7 @@
 package com.yolen.framework.config;
 
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
@@ -22,7 +23,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
      * @param registry 资源处理器注册表
      */
     @Override
-    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+    public void addResourceHandlers(@NonNull ResourceHandlerRegistry registry) {
         String uploadDir = fileUploadProperties.getUploadDir();
         // 确保路径以 / 结尾
         if (!uploadDir.endsWith("/")) {

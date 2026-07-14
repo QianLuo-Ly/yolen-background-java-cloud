@@ -13,14 +13,14 @@ import lombok.Getter;
 public enum ResultCodeEnum {
 
     SUCCESS(200, "操作成功"),
-    ERROR(500, "服务器内部错误"),
     BAD_REQUEST(400, "请求参数错误"),
     UNAUTHORIZED(401, "未授权"),
     FORBIDDEN(403, "禁止访问"),
     NOT_FOUND(404, "资源不存在"),
     METHOD_NOT_ALLOWED(405, "请求方法不支持"),
     PAYLOAD_TOO_LARGE(413, "上传文件超过大小限制"),
-    UNSUPPORTED_MEDIA_TYPE(415, "不支持的媒体类型");
+    UNSUPPORTED_MEDIA_TYPE(415, "不支持的媒体类型"),
+    ERROR(500, "服务器内部错误");
 
     /** 状态码 */
     private final int code;
