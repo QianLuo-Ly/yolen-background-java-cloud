@@ -1,6 +1,6 @@
-package com.yolen.framework.interceptor;
+package com.yolen.framework.mybatis;
 
-import com.yolen.framework.config.SlowSqlProperties;
+import com.yolen.framework.config.properties.SlowSqlProperties;
 import com.yolen.common.util.DateUtils;
 import com.yolen.framework.util.RequestUtil;
 import com.yolen.framework.util.SensitiveMaskUtil;
@@ -17,9 +17,9 @@ import org.springframework.stereotype.Component;
 import java.sql.Statement;
 
 /**
- * @Author: YoLen
- * @Date: 2026/07/01 10:00
- * @Describe: 慢SQL检测拦截器 — 超过阈值的SQL记录warn日志
+ * MyBatis 插件 — 慢SQL检测：超过阈值的SQL记录 warn 日志
+ *
+ * @author YoLen
  */
 @Slf4j
 @Component
@@ -29,7 +29,7 @@ import java.sql.Statement;
         @Signature(type = StatementHandler.class, method = "update", args = {Statement.class}),
         @Signature(type = StatementHandler.class, method = "batch", args = {Statement.class})
 })
-public class SlowSqlInterceptor implements Interceptor {
+public class SlowSqlPlugin implements Interceptor {
 
     /** 慢 SQL 配置 */
     private final SlowSqlProperties slowSqlProperties;

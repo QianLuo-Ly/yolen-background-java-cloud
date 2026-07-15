@@ -13,7 +13,7 @@ import com.yolen.system.sys.entity.SysRoleMenuEntity;
 import com.yolen.system.sys.mapper.SysMenuMapper;
 import com.yolen.system.sys.mapper.SysRoleMenuMapper;
 import com.yolen.system.sys.service.ISysMenuService;
-import com.yolen.framework.config.CacheProperties;
+import com.yolen.framework.config.properties.CacheProperties;
 import com.yolen.framework.util.RedisUtil;
 import com.yolen.system.sys.entity.SysUserRoleEntity;
 import com.yolen.system.sys.mapper.SysUserRoleMapper;

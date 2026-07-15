@@ -1,8 +1,8 @@
-package com.yolen.framework.service;
+package com.yolen.system.sys.service;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.yolen.framework.entity.SysFileEntity;
+import com.yolen.system.sys.entity.SysFileEntity;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;

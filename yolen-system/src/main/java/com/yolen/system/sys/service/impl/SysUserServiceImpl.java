@@ -28,7 +28,7 @@ import com.yolen.system.sys.mapper.SysUserRoleMapper;
 import com.yolen.system.sys.service.ISysRoleService;
 import com.yolen.system.sys.service.ISysUserRoleService;
 import com.yolen.system.sys.service.ISysUserService;
-import com.yolen.framework.config.CacheProperties;
+import com.yolen.framework.config.properties.CacheProperties;
 import com.yolen.framework.util.RedisUtil;
 import com.yolen.system.sys.vo.SysUserExportVO;
 import lombok.RequiredArgsConstructor;

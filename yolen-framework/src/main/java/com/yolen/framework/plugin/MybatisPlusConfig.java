@@ -2,6 +2,7 @@ package com.yolen.framework.plugin;
 
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
+import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -11,6 +12,7 @@ import org.springframework.context.annotation.Configuration;
  * @Describe: MyBatis-Plus 插件配置
  */
 @Configuration
+@MapperScan("com.yolen.**.mapper")
 public class MybatisPlusConfig {
 
     /**

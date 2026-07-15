@@ -1,5 +1,6 @@
 package com.yolen.framework.config;
 
+import com.yolen.framework.config.properties.FileUploadProperties;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
 import org.springframework.context.annotation.Configuration;

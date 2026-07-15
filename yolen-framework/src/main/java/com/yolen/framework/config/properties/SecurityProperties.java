@@ -1,4 +1,4 @@
-package com.yolen.framework.config;
+package com.yolen.framework.config.properties;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;

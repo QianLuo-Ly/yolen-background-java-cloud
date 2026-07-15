@@ -2,7 +2,7 @@ package com.yolen.framework.util;
 
 import com.yolen.common.util.JsonUtil;
 import com.yolen.common.util.StringUtils;
-import com.yolen.framework.config.AmapProperties;
+import com.yolen.framework.config.properties.AmapProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

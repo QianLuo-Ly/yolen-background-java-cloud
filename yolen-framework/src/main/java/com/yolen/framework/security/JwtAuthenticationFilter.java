@@ -1,6 +1,6 @@
 package com.yolen.framework.security;
 
-import com.yolen.framework.config.CacheProperties;
+import com.yolen.framework.config.properties.CacheProperties;
 import com.yolen.framework.util.JwtUtil;
 import com.yolen.framework.util.RedisUtil;
 import com.yolen.framework.util.RequestUtil;

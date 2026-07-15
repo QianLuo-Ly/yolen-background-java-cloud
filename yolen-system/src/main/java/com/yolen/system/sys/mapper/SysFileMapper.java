@@ -1,7 +1,7 @@
-package com.yolen.framework.mapper;
+package com.yolen.system.sys.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.yolen.framework.entity.SysFileEntity;
+import com.yolen.system.sys.entity.SysFileEntity;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

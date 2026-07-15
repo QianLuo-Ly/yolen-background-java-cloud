@@ -1,6 +1,6 @@
 package com.yolen.auth.config;
 
-import com.yolen.framework.config.SecurityProperties;
+import com.yolen.framework.config.properties.SecurityProperties;
 import com.yolen.framework.security.JwtAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;

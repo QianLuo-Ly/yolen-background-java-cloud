@@ -2,7 +2,7 @@ package com.yolen.framework.util;
 
 import com.yolen.common.util.DateUtils;
 import com.yolen.common.util.StringUtils;
-import com.yolen.framework.config.FileUploadProperties;
+import com.yolen.framework.config.properties.FileUploadProperties;
 import com.yolen.framework.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

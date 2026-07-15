@@ -1,7 +1,7 @@
 package com.yolen.framework.util;
 
 import com.yolen.common.util.DateUtils;
-import com.yolen.framework.config.JwtProperties;
+import com.yolen.framework.config.properties.JwtProperties;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import lombok.RequiredArgsConstructor;

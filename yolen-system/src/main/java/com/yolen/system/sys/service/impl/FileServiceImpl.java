@@ -1,13 +1,13 @@
-package com.yolen.framework.service.impl;
+package com.yolen.system.sys.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yolen.common.util.StringUtils;
-import com.yolen.framework.entity.SysFileEntity;
-import com.yolen.framework.mapper.SysFileMapper;
-import com.yolen.framework.service.IFileService;
 import com.yolen.framework.util.FileUploadUtil;
+import com.yolen.system.sys.entity.SysFileEntity;
+import com.yolen.system.sys.mapper.SysFileMapper;
+import com.yolen.system.sys.service.IFileService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

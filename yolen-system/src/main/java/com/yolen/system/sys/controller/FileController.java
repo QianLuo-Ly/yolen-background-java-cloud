@@ -1,10 +1,10 @@
-package com.yolen.framework.controller;
+package com.yolen.system.sys.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.yolen.common.response.PageResult;
 import com.yolen.common.response.Result;
-import com.yolen.framework.entity.SysFileEntity;
-import com.yolen.framework.service.IFileService;
+import com.yolen.system.sys.entity.SysFileEntity;
+import com.yolen.system.sys.service.IFileService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;

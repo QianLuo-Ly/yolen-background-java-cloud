@@ -1,4 +1,4 @@
-package com.yolen.framework.interceptor;
+package com.yolen.framework.mybatis;
 
 import com.yolen.common.util.StringUtils;
 import com.yolen.framework.entity.SysAuditLogEntity;
@@ -21,9 +21,9 @@ import org.springframework.stereotype.Component;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * @Author: YoLen
- * @Date: 2026/07/01 10:00
- * @Describe: 操作审计拦截器
+ * MyBatis 插件 — 操作审计：拦截增删改，自动记录审计日志
+ *
+ * @author YoLen
  */
 @Slf4j
 @Component
@@ -32,7 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
 })
 @ConditionalOnBean(SysAuditLogMapper.class)
 @RequiredArgsConstructor
-public class AuditLogInterceptor implements Interceptor {
+public class AuditLogPlugin implements Interceptor {
 
     private static final String DEFAULT_OPERATOR = "system";
     private static final String AUDIT_LOG_TABLE_NAME = SysAuditLogEntity.class.getSimpleName();
@@ -90,7 +90,7 @@ public class AuditLogInterceptor implements Interceptor {
     }
 
     /**
-     * 构造审计日志实体并异步写入数据库，写入失败仅记录 warn 日志不影响业务
+     * 构造审计日志实体并写入数据库，写入失败仅记录 warn 日志不影响业务
      * @param ms   MyBatis MappedStatement
      * @param args 拦截器参数（args[1] 为 SQL 参数对象）
      * @param cost SQL 执行耗时（毫秒）

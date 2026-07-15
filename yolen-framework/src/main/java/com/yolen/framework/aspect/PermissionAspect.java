@@ -1,7 +1,7 @@
 package com.yolen.framework.aspect;
 
 import com.yolen.framework.annotation.RequirePermission;
-import com.yolen.framework.config.CacheProperties;
+import com.yolen.framework.config.properties.CacheProperties;
 import com.yolen.framework.exception.ForbiddenException;
 import com.yolen.framework.util.RedisUtil;
 import com.yolen.framework.util.RequestUtil;

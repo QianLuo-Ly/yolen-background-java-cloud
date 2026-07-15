@@ -1,5 +1,7 @@
 package com.yolen.gateway;
 
+import com.yolen.framework.config.properties.JwtProperties;
+import com.yolen.framework.util.JwtUtil;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
@@ -9,6 +11,7 @@ import org.springframework.boot.autoconfigure.security.reactive.ReactiveSecurity
 import org.springframework.boot.autoconfigure.security.reactive.ReactiveUserDetailsServiceAutoConfiguration;
 import org.springframework.boot.actuate.autoconfigure.security.reactive.ReactiveManagementWebSecurityAutoConfiguration;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
+import org.springframework.context.annotation.Import;
 import com.baomidou.mybatisplus.autoconfigure.MybatisPlusAutoConfiguration;
 import com.alibaba.druid.spring.boot3.autoconfigure.DruidDataSourceAutoConfigure;
 
@@ -18,7 +21,7 @@ import com.alibaba.druid.spring.boot3.autoconfigure.DruidDataSourceAutoConfigure
  * @Describe: 网关服务启动类
  **/
 @EnableDiscoveryClient
-@SpringBootApplication(scanBasePackages = "com.yolen", exclude = {
+@SpringBootApplication(scanBasePackages = "com.yolen.gateway", exclude = {
         DataSourceAutoConfiguration.class,
         MybatisPlusAutoConfiguration.class,
         DruidDataSourceAutoConfigure.class,
@@ -28,6 +31,7 @@ import com.alibaba.druid.spring.boot3.autoconfigure.DruidDataSourceAutoConfigure
         ReactiveUserDetailsServiceAutoConfiguration.class,
         ReactiveManagementWebSecurityAutoConfiguration.class
 })
+@Import({JwtUtil.class, JwtProperties.class})
 public class GatewayApplication {
 
     /**

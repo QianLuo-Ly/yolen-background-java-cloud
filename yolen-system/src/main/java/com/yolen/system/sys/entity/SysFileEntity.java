@@ -1,6 +1,7 @@
-package com.yolen.framework.entity;
+package com.yolen.system.sys.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.yolen.framework.entity.BaseEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 
@@ -20,16 +21,16 @@ public class SysFileEntity extends BaseEntity {
     /** 存储文件名（UUID） */
     private String storedName;
 
-    /** 相对路径 */
+    /** 文件相对路径 */
     private String filePath;
 
-    /** 访问URL */
+    /** 文件访问URL */
     private String fileUrl;
 
     /** 文件大小（字节） */
     private Long fileSize;
 
-    /** 扩展名 */
+    /** 文件扩展名 */
     private String extension;
 
     /** MIME类型 */

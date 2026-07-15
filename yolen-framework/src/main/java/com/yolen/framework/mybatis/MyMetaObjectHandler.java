@@ -1,4 +1,4 @@
-package com.yolen.framework.interceptor;
+package com.yolen.framework.mybatis;
 
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
 import com.yolen.common.util.DateUtils;
@@ -10,9 +10,9 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDateTime;
 
 /**
- * @Author: YoLen
- * @Date: 2026/07/01 10:00
- * @Describe: 自动填充处理器
+ * MyBatis-Plus 自动填充处理器 — 创建/更新时间、操作人
+ *
+ * @author YoLen
  */
 @Slf4j
 @Component
