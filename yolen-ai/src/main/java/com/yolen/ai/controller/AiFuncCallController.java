@@ -17,7 +17,7 @@ import java.util.Map;
  * @Date: 2026/07/08 10:00
  * @Describe: AI Function Calling 演示控制器
  */
-@Tag(name = "AI Function Calling 演示")
+@Tag(name = "ai-AI Function Calling 演示")
 @RestController
 @RequestMapping("/ai/func-call")
 @RequiredArgsConstructor

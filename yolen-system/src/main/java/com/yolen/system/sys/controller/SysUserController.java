@@ -29,7 +29,7 @@ import java.util.Set;
 @RestController
 @RequestMapping("/user")
 @RequiredArgsConstructor
-@Tag(name = "用户管理", description = "用户相关接口")
+@Tag(name = "sys-用户管理", description = "用户相关接口")
 public class SysUserController {
 
     /** 用户服务 */

@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/changelog")
 @RequiredArgsConstructor
-@Tag(name = "更新日志", description = "更新日志相关接口")
+@Tag(name = "ops-更新日志", description = "更新日志相关接口")
 public class ChangelogController {
 
     /** 更新日志服务 */

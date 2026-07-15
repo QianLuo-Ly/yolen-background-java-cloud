@@ -153,6 +153,7 @@ seata:
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
+    tags-sorter: alpha
   info:
     title: YoLen Cloud API
     version: 1.0.0

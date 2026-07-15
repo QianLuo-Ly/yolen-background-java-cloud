@@ -23,7 +23,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/dict-data")
 @RequiredArgsConstructor
-@Tag(name = "字典数据", description = "字典数据相关接口")
+@Tag(name = "sys-字典数据", description = "字典数据相关接口")
 public class SysDictDataController {
 
     /** 字典数据服务 */

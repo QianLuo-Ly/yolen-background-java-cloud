@@ -21,7 +21,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/file")
 @RequiredArgsConstructor
-@Tag(name = "文件管理", description = "文件上传、列表、下载、删除")
+@Tag(name = "file-文件管理", description = "文件上传、列表、下载、删除")
 public class FileController {
 
     /** 文件管理 Service */

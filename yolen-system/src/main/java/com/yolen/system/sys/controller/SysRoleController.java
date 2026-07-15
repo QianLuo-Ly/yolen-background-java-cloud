@@ -26,7 +26,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/role")
 @RequiredArgsConstructor
-@Tag(name = "角色管理", description = "角色相关接口")
+@Tag(name = "sys-角色管理", description = "角色相关接口")
 public class SysRoleController {
 
     /** 角色服务 */

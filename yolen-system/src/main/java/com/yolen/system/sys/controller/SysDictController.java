@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/dict")
 @RequiredArgsConstructor
-@Tag(name = "字典管理", description = "字典类型相关接口")
+@Tag(name = "sys-字典管理", description = "字典类型相关接口")
 public class SysDictController {
 
     /** 字典类型服务 */

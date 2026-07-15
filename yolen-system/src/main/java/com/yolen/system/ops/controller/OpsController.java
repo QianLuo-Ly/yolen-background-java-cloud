@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/ops")
 @RequiredArgsConstructor
-@Tag(name = "运维监控", description = "系统运维相关接口")
+@Tag(name = "ops-运维监控", description = "系统运维相关接口")
 public class OpsController {
 
     /** 运维服务 */

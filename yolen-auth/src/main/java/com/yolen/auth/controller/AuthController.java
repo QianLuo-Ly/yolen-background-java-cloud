@@ -24,7 +24,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor
-@Tag(name = "登录管理", description = "登录相关接口")
+@Tag(name = "auth-登录管理", description = "登录相关接口")
 public class AuthController {
 
     /** 认证服务 */

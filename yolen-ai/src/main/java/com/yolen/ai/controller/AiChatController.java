@@ -21,7 +21,7 @@ import java.util.Map;
  * @Date: 2026/07/08 10:00
  * @Describe: AI 对话控制器 — SSE 流式聊天接口
  */
-@Tag(name = "AI 对话")
+@Tag(name = "ai-AI 对话")
 @RestController
 @RequestMapping("/ai")
 @RequiredArgsConstructor
