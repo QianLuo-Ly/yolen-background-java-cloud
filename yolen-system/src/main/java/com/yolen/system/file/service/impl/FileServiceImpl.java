@@ -1,24 +1,26 @@
-package com.yolen.system.sys.service.impl;
+package com.yolen.system.file.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.yolen.common.response.PageResult;
 import com.yolen.common.util.StringUtils;
 import com.yolen.framework.util.FileUploadUtil;
-import com.yolen.system.sys.entity.SysFileEntity;
-import com.yolen.system.sys.mapper.SysFileMapper;
-import com.yolen.system.sys.service.IFileService;
+import com.yolen.system.file.entity.SysFileEntity;
+import com.yolen.system.file.mapper.SysFileMapper;
+import com.yolen.system.file.service.IFileService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.List;
 
 /**
- * 文件管理 Service 实现
- *
- * @author YoLen
+ * @Author: YoLen
+ * @Date: 2026/07/15 16:00
+ * @Describe: 文件管理 Service 实现
  */
 @Slf4j
 @Service
@@ -28,6 +30,11 @@ public class FileServiceImpl extends ServiceImpl<SysFileMapper, SysFileEntity> i
     /** 文件操作工具 */
     private final FileUploadUtil fileUploadUtil;
 
+    /**
+     * 上传文件：保存到磁盘并写入数据库
+     * @param file 上传的文件
+     * @return 文件实体（含访问URL）
+     */
     @Override
     public SysFileEntity upload(MultipartFile file) throws IOException {
         String url = fileUploadUtil.upload(file);
@@ -43,23 +50,47 @@ public class FileServiceImpl extends ServiceImpl<SysFileMapper, SysFileEntity> i
         return entity;
     }
 
+    /**
+     * 分页查询文件列表，支持按原始文件名模糊搜索
+     * @param page    当前页码
+     * @param size    每页大小
+     * @param keyword 搜索关键词（可选）
+     * @return 分页结果
+     */
     @Override
-    public Page<SysFileEntity> pageFiles(int page, int size, String keyword) {
+    public PageResult<SysFileEntity> pageFiles(int page, int size, String keyword) {
         LambdaQueryWrapper<SysFileEntity> wrapper = new LambdaQueryWrapper<>();
         if (StringUtils.isNotBlank(keyword)) {
             wrapper.like(SysFileEntity::getOriginalName, keyword);
         }
         wrapper.orderByDesc(SysFileEntity::getCreateTime);
-        return page(new Page<>(page, size), wrapper);
+        Page<SysFileEntity> pageResult = page(new Page<>(page, size), wrapper);
+        return PageResult.of(pageResult.getTotal(), pageResult.getCurrent(), pageResult.getSize(), pageResult.getRecords());
     }
 
+    /**
+     * 根据ID删除文件（逻辑删除 + 物理删除磁盘文件）
+     *
+     * @param id 文件ID
+     */
     @Override
-    public boolean deleteFile(Long id) {
+    public void deleteFile(Long id) {
         SysFileEntity entity = getById(id);
         if (entity == null) {
-            return false;
+            return;
         }
         fileUploadUtil.deleteFile(entity.getFilePath());
-        return removeById(id);
+        removeById(id);
+    }
+
+    /**
+     * 批量删除文件
+     * @param ids 文件ID列表
+     */
+    @Override
+    public void deleteBatch(List<Long> ids) {
+        for (Long id : ids) {
+            deleteFile(id);
+        }
     }
 }

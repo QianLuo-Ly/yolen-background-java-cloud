@@ -1,4 +1,4 @@
-package com.yolen.system.sys.entity;
+package com.yolen.system.file.entity;
 
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.yolen.framework.entity.BaseEntity;
@@ -6,9 +6,9 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 /**
- * 文件管理实体
- *
- * @author YoLen
+ * @Author: YoLen
+ * @Date: 2026/07/15 16:00
+ * @Describe: 文件管理实体
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
