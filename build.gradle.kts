@@ -88,4 +88,11 @@ subprojects {
     tasks.withType<Jar> {
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     }
+
+    // boot 模块只保留可执行 JAR，关掉 -plain.jar
+    plugins.withId("org.springframework.boot") {
+        tasks.withType<Jar> {
+            enabled = false
+        }
+    }
 }
