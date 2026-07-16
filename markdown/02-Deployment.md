@@ -50,14 +50,14 @@
 ## 📦 构建打包
 
 ```bash
-# 全量编译
-mvn clean package -T 1C -DskipTests
+# 全量编译（跳过测试）
+./gradlew clean build -x test
 
 # 产物位置
-yolen-gateway/target/yolen-gateway-1.3.1.jar
-yolen-auth/target/yolen-auth-1.3.1.jar
-yolen-system/target/yolen-system-1.3.1.jar
-yolen-ai/target/yolen-ai-1.3.1.jar
+build/libs/yolen-gateway-1.5.0.jar
+build/libs/yolen-auth-1.5.0.jar
+build/libs/yolen-system-1.5.0.jar
+build/libs/yolen-ai-1.5.0.jar
 ```
 
 ## ▶️ 启动服务
@@ -66,7 +66,7 @@ yolen-ai/target/yolen-ai-1.3.1.jar
 
 ```cmd
 # 先确保已打包
-mvn clean package -DskipTests
+./gradlew clean build -x test
 
 # 双击 deploy\start.cmd  →  一键后台启动全部服务
 # 双击 deploy\stop.cmd   →  一键停止全部服务
@@ -85,37 +85,29 @@ bash deploy/start.sh system
 bash deploy/start.sh ai
 ```
 
-> 脚本自动查找 `target/*.jar`，按端口 + jar 名双重检测并杀掉旧进程，再启动新服务。
+> 脚本自动查找 `target/*.jar`，按端口 + jar 名双重检测并杀掉旧进程，再启动新服务。（TODO：后续更新为 Gradle 产物路径 `build/libs/`）
 
 ### ☕ 方式三：java -jar（手动）
 
 ```bash
 # 按顺序启动
-java -jar yolen-gateway/target/yolen-gateway-1.3.1.jar &
-java -jar yolen-auth/target/yolen-auth-1.3.1.jar &
-java -jar yolen-system/target/yolen-system-1.3.1.jar &
-java -jar yolen-ai/target/yolen-ai-1.3.1.jar &
+java -jar build/libs/yolen-gateway-1.5.0.jar &
+java -jar build/libs/yolen-auth-1.5.0.jar &
+java -jar build/libs/yolen-system-1.5.0.jar &
+java -jar build/libs/yolen-ai-1.5.0.jar &
 ```
 
-### 🔨 方式四：Maven 插件（IDE 开发）
+### 💻 方式四：IDEA Gradle 面板（推荐本地调试）
 
-```bash
-# 各模块目录下执行
-mvn spring-boot:run -pl yolen-gateway
-mvn spring-boot:run -pl yolen-auth
-mvn spring-boot:run -pl yolen-system
-mvn spring-boot:run -pl yolen-ai
-```
-
-### 💻 方式五：IDEA 运行配置（推荐本地调试）
-
-1. 打开 `Run/Debug Configurations`（顶部工具栏 → 下拉框 → `Edit Configurations...`）
-2. 左侧选中服务启动类（如 `SystemApplication`）
-3. 在 `Environment variables` 输入框中填写环境变量：
+1. 打开 IDEA 右侧 **Gradle** 面板（🐘 大象图标）
+2. 展开对应模块 → `Tasks` → `application` → 双击 `bootRun`
+3. 或通过 `Run/Debug Configurations` 添加 Gradle 运行配置：
+   - 选择 `Gradle`
+   - `Run` 填写 `:yolen-{模块}:bootRun`
+   - `Environment variables`：
    ```
    PG_USER=postgres;PG_PASSWORD=yolen888;PG_HOST=127.0.0.1;PG_PORT=5432;PG_DB=yolen_cloud;ROCKETMQ_NAMESRV=127.0.0.1:9876;ES_HOST=127.0.0.1;ES_PORT=9200;ES_USERNAME=elastic;ES_PASSWORD=your_password
    ```
-4. 点击 `Apply` → `OK` 保存
 
 > 默认 PostgreSQL 密码为 `yolen888`，可通过 `PG_PASSWORD` 环境变量覆盖。默认 Redis 无密码。
 
@@ -125,7 +117,7 @@ mvn spring-boot:run -pl yolen-ai
 java -Xms256m -Xmx512m \
      -XX:+UseG1GC \
      -Dfile.encoding=UTF-8 \
-     -jar yolen-auth-1.3.1.jar
+     -jar build/libs/yolen-auth-1.5.0.jar
 ```
 
 ## ⚙️ 配置覆盖

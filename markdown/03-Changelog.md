@@ -2,6 +2,13 @@
 
 ---
 
+## v1.5.0 `2026-07-16`
+
+- 🏗️ Maven → Gradle 构建迁移：根构建脚本、多模块统一 BOM 管理、依赖透传治理
+- 🔧 Gradle 9.6.1 Wrapper 升级，IDEA 面板原生支持
+- 🧹 移除 Gradle `-plain.jar`，boot 模块仅保留可执行 JAR
+- 📝 Gradle 构建文件补充完整注释
+
 ## v1.4.1 `2026-07-14`
 
 - 🔐 JWT 增强：Token 新增 username 字段，网关解析并透传 `X-Username` 头至下游服务
