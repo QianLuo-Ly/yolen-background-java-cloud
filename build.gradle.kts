@@ -95,7 +95,8 @@ subprojects {
 
     // boot 模块只保留可执行 JAR，关掉 -plain.jar
     plugins.withId("org.springframework.boot") {
-        tasks.withType<Jar> {
+        // 只关掉 plain JAR，不影响 bootJar（BootJar 继承自 Jar，用 withType 会连 bootJar 一起禁用）
+        tasks.named<Jar>("jar") {
             enabled = false
         }
     }
