@@ -2,26 +2,32 @@
 // 🏗️ YoLen Cloud — Gradle 根构建脚本
 // ==========================================
 
+// 全局插件：java 为基础，java-library 启用 api/implementation 语义
+// spring-boot 只在子模块 apply，根模块不启用（apply false）
 plugins {
     id("java")
     id("java-library")
     id("org.springframework.boot") version "3.5.16" apply false
 }
 
+// ===== 全局配置：适用于根模块 + 所有子模块 =====
 allprojects {
     group = "com.yolen"
     version = "1.0.0-SNAPSHOT"
 
     repositories {
         mavenCentral()
+        // Spring 里程碑/快照仓库：Spring AI 等尚未正式发布的版本
         maven { url = uri("https://repo.spring.io/milestone") }
         maven { url = uri("https://repo.spring.io/snapshot") }
     }
 }
 
+// ===== 子模块公共配置 =====
 subprojects {
-    apply(plugin = "java-library")
+    pluginManager.apply("java-library")
 
+    // Java 17 + 源码包（发布到仓库时方便他人查看源码）
     java {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -44,25 +50,23 @@ subprojects {
     configurations.all {
         resolutionStrategy {
             eachDependency {
-                when {
-                    // Elasticsearch 9.x：Spring Boot BOM 仅提供 8.x
-                    requested.group == "co.elastic.clients" && requested.name == "elasticsearch-java" -> {
+                when (requested.group) {
+                    "co.elastic.clients" if requested.name == "elasticsearch-java" -> {
                         useVersion(property("elasticsearchVersion") as String)
                         because("ElasticsearchConfig 使用 rest5_client API (9.x)，Spring Boot BOM 仅提供 8.x")
                     }
                     // Flyway 12.x：PG18 需要 Flyway 12+，Spring Boot BOM 仅提供 10.x
-                    requested.group == "org.flywaydb" &&
-                        (requested.name == "flyway-core" || requested.name == "flyway-database-postgresql") -> {
+                    "org.flywaydb" if (requested.name == "flyway-core" || requested.name == "flyway-database-postgresql") -> {
                         useVersion(property("flywayVersion") as String)
                         because("PG18 需要 Flyway 12.x+，Spring Boot BOM 仅提供 10.x")
                     }
                     // javassist：锁定传递依赖版本
-                    requested.group == "org.javassist" && requested.name == "javassist" -> {
+                    "org.javassist" if requested.name == "javassist" -> {
                         useVersion(property("javassistVersion") as String)
                         because("锁定 javassist 版本避免传递依赖冲突")
                     }
                     // grpc-api：Nacos 传递引入，锁定版本与 grpc-netty 一致
-                    requested.group == "io.grpc" && requested.name == "grpc-api" -> {
+                    "io.grpc" if requested.name == "grpc-api" -> {
                         useVersion(property("grpcVersion") as String)
                         because("Nacos 传递引入 grpc-api，锁定版本避免与 grpc-netty 冲突")
                     }
