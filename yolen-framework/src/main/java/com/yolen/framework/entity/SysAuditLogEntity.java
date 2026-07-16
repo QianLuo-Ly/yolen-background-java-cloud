@@ -1,20 +1,28 @@
 package com.yolen.framework.entity;
 
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
-import lombok.EqualsAndHashCode;
+
+import java.io.Serializable;
+import java.time.LocalDateTime;
 
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 操作审计日志实体
+ * @Describe: 操作审计日志实体（不继承 BaseEntity，审计日志无需逻辑删除）
  */
 @Data
-@EqualsAndHashCode(callSuper = true)
 @TableName("sys_audit_log")
 @Schema(description = "操作审计日志")
-public class SysAuditLogEntity extends BaseEntity {
+public class SysAuditLogEntity implements Serializable {
+
+    /** 主键 */
+    @TableId(type = IdType.AUTO)
+    @Schema(description = "主键")
+    private Long id;
 
     /** 操作类型 */
     @Schema(description = "操作类型 INSERT/UPDATE/DELETE")
@@ -47,4 +55,8 @@ public class SysAuditLogEntity extends BaseEntity {
     /** 请求 URL */
     @Schema(description = "请求URL")
     private String requestUrl;
+
+    /** 创建时间 */
+    @Schema(description = "创建时间")
+    private LocalDateTime createTime;
 }
