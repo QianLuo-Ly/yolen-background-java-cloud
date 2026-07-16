@@ -1,36 +1,34 @@
 # ==========================================
-# 多阶段构建 Dockerfile — yolen-system
+# 🐳 多阶段构建 Dockerfile — yolen-system
 # 系统业务服务，端口 9002
 #
-# 构建：docker build -t yolen-system:latest -f yolen-system/Dockerfile .
+# 构建：docker build -t yolen-system:local -f yolen-system/Dockerfile .
 # ==========================================
 
-# ========== 第一阶段：Maven 构建 ==========
-FROM maven:3.9.9-eclipse-temurin-17 AS builder
+# ========== 第一阶段：Gradle 构建 ==========
+FROM gradle:8.12-jdk17 AS builder
 
 WORKDIR /build
 
-# 1. 先复制 POM 文件（利用 Docker 缓存层，依赖不变则跳过下载）
-COPY pom.xml .
-COPY yolen-common/pom.xml   yolen-common/
-COPY yolen-api/pom.xml      yolen-api/
-COPY yolen-gateway/pom.xml  yolen-gateway/
-COPY yolen-auth/pom.xml     yolen-auth/
-COPY yolen-system/pom.xml   yolen-system/
-COPY yolen-ai/pom.xml       yolen-ai/
+# 1. 复制 Gradle 配置层（利用 Docker 缓存）
+COPY build.gradle.kts settings.gradle.kts gradle.properties gradlew ./
+COPY gradle ./gradle
+COPY yolen-common/build.gradle.kts yolen-common/
+COPY yolen-api/build.gradle.kts yolen-api/
+COPY yolen-framework/build.gradle.kts yolen-framework/
+COPY yolen-system/build.gradle.kts yolen-system/
 
-RUN mvn dependency:go-offline -B -pl yolen-system -am
+# 2. 预下载依赖
+RUN ./gradlew :yolen-system:dependencies --no-daemon || true
 
-# 2. 复制源码
+# 3. 复制源码
 COPY yolen-common/src   yolen-common/src
 COPY yolen-api/src      yolen-api/src
-COPY yolen-gateway/src  yolen-gateway/src
-COPY yolen-auth/src     yolen-auth/src
+COPY yolen-framework/src yolen-framework/src
 COPY yolen-system/src   yolen-system/src
-COPY yolen-ai/src       yolen-ai/src
 
-# 3. 编译指定模块（跳过测试）
-RUN mvn clean package -DskipTests -B -pl yolen-system -am
+# 4. 编译（跳过测试）
+RUN ./gradlew :yolen-system:bootJar -x test --no-daemon
 
 # ========== 第二阶段：运行镜像 ==========
 FROM eclipse-temurin:17-jre-alpine
@@ -44,14 +42,14 @@ WORKDIR /app
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 
 # 从构建阶段复制 JAR
-COPY --from=builder /build/yolen-system/target/yolen-system-*.jar app.jar
+COPY --from=builder /build/yolen-system/build/libs/yolen-system-*.jar app.jar
 
 # 创建日志目录
 RUN mkdir -p /app/logs && chown -R appuser:appgroup /app
 
 USER appuser
 
-# 健康检查（端口 9002）
+# 健康检查
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
   CMD wget --no-verbose --tries=1 --spider http://localhost:9002/actuator/health || exit 1
 

@@ -15,7 +15,7 @@ stages:
 # 全局变量
 # ==========================================
 variables:
-  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
   # Docker 镜像仓库 — 在 GitLab Settings → CI/CD → Variables 中配置
   DOCKER_REGISTRY: ${DOCKER_REGISTRY}
   CI_REGISTRY_USER: ${CI_REGISTRY_USER}
@@ -29,7 +29,7 @@ variables:
 cache:
   key: ${CI_COMMIT_REF_SLUG}
   paths:
-    - .m2/repository/
+    - .gradle/caches/
 
 # ==========================================
 # 通用模板
@@ -46,14 +46,14 @@ cache:
 # ==========================================
 compile-and-test:
   stage: build-test
-  image: maven:3.9.9-eclipse-temurin-17
+  image: gradle:8.12-jdk17
   script:
-    - mvn clean test -T 1C -B
+    - ./gradlew clean test -x integrationTest --no-daemon
   artifacts:
     paths:
-      - yolen-gateway/target/*.jar
-      - yolen-auth/target/*.jar
-      - yolen-system/target/*.jar
+      - yolen-gateway/build/libs/*.jar
+      - yolen-auth/build/libs/*.jar
+      - yolen-system/build/libs/*.jar
     expire_in: 1 day
   only:
     - merge_requests
