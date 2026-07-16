@@ -26,9 +26,10 @@ public class AmapGeoUtil {
 
     /**
      * 根据经纬度获取位置描述（省市区街道）
-     * @param lng 经度
-     * @param lat 纬度
+     * @param lng 经度，如 113.92282
+     * @param lat 纬度，如 22.51679
      * @return 位置描述，例如"广东省深圳市南山区粤海街道"；解析失败返回 null
+     * @example getLocation("113.92282", "22.51679") → "广东省深圳市南山区粤海街道"
      */
     public String getLocation(String lng, String lat) {
         if (lng == null || lat == null || lng.isBlank() || lat.isBlank()) {

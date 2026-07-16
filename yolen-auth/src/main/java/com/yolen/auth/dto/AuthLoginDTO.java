@@ -24,10 +24,10 @@ public class AuthLoginDTO {
     private String password;
 
     /** 经度 */
-    @Schema(description = "经度（前端浏览器定位获取，为空则仅记录IP）")
+    @Schema(description = "经度（前端浏览器定位获取，为空则仅记录IP）", example = "113.92282")
     private String longitude;
 
     /** 纬度 */
-    @Schema(description = "纬度（前端浏览器定位获取，为空则仅记录IP）")
+    @Schema(description = "纬度（前端浏览器定位获取，为空则仅记录IP）", example = "22.51679")
     private String latitude;
 }
