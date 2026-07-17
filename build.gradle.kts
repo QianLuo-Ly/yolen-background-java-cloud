@@ -13,7 +13,6 @@ plugins {
 // ===== 全局配置：适用于根模块 + 所有子模块 =====
 allprojects {
     group = "com.yolen"
-    version = "1.0.0-SNAPSHOT"
 
     repositories {
         mavenCentral()
