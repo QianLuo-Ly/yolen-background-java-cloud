@@ -1,9 +1,9 @@
-package com.yolen.framework.annotation;
+package com.yolen.common.annotation;
 
 import com.fasterxml.jackson.annotation.JacksonAnnotationsInside;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.yolen.common.enums.MaskTypeEnum;
-import com.yolen.framework.serializer.MaskSerializer;
+import com.yolen.common.serializer.MaskSerializer;
 
 import java.lang.annotation.*;
 

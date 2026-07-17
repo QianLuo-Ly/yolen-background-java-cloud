@@ -10,6 +10,7 @@ spring:
     web-application-type: reactive
   config:
     import:
+      - classpath:application-common.yml
       - optional:nacos:yolen-common.yaml
       - optional:nacos:yolen-gateway.yaml
   application:

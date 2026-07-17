@@ -69,6 +69,11 @@ subprojects {
                         useVersion(property("grpcVersion") as String)
                         because("Nacos 传递引入 grpc-api，锁定版本避免与 grpc-netty 冲突")
                     }
+                    // POI：EasyExcel 传递引入，修复 CVE-2025-31672
+                    "org.apache.poi" if requested.name == "poi-ooxml" -> {
+                        useVersion(property("poiVersion") as String)
+                        because("修复 EasyExcel 传递的 poi-ooxml CVE-2025-31672")
+                    }
                 }
             }
         }

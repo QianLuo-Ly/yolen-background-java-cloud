@@ -1,13 +1,13 @@
-package com.yolen.framework.serializer;
+package com.yolen.common.serializer;
 
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.BeanProperty;
 import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.databind.ser.ContextualSerializer;
+import com.yolen.common.annotation.Mask;
 import com.yolen.common.enums.MaskTypeEnum;
 import com.yolen.common.util.StringUtils;
-import com.yolen.framework.annotation.Mask;
 
 import java.io.IOException;
 

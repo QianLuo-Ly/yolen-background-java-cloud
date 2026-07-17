@@ -2,7 +2,7 @@ package com.yolen.api.vo;
 
 import com.yolen.common.enums.MaskTypeEnum;
 import com.yolen.common.enums.UserStatusEnum;
-import com.yolen.framework.annotation.Mask;
+import com.yolen.common.annotation.Mask;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 

@@ -9,7 +9,7 @@ dependencies {
 
     // Spring 核心（api 暴露给下游模块，对标 Maven 默认 scope）
     api("org.springframework.boot:spring-boot-starter")
-    api("org.springframework.boot:spring-boot-starter-aop")
+    implementation("org.springframework.boot:spring-boot-starter-aop")
     api("org.springframework:spring-web")
     compileOnly("jakarta.servlet:jakarta.servlet-api")
 
@@ -38,14 +38,10 @@ dependencies {
     implementation("org.apache.seata:seata-spring-boot-starter:${property("seataVersion")}")
     implementation("com.alibaba.cloud:spring-cloud-starter-alibaba-sentinel")
 
-    // 工具库（api 透传，下游模块直接使用 Hutool/OkHttp 等工具类）
-    api("cn.hutool:hutool-all:${property("hutoolVersion")}")
-    api("com.squareup.okhttp3:okhttp:${property("okhttpVersion")}")
-    api("com.google.zxing:core:${property("zxingVersion")}")
-    api("com.google.zxing:javase:${property("zxingVersion")}")
+    // Hutool/OkHttp/ZXing 已由 yolen-common 透传，此处不再重复声明
 
-    // Excel（api 透传，下游模块的 VO 直接引用 @ExcelProperty）
-    api("com.alibaba:easyexcel:${property("easyexcelVersion")}")
+    // Excel（框架内部 ExcelUtils 使用，下游模块按需自行添加）
+    implementation("com.alibaba:easyexcel:${property("easyexcelVersion")}")
 
     // 接口文档
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:${property("springdocVersion")}")

@@ -4,6 +4,10 @@
 
 ## v1.5.1 `2026-07-17`
 
+- 🧹 Nacos 配置治理：删除本地 nacos-config 重复文件，配置仍从 Nacos 服务器拉取
+- 🏗️ Framework 依赖瘦身：剔除重复工具库透传，AOP/EasyExcel 改为 implementation
+- 🔗 API 模块依赖解耦：移除 compileOnly framework，@Mask 脱敏注解迁至 common
+- 🔒 修复 CVE-2025-31672：EasyExcel 传递的 poi-ooxml 升级至修复版本
 - 🧹 Maven → Gradle 迁移收尾：清理配置文件、部署脚本、CI/CD 中的 Maven 残留
 - 📝 部署文档同步更新：产物路径修正为 Gradle 输出格式，移除已过时的 TODO 注释
 
