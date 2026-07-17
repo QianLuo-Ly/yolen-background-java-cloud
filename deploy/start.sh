@@ -5,7 +5,7 @@
 #  Usage:   ./start.sh [gateway|auth|system|ai|all]
 #
 #  功能：
-#    1. 自动查找各模块 target 下的 jar 包
+#    1. 自动查找各模块 build/libs 下的 jar 包
 #    2. 先杀旧进程（按端口 + jar名双重检查）
 #    3. 按依赖顺序启动：gateway → auth → system → ai
 # =====================================================
@@ -125,16 +125,16 @@ start_service() {
     echo "  📦 正在处理：${module}（端口 ${port}）"
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-    # 1. 找 jar（排除 sources.jar）
+    # 1. 找 jar（排除 sources.jar，Gradle 输出路径为 build/libs）
     local jar
-    for f in "${module}"/target/"${module}"-*.jar; do
+    for f in "${module}"/build/libs/"${module}"-*.jar; do
         [ -f "$f" ] || continue
         case "$f" in *-sources.jar) continue ;; esac
         jar="$f"
         break
     done
     if [ -z "$jar" ]; then
-        echo "  ❌ 找不到 ${module} 的 jar 包！请先执行 mvn clean package -DskipTests"
+        echo "  ❌ 找不到 ${module} 的 jar 包！请先执行 ./gradlew clean bootJar -x test"
         return 1
     fi
     echo "  📦 jar 包：${jar}"

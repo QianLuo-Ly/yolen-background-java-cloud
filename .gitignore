@@ -1,6 +1,5 @@
-# Maven
+# Maven（已弃用）
 target/
-!.mvn/wrapper/maven-wrapper.jar
 
 # Gradle
 .gradle/

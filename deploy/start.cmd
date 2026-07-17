@@ -12,18 +12,18 @@ echo.
 cd /d "%~dp0.."
 
 :: ============================================
-:: 检查 jar 包是否存在
+:: 检查 jar 包是否存在（Gradle 输出路径为 build/libs）
 :: ============================================
 set MISSING=0
 for %%s in (yolen-gateway yolen-auth yolen-system yolen-ai) do (
-    if not exist "%%s\target\%%s-*.jar" (
+    if not exist "%%s\build\libs\%%s-*.jar" (
         echo   ❌ 找不到 %%s 的 jar 包！
         set MISSING=1
     )
 )
 if !MISSING!==1 (
     echo.
-    echo   请先执行：mvn clean package -DskipTests
+    echo   请先执行：gradlew clean bootJar -x test
     pause
     exit /b 1
 )
@@ -46,7 +46,7 @@ echo.
 echo   🚀 正在启动服务，请勿关闭本窗口...
 
 :: Gateway (9000)
-for /r "yolen-gateway\target" %%f in (yolen-gateway-*.jar) do (
+for /r "yolen-gateway\build\libs" %%f in (yolen-gateway-*.jar) do (
     echo %%~nxf | findstr /v "sources" >nul
     if not errorlevel 1 (
         echo   🌐 启动 Gateway :9000
@@ -58,7 +58,7 @@ for /r "yolen-gateway\target" %%f in (yolen-gateway-*.jar) do (
 timeout /t 8 /nobreak >nul
 
 :: Auth (9001)
-for /r "yolen-auth\target" %%f in (yolen-auth-*.jar) do (
+for /r "yolen-auth\build\libs" %%f in (yolen-auth-*.jar) do (
     echo %%~nxf | findstr /v "sources" >nul
     if not errorlevel 1 (
         echo   🔐 启动 Auth :9001
@@ -70,7 +70,7 @@ for /r "yolen-auth\target" %%f in (yolen-auth-*.jar) do (
 timeout /t 8 /nobreak >nul
 
 :: System (9002)
-for /r "yolen-system\target" %%f in (yolen-system-*.jar) do (
+for /r "yolen-system\build\libs" %%f in (yolen-system-*.jar) do (
     echo %%~nxf | findstr /v "sources" >nul
     if not errorlevel 1 (
         echo   ⚙️  启动 System :9002
@@ -82,7 +82,7 @@ for /r "yolen-system\target" %%f in (yolen-system-*.jar) do (
 timeout /t 8 /nobreak >nul
 
 :: AI (9003)
-for /r "yolen-ai\target" %%f in (yolen-ai-*.jar) do (
+for /r "yolen-ai\build\libs" %%f in (yolen-ai-*.jar) do (
     echo %%~nxf | findstr /v "sources" >nul
     if not errorlevel 1 (
         echo   🤖 启动 AI :9003

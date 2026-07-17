@@ -53,11 +53,11 @@
 # 全量编译（跳过测试）
 ./gradlew clean build -x test
 
-# 产物位置
-build/libs/yolen-gateway-1.5.0.jar
-build/libs/yolen-auth-1.5.0.jar
-build/libs/yolen-system-1.5.0.jar
-build/libs/yolen-ai-1.5.0.jar
+# 产物位置（各模块独立输出）
+yolen-gateway/build/libs/yolen-gateway-1.5.0.jar
+yolen-auth/build/libs/yolen-auth-1.5.0.jar
+yolen-system/build/libs/yolen-system-1.5.0.jar
+yolen-ai/build/libs/yolen-ai-1.5.0.jar
 ```
 
 ## ▶️ 启动服务
@@ -85,16 +85,16 @@ bash deploy/start.sh system
 bash deploy/start.sh ai
 ```
 
-> 脚本自动查找 `target/*.jar`，按端口 + jar 名双重检测并杀掉旧进程，再启动新服务。（TODO：后续更新为 Gradle 产物路径 `build/libs/`）
+> 脚本自动查找 `build/libs/*.jar`，按端口 + jar 名双重检测并杀掉旧进程，再启动新服务。
 
 ### ☕ 方式三：java -jar（手动）
 
 ```bash
 # 按顺序启动
-java -jar build/libs/yolen-gateway-1.5.0.jar &
-java -jar build/libs/yolen-auth-1.5.0.jar &
-java -jar build/libs/yolen-system-1.5.0.jar &
-java -jar build/libs/yolen-ai-1.5.0.jar &
+java -jar yolen-gateway/build/libs/yolen-gateway-1.5.0.jar &
+java -jar yolen-auth/build/libs/yolen-auth-1.5.0.jar &
+java -jar yolen-system/build/libs/yolen-system-1.5.0.jar &
+java -jar yolen-ai/build/libs/yolen-ai-1.5.0.jar &
 ```
 
 ### 💻 方式四：IDEA Gradle 面板（推荐本地调试）
@@ -117,7 +117,7 @@ java -jar build/libs/yolen-ai-1.5.0.jar &
 java -Xms256m -Xmx512m \
      -XX:+UseG1GC \
      -Dfile.encoding=UTF-8 \
-     -jar build/libs/yolen-auth-1.5.0.jar
+     -jar yolen-auth/build/libs/yolen-auth-1.5.0.jar
 ```
 
 ## ⚙️ 配置覆盖
