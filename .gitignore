@@ -45,6 +45,9 @@ log/
 # Nacos config export
 nacos-config/*.zip
 
+# 注解处理器生成目录（IDEA 自动创建，始终为空）
+**/src/main/generated/
+
 # Qoder skills（个人技能配置，不提交到公共仓库）
 .qoder/
 
