@@ -10,6 +10,8 @@
 - 🔒 修复 CVE-2025-31672：EasyExcel 传递的 poi-ooxml 升级至修复版本
 - 🧹 Maven → Gradle 迁移收尾：清理配置文件、部署脚本、CI/CD 中的 Maven 残留
 - 📝 部署文档同步更新：产物路径修正为 Gradle 输出格式，移除已过时的 TODO 注释
+- ⚡ 启用 Gradle 配置缓存，加速增量构建
+- 🔧 IDEA 委托 Gradle 构建，消除冗余 out 编译目录
 
 ## v1.5.0 `2026-07-16`
 
