@@ -1,10 +1,14 @@
 # ==========================================
-# Kubernetes 部署配置 — YoLen Cloud 微服务
+# Kubernetes 本地部署配置 — YoLen Cloud 微服务
+# 适用环境：Docker Desktop K8s + 本机 Nacos/PgSQL/Redis
 #
-# 使用说明：
-#   1. 替换 <...> 占位符为实际值
-#   2. 生成 Secret 中的 base64: echo -n 'value' | base64
-#   3. 部署: kubectl apply -f k8s-deployment.yaml
+# 核心思路：
+#   - 四个微服务放入 K8s 集群
+#   - Nacos/PostgreSQL/Redis 仍是本机 Windows 运行
+#   - Pod 通过 host.docker.internal 访问本机服务
+#
+# 前置准备（见下方说明）：
+#   1. 构建镜像 → 2. 检查本机服务监听地址 → 3. 部署到 K8s
 # ==========================================
 
 ---
@@ -13,264 +17,46 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: yolen
+
 ---
-# 📦 资源配额（命名空间级别）
-apiVersion: v1
-kind: ResourceQuota
-metadata:
-  name: yolen-quota
-  namespace: yolen
-spec:
-  hard:
-    requests.memory: "8Gi"
-    requests.cpu: "4"
-    limits.memory: "16Gi"
-    limits.cpu: "8"
-    persistentvolumeclaims: "5"
----
-# ⚙️ ConfigMap — 非敏感配置
+# ⚙️ ConfigMap — 非敏感配置（全部指向本机）
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: yolen-config
+  name: yolen-local-config
   namespace: yolen
 data:
   SPRING_PROFILES_ACTIVE: "prod"
-  SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR: "nacos-service:8848"
-  SPRING_CLOUD_NACOS_CONFIG_SERVER-ADDR: "nacos-service:8848"
-  DUBBO_REGISTRY_ADDRESS: "nacos://nacos-service:8848"
-  SPRING_DATA_REDIS_HOST: "redis-service"
+  # Nacos → 本机
+  SPRING_CLOUD_NACOS_DISCOVERY_SERVER-ADDR: "host.docker.internal:8848"
+  SPRING_CLOUD_NACOS_CONFIG_SERVER-ADDR: "host.docker.internal:8848"
+  DUBBO_REGISTRY_ADDRESS: "nacos://host.docker.internal:8848"
+  # Redis → 本机
+  SPRING_DATA_REDIS_HOST: "host.docker.internal"
   SPRING_DATA_REDIS_PORT: "6379"
-  PG_HOST: "postgresql-service"
+  # PostgreSQL → 本机（仅用于 PG_HOST/PG_PORT 环境变量模板）
+  PG_HOST: "host.docker.internal"
   PG_PORT: "5432"
   PG_DB: "yolen_cloud"
-  ES_HOST: "elasticsearch-service"
-  ES_PORT: "9200"
   TZ: "Asia/Shanghai"
+
 ---
 # 🔐 Secret — 敏感信息
+# ⚠️ 使用前必须替换 data 中的值为实际 base64 编码
+# PowerShell 生成: [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("你的密码"))
 apiVersion: v1
 kind: Secret
 metadata:
-  name: yolen-secret
+  name: yolen-local-secret
   namespace: yolen
 type: Opaque
 data:
-  SPRING_DATASOURCE_USERNAME: <DB_USERNAME_BASE64>
-  SPRING_DATASOURCE_PASSWORD: <DB_PASSWORD_BASE64>
-  JWT_SECRET: <JWT_SECRET_BASE64>
-  AI_API_KEY: <AI_API_KEY_BASE64>
+  SPRING_DATASOURCE_USERNAME: cG9zdGdyZXM=
+  SPRING_DATASOURCE_PASSWORD: eW9sZW44ODg=
+  JWT_SECRET: WW9MZW4yMDI0U2VjcmV0S2V5Rm9ySnd0VG9rZW5HZW5lcmF0aW9uTXVzdEJlTG9uZ0Vub3VnaA==
 
 # ==========================================
-# 🧭 Nacos
-# ==========================================
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: nacos
-  namespace: yolen
-spec:
-  replicas: 1
-  selector:
-    matchLabels:
-      app: nacos
-  template:
-    metadata:
-      labels:
-        app: nacos
-    spec:
-      containers:
-        - name: nacos
-          image: nacos/nacos-server:v3.2.2
-          ports:
-            - containerPort: 8848
-            - containerPort: 9848
-          env:
-            - name: MODE
-              value: "standalone"
-            - name: PREFER_HOST_MODE
-              value: "hostname"
-            - name: TZ
-              value: "Asia/Shanghai"
-          resources:
-            requests:
-              memory: "512Mi"
-              cpu: "500m"
-            limits:
-              memory: "1Gi"
-              cpu: "1"
-          livenessProbe:
-            httpGet:
-              path: /nacos/v1/console/health/readiness
-              port: 8848
-            initialDelaySeconds: 30
-            periodSeconds: 30
-          readinessProbe:
-            httpGet:
-              path: /nacos/v1/console/health/readiness
-              port: 8848
-            initialDelaySeconds: 30
-            periodSeconds: 15
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: nacos-service
-  namespace: yolen
-spec:
-  type: ClusterIP
-  ports:
-    - name: client
-      port: 8848
-      targetPort: 8848
-    - name: rpc
-      port: 9848
-      targetPort: 9848
-  selector:
-    app: nacos
-
-# ==========================================
-# 🗄️ PostgreSQL
-# ==========================================
----
-apiVersion: apps/v1
-kind: StatefulSet
-metadata:
-  name: postgresql
-  namespace: yolen
-spec:
-  serviceName: postgresql-service
-  replicas: 1
-  selector:
-    matchLabels:
-      app: postgresql
-  template:
-    metadata:
-      labels:
-        app: postgresql
-    spec:
-      containers:
-        - name: postgresql
-          image: postgres:17-alpine
-          ports:
-            - containerPort: 5432
-          env:
-            - name: POSTGRES_USER
-              value: "postgres"
-            - name: POSTGRES_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: yolen-secret
-                  key: SPRING_DATASOURCE_PASSWORD
-            - name: POSTGRES_DB
-              value: "yolen_cloud"
-            - name: TZ
-              value: "Asia/Shanghai"
-          resources:
-            requests:
-              memory: "256Mi"
-              cpu: "200m"
-            limits:
-              memory: "1Gi"
-              cpu: "500m"
-          livenessProbe:
-            exec:
-              command: ["pg_isready", "-U", "postgres", "-d", "yolen_cloud"]
-            initialDelaySeconds: 30
-            periodSeconds: 15
-          readinessProbe:
-            exec:
-              command: ["pg_isready", "-U", "postgres", "-d", "yolen_cloud"]
-            initialDelaySeconds: 15
-            periodSeconds: 10
-          volumeMounts:
-            - name: pg-data
-              mountPath: /var/lib/postgresql/data
-  volumeClaimTemplates:
-    - metadata:
-        name: pg-data
-      spec:
-        accessModes: ["ReadWriteOnce"]
-        resources:
-          requests:
-            storage: 10Gi
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: postgresql-service
-  namespace: yolen
-spec:
-  type: ClusterIP
-  ports:
-    - port: 5432
-      targetPort: 5432
-  selector:
-    app: postgresql
-
-# ==========================================
-# ⚡ Redis
-# ==========================================
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: redis
-  namespace: yolen
-spec:
-  replicas: 1
-  selector:
-    matchLabels:
-      app: redis
-  template:
-    metadata:
-      labels:
-        app: redis
-    spec:
-      containers:
-        - name: redis
-          image: redis:8-alpine
-          ports:
-            - containerPort: 6379
-          args:
-            - redis-server
-            - --maxmemory 256mb
-            - --maxmemory-policy allkeys-lru
-            - --appendonly yes
-          resources:
-            requests:
-              memory: "64Mi"
-              cpu: "100m"
-            limits:
-              memory: "256Mi"
-              cpu: "500m"
-          livenessProbe:
-            exec:
-              command: ["redis-cli", "ping"]
-            initialDelaySeconds: 15
-            periodSeconds: 15
-          readinessProbe:
-            exec:
-              command: ["redis-cli", "ping"]
-            initialDelaySeconds: 10
-            periodSeconds: 10
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: redis-service
-  namespace: yolen
-spec:
-  type: ClusterIP
-  ports:
-    - port: 6379
-      targetPort: 6379
-  selector:
-    app: redis
-
-# ==========================================
-# 🌐 Gateway Deployment + Service
+# 🌐 Gateway 网关服务 (:9000)
 # ==========================================
 ---
 apiVersion: apps/v1
@@ -290,7 +76,8 @@ spec:
     spec:
       containers:
         - name: gateway
-          image: <REGISTRY>/yolen-gateway:<TAG>
+          image: yolen-gateway:local
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 9000
           env:
@@ -298,9 +85,9 @@ spec:
               value: "9000"
           envFrom:
             - configMapRef:
-                name: yolen-config
+                name: yolen-local-config
             - secretRef:
-                name: yolen-secret
+                name: yolen-local-secret
           resources:
             requests:
               memory: "256Mi"
@@ -308,18 +95,6 @@ spec:
             limits:
               memory: "512Mi"
               cpu: "500m"
-          livenessProbe:
-            httpGet:
-              path: /actuator/health
-              port: 9000
-            initialDelaySeconds: 60
-            periodSeconds: 30
-          readinessProbe:
-            httpGet:
-              path: /actuator/health
-              port: 9000
-            initialDelaySeconds: 30
-            periodSeconds: 10
 ---
 apiVersion: v1
 kind: Service
@@ -327,35 +102,16 @@ metadata:
   name: yolen-gateway
   namespace: yolen
 spec:
-  type: ClusterIP
+  # LoadBalancer → Docker Desktop 会分配 localhost:9000，浏览器可直接访问
+  type: LoadBalancer
   ports:
     - port: 9000
       targetPort: 9000
   selector:
     app: yolen-gateway
----
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata:
-  name: yolen-gateway-hpa
-  namespace: yolen
-spec:
-  scaleTargetRef:
-    apiVersion: apps/v1
-    kind: Deployment
-    name: yolen-gateway
-  minReplicas: 1
-  maxReplicas: 3
-  metrics:
-    - type: Resource
-      resource:
-        name: cpu
-        target:
-          type: Utilization
-          averageUtilization: 70
 
 # ==========================================
-# 🔐 Auth Deployment + Service + HPA
+# 🔐 Auth 认证服务 (:9001)
 # ==========================================
 ---
 apiVersion: apps/v1
@@ -375,19 +131,20 @@ spec:
     spec:
       containers:
         - name: auth
-          image: <REGISTRY>/yolen-auth:<TAG>
+          image: yolen-auth:local
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 9001
           env:
             - name: SERVER_PORT
               value: "9001"
             - name: SPRING_DATASOURCE_URL
-              value: "jdbc:postgresql://postgresql-service:5432/yolen_cloud"
+              value: "jdbc:postgresql://host.docker.internal:5432/yolen_cloud"
           envFrom:
             - configMapRef:
-                name: yolen-config
+                name: yolen-local-config
             - secretRef:
-                name: yolen-secret
+                name: yolen-local-secret
           resources:
             requests:
               memory: "256Mi"
@@ -395,18 +152,6 @@ spec:
             limits:
               memory: "512Mi"
               cpu: "500m"
-          livenessProbe:
-            httpGet:
-              path: /actuator/health
-              port: 9001
-            initialDelaySeconds: 60
-            periodSeconds: 30
-          readinessProbe:
-            httpGet:
-              path: /actuator/health
-              port: 9001
-            initialDelaySeconds: 30
-            periodSeconds: 10
 ---
 apiVersion: v1
 kind: Service
@@ -420,29 +165,9 @@ spec:
       targetPort: 9001
   selector:
     app: yolen-auth
----
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata:
-  name: yolen-auth-hpa
-  namespace: yolen
-spec:
-  scaleTargetRef:
-    apiVersion: apps/v1
-    kind: Deployment
-    name: yolen-auth
-  minReplicas: 1
-  maxReplicas: 3
-  metrics:
-    - type: Resource
-      resource:
-        name: cpu
-        target:
-          type: Utilization
-          averageUtilization: 70
 
 # ==========================================
-# ⚙️ System Deployment + Service + HPA
+# ⚙️ System 系统服务 (:9002)
 # ==========================================
 ---
 apiVersion: apps/v1
@@ -462,19 +187,20 @@ spec:
     spec:
       containers:
         - name: system
-          image: <REGISTRY>/yolen-system:<TAG>
+          image: yolen-system:local
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 9002
           env:
             - name: SERVER_PORT
               value: "9002"
             - name: SPRING_DATASOURCE_URL
-              value: "jdbc:postgresql://postgresql-service:5432/yolen_cloud"
+              value: "jdbc:postgresql://host.docker.internal:5432/yolen_cloud"
           envFrom:
             - configMapRef:
-                name: yolen-config
+                name: yolen-local-config
             - secretRef:
-                name: yolen-secret
+                name: yolen-local-secret
           resources:
             requests:
               memory: "256Mi"
@@ -482,18 +208,6 @@ spec:
             limits:
               memory: "512Mi"
               cpu: "500m"
-          livenessProbe:
-            httpGet:
-              path: /actuator/health
-              port: 9002
-            initialDelaySeconds: 60
-            periodSeconds: 30
-          readinessProbe:
-            httpGet:
-              path: /actuator/health
-              port: 9002
-            initialDelaySeconds: 30
-            periodSeconds: 10
 ---
 apiVersion: v1
 kind: Service
@@ -507,29 +221,9 @@ spec:
       targetPort: 9002
   selector:
     app: yolen-system
----
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata:
-  name: yolen-system-hpa
-  namespace: yolen
-spec:
-  scaleTargetRef:
-    apiVersion: apps/v1
-    kind: Deployment
-    name: yolen-system
-  minReplicas: 1
-  maxReplicas: 3
-  metrics:
-    - type: Resource
-      resource:
-        name: cpu
-        target:
-          type: Utilization
-          averageUtilization: 70
 
 # ==========================================
-# 🤖 AI Deployment + Service + HPA
+# 🤖 AI 对话服务 (:9003)
 # ==========================================
 ---
 apiVersion: apps/v1
@@ -549,24 +243,24 @@ spec:
     spec:
       containers:
         - name: ai
-          image: <REGISTRY>/yolen-ai:<TAG>
+          image: yolen-ai:local
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 9003
           env:
             - name: SERVER_PORT
               value: "9003"
             - name: AI_BASE_URL
-              value: "${AI_BASE_URL}"
+              value: "https://api.deepseek.com"
             - name: AI_MODEL
-              value: "${AI_MODEL:-deepseek-chat}"
+              value: "deepseek-chat"
             - name: AI_API_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: yolen-secret
-                  key: AI_API_KEY
+              value: "${AI_API_KEY}"   # 👈 部署时自动替换成本机环境变量
           envFrom:
             - configMapRef:
-                name: yolen-config
+                name: yolen-local-config
+            - secretRef:
+                name: yolen-local-secret
           resources:
             requests:
               memory: "512Mi"
@@ -574,18 +268,6 @@ spec:
             limits:
               memory: "1Gi"
               cpu: "1"
-          livenessProbe:
-            httpGet:
-              path: /actuator/health
-              port: 9003
-            initialDelaySeconds: 60
-            periodSeconds: 30
-          readinessProbe:
-            httpGet:
-              path: /actuator/health
-              port: 9003
-            initialDelaySeconds: 30
-            periodSeconds: 10
 ---
 apiVersion: v1
 kind: Service
@@ -599,23 +281,3 @@ spec:
       targetPort: 9003
   selector:
     app: yolen-ai
----
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata:
-  name: yolen-ai-hpa
-  namespace: yolen
-spec:
-  scaleTargetRef:
-    apiVersion: apps/v1
-    kind: Deployment
-    name: yolen-ai
-  minReplicas: 1
-  maxReplicas: 3
-  metrics:
-    - type: Resource
-      resource:
-        name: cpu
-        target:
-          type: Utilization
-          averageUtilization: 70
