@@ -20,6 +20,7 @@ dependencies {
 
     // 内部模块
     implementation(project(":yolen-framework"))
+    implementation(project(":yolen-middleware"))
 
     // Spring AI
     implementation("org.springframework.ai:spring-ai-starter-model-openai")

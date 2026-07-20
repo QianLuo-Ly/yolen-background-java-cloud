@@ -1,4 +1,4 @@
-package com.yolen.framework.util;
+package com.yolen.middleware.util;
 
 import com.yolen.common.util.JsonUtil;
 import com.yolen.common.util.StringUtils;
@@ -197,41 +197,5 @@ public class RocketMQUtil {
         SendResult result = rocketMQTemplate.sendMessageInTransaction(topic, message, arg);
         log.debug("RocketMQ transaction send → topic={}, msgId={}", topic, result.getMsgId());
         return result;
-    }
-
-    // ==================== 转换 ====================
-
-    /**
-     * 将RocketMQ Message转换为业务对象
-     * @param message RocketMQ消息
-     * @param clazz   目标类型
-     * @param <T>     泛型
-     * @return 反序列化后的对象
-     */
-    public <T> T convert(Message<?> message, Class<T> clazz) {
-        Object payload = message.getPayload();
-        if (clazz.isInstance(payload)) {
-            return clazz.cast(payload);
-        }
-        if (payload instanceof String) {
-            return JsonUtil.fromJson((String) payload, clazz);
-        }
-        if (payload instanceof byte[]) {
-            return JsonUtil.fromJson(new String((byte[]) payload), clazz);
-        }
-        throw new IllegalArgumentException("Unsupported payload type: " + payload.getClass());
-    }
-
-    /**
-     * 构建带业务Key的消息体
-     * @param payload 消息体
-     * @param key     业务Key
-     * @param <T>     消息体类型
-     * @return Spring Message对象
-     */
-    public <T> Message<T> buildMessage(T payload, String key) {
-        return MessageBuilder.withPayload(payload)
-                .setHeader("KEYS", key)
-                .build();
     }
 }

@@ -5,7 +5,7 @@ import com.yolen.api.dto.SysUserUpdateRpcDTO;
 import com.yolen.api.vo.SysUserRpcVO;
 import com.yolen.common.response.PageResult;
 import com.yolen.common.response.Result;
-import com.yolen.framework.util.ExcelUtils;
+import com.yolen.common.util.ExcelUtils;
 import com.yolen.system.sys.dto.SysUserProfileDTO;
 import com.yolen.system.sys.dto.SysUserRegisterDTO;
 import com.yolen.system.sys.service.ISysUserService;

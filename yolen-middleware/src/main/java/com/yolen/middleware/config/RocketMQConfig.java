@@ -1,4 +1,4 @@
-package com.yolen.framework.config;
+package com.yolen.middleware.config;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

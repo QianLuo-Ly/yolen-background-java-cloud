@@ -68,6 +68,13 @@ echo location of your Java installation. 1>&2
 goto fail
 
 :execute
+@rem Use local Gradle installation if available (avoid downloading)
+set "GRADLE_CMD=D:\4_Software\Gradle\gradle-9.6.1\bin\gradle.bat"
+if exist "%GRADLE_CMD%" (
+    call "%GRADLE_CMD%" %*
+    exit /b %ERRORLEVEL%
+)
+
 @rem Setup the command line
 
 set CLASSPATH=%APP_HOME%gradle\wrapper\gradle-wrapper.jar

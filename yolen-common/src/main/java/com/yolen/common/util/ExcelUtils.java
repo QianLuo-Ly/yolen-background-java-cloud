@@ -1,4 +1,4 @@
-package com.yolen.framework.util;
+package com.yolen.common.util;
 
 import com.alibaba.excel.EasyExcel;
 import com.alibaba.excel.support.ExcelTypeEnum;

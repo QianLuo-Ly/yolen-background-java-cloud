@@ -22,4 +22,12 @@ dependencies {
 
     // Swagger 注解
     api("io.swagger.core.v3:swagger-annotations:${property("swaggerApiVersion")}")
+
+    // EasyExcel（ExcelUtils 导出使用），排除旧版 commons-lang（CVE-2025-48924）
+    api("com.alibaba:easyexcel:${property("easyexcelVersion")}") {
+        exclude(group = "commons-lang", module = "commons-lang")
+    }
+
+    // Servlet（ExcelUtils 使用 HttpServletResponse）
+    compileOnly("jakarta.servlet:jakarta.servlet-api")
 }

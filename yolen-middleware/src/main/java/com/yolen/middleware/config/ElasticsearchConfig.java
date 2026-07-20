@@ -1,4 +1,4 @@
-package com.yolen.framework.config;
+package com.yolen.middleware.config;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.json.jackson.JacksonJsonpMapper;

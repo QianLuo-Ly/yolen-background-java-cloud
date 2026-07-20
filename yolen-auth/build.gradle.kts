@@ -21,6 +21,7 @@ dependencies {
     // 内部模块
     implementation(project(":yolen-framework"))
     implementation(project(":yolen-api"))
+    implementation(project(":yolen-middleware"))
 
     // Dubbo RPC
     implementation("org.apache.dubbo:dubbo-spring-boot-starter:${property("dubboVersion")}")

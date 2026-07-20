@@ -142,6 +142,11 @@ location of your Java installation."
     fi
 fi
 
+# Check if local gradle command is available, use it to avoid downloading
+if command -v gradle >/dev/null 2>&1; then
+    exec gradle "$@"
+fi
+
 # Increase the maximum file descriptors if we can.
 if ! "$cygwin" && ! "$darwin" && ! "$nonstop" ; then
     case $MAX_FD in #(

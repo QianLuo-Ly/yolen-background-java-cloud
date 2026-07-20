@@ -2,7 +2,7 @@ package com.yolen.system.sys.controller;
 
 import com.yolen.common.response.PageResult;
 import com.yolen.common.response.Result;
-import com.yolen.framework.util.ExcelUtils;
+import com.yolen.common.util.ExcelUtils;
 import com.yolen.system.sys.dto.SysRoleAddDTO;
 import com.yolen.system.sys.dto.SysRoleUpdateDTO;
 import com.yolen.system.sys.service.ISysRoleService;

@@ -1,4 +1,4 @@
-package com.yolen.framework.util;
+package com.yolen.middleware.util;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

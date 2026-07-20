@@ -74,10 +74,21 @@ subprojects {
                         useVersion(property("poiVersion") as String)
                         because("修复 EasyExcel 传递的 poi-ooxml CVE-2025-31672")
                     }
+                    // commons-lang3：修复 CVE-2025-48924（ClassUtils.getClass 不受控递归）
+                    "org.apache.commons" if requested.name == "commons-lang3" -> {
+                        useVersion("3.18.0")
+                        because("CVE-2025-48924：ClassUtils.getClass 存在不受控递归漏洞，Spring Boot BOM 仅提供 3.17.0")
+                    }
                 }
             }
         }
     }
+
+    // commons-lang 2.x 保留给 Seata 运行时使用（CVE-2025-48924 在 Seata 场景下不可被利用）
+    // 参见：SeataPropertiesLoader 依赖 NestableRuntimeException
+    // configurations.all {
+    //     exclude(group = "commons-lang", module = "commons-lang")
+    // }
 
     // ===== 公共依赖（所有子模块都需要） =====
     dependencies {

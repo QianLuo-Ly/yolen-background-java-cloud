@@ -1,7 +1,7 @@
 // ==========================================
 // ⚙️ yolen-framework — 框架模块
 // ==========================================
-description = "框架模块：全局异常处理、安全过滤器、AOP切面、拦截器、基础配置"
+description = "框架模块：全局异常处理、安全过滤器、MyBatis插件、基础配置"
 
 dependencies {
     // 内部模块
@@ -26,22 +26,15 @@ dependencies {
     api("com.baomidou:mybatis-plus-jsqlparser:${property("mybatisPlusVersion")}")
     implementation("com.alibaba:druid-spring-boot-3-starter:${property("druidVersion")}")
 
-    // Redis + 分布式锁
+    // Redis（RedisUtil 使用）
     implementation("org.springframework.boot:spring-boot-starter-data-redis")
     implementation("org.apache.commons:commons-pool2")
-    implementation("org.redisson:redisson-spring-boot-starter:${property("redissonVersion")}")
 
-    // 消息队列 + 搜索引擎 + 分布式事务 + 服务容错
-    implementation("org.apache.rocketmq:rocketmq-spring-boot-starter:${property("rocketmqVersion")}")
-    implementation("co.elastic.clients:elasticsearch-java:${property("elasticsearchVersion")}")
-    implementation("org.apache.httpcomponents.client5:httpclient5")
+    // 分布式事务 + 服务容错
     implementation("org.apache.seata:seata-spring-boot-starter:${property("seataVersion")}")
     implementation("com.alibaba.cloud:spring-cloud-starter-alibaba-sentinel")
 
     // Hutool/OkHttp/ZXing 已由 yolen-common 透传，此处不再重复声明
-
-    // Excel（框架内部 ExcelUtils 使用，下游模块按需自行添加）
-    implementation("com.alibaba:easyexcel:${property("easyexcelVersion")}")
 
     // 接口文档
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:${property("springdocVersion")}")
@@ -51,6 +44,9 @@ dependencies {
     implementation("io.micrometer:micrometer-registry-prometheus")
     implementation("io.micrometer:micrometer-tracing-bridge-brave")
     implementation("io.zipkin.reporter2:zipkin-reporter-brave")
+
+    // Spring WebMvc（WebMvcConfigurer 使用）
+    api("org.springframework:spring-webmvc")
 
     // 配置处理器
     annotationProcessor("org.springframework.boot:spring-boot-configuration-processor")

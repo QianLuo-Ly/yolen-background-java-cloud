@@ -1,4 +1,4 @@
-package com.yolen.framework.util;
+package com.yolen.middleware.util;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
@@ -126,7 +126,7 @@ public class ElasticsearchUtil {
                 .index(index)
                 .id(id)
         );
-        log.debug("ES delete → {}, id={}, result={}", index, id, response.result());
+        log.debug("ES delete → {}, id={}, result={}", index, response.id(), response.result());
         return response.result().jsonValue();
     }
 
@@ -138,9 +138,9 @@ public class ElasticsearchUtil {
      */
     public void update(String index, String id, Object update) throws IOException {
         client.update(u -> u
-                .index(index)
-                .id(id)
-                .doc(update),
+                        .index(index)
+                        .id(id)
+                        .doc(update),
                 Map.class
         );
         log.debug("ES update → {}, id={}", index, id);
@@ -172,9 +172,9 @@ public class ElasticsearchUtil {
      */
     public <T> List<T> searchAll(String index, Class<T> clazz, int from, int size) throws IOException {
         SearchResponse<T> response = client.search(s -> s
-                .index(index)
-                .from(from)
-                .size(size),
+                        .index(index)
+                        .from(from)
+                        .size(size),
                 clazz
         );
         return extractHits(response);
@@ -192,110 +192,77 @@ public class ElasticsearchUtil {
      */
     public <T> List<T> search(String index, String field, String value, Class<T> clazz, int from, int size) throws IOException {
         SearchResponse<T> response = client.search(s -> s
-                .index(index)
-                .query(q -> q.match(m -> m.field(field).query(value)))
-                .from(from)
-                .size(size),
+                        .index(index)
+                        .query(q -> q.match(m -> m.field(field).query(value)))
+                        .from(from)
+                        .size(size),
                 clazz
         );
         return extractHits(response);
     }
 
     /**
-     * 多字段关键字搜索（multi_match）
+     * 自定义查询搜索
+     * @param index     索引名
+     * @param queryFn   查询构建函数
+     * @param clazz     文档类型
+     * @param from      起始位置
+     * @param size      每页数量
+     * @param <T>       文档类型
+     * @return 搜索结果列表
+     */
+    public <T> List<T> search(String index, Function<Query.Builder, Query.Builder> queryFn,
+                              Class<T> clazz, int from, int size) throws IOException {
+        SearchResponse<T> response = client.search(s -> s
+                        .index(index)
+                        .query(q -> queryFn.apply(q))
+                        .from(from)
+                        .size(size),
+                clazz
+        );
+        return extractHits(response);
+    }
+
+    /**
+     * 聚合搜索（计数、分组等）
      * @param index  索引名
-     * @param fields 搜索字段列表
-     * @param value  搜索值
+     * @param query  查询条件
      * @param clazz  文档类型
-     * @param from   起始位置
-     * @param size   每页数量
-     * @return 搜索结果列表
+     * @return 搜索结果（包含聚合）
      */
-    public <T> List<T> searchMulti(String index, List<String> fields, String value, Class<T> clazz, int from, int size) throws IOException {
-        SearchResponse<T> response = client.search(s -> s
-                .index(index)
-                .query(q -> q.multiMatch(m -> m.fields(fields).query(value)))
-                .from(from)
-                .size(size),
+    public <T> SearchResponse<T> searchWithAggs(String index, Query query, Class<T> clazz) throws IOException {
+        return client.search(s -> s
+                        .index(index)
+                        .query(query),
                 clazz
         );
-        return extractHits(response);
-    }
-
-    /**
-     * 自定义查询（完全灵活的查询构建器）
-     * @param index         索引名
-     * @param queryBuilder  查询构建函数
-     * @param clazz         文档类型
-     * @param from          起始位置
-     * @param size          每页数量
-     * @return 搜索结果列表
-     */
-    public <T> List<T> search(String index, Function<Query.Builder, Query.Builder> queryBuilder, Class<T> clazz, int from, int size) throws IOException {
-        SearchResponse<T> response = client.search(s -> s
-                .index(index)
-                .query(queryBuilder.apply(new Query.Builder()).build())
-                .from(from)
-                .size(size),
-                clazz
-        );
-        return extractHits(response);
-    }
-
-    /**
-     * 搜索并返回总数
-     * @param index 索引名
-     * @param field 搜索字段
-     * @param value 搜索值
-     * @return 匹配的文档总数
-     */
-    public long count(String index, String field, String value) throws IOException {
-        CountResponse response = client.count(c -> c
-                .index(index)
-                .query(q -> q.match(m -> m.field(field).query(value)))
-        );
-        return response.count();
     }
 
     // ==================== 批量操作 ====================
 
     /**
-     * 批量索引文档
-     * @param index     索引名
-     * @param documents 文档Map（key=文档ID, value=文档对象）
-     * @return 是否有错误
+     * 批量写入文档（Bulk）
+     * @param index  索引名
+     * @param docs   文档列表（Map 格式）
+     * @return Bulk 响应
      */
-    public boolean bulkIndex(String index, Map<String, ?> documents) throws IOException {
-        BulkRequest.Builder builder = new BulkRequest.Builder();
-        documents.forEach((id, doc) -> builder.operations(op -> op
-                .index(idx -> idx.index(index).id(id).document(doc))
-        ));
-        BulkResponse response = client.bulk(builder.build());
-        if (response.errors()) {
-            response.items().stream()
-                    .filter(item -> item.error() != null)
-                    .forEach(item -> log.warn("ES bulk index error → id={}, error={}", item.id(), item.error().reason()));
+    public BulkResponse bulkIndex(String index, List<Map<String, Object>> docs) throws IOException {
+        BulkRequest.Builder br = new BulkRequest.Builder();
+        for (Map<String, Object> doc : docs) {
+            br.operations(op -> op.index(idx -> idx.index(index).document(doc)));
         }
-        return response.errors();
-    }
-
-    /**
-     * 批量删除文档
-     * @param index 索引名
-     * @param ids   文档ID列表
-     * @return 是否有错误
-     */
-    public boolean bulkDelete(String index, List<String> ids) throws IOException {
-        BulkRequest.Builder builder = new BulkRequest.Builder();
-        ids.forEach(id -> builder.operations(op -> op
-                .delete(d -> d.index(index).id(id))
-        ));
-        BulkResponse response = client.bulk(builder.build());
-        return response.errors();
+        BulkResponse response = client.bulk(br.build());
+        log.debug("ES bulk index → {}, total={}", index, docs.size());
+        return response;
     }
 
     // ==================== 内部方法 ====================
 
+    /**
+     * 从 SearchResponse 中提取 source 列表
+     * @param response SearchResponse
+     * @return source 列表
+     */
     private <T> List<T> extractHits(SearchResponse<T> response) {
         return response.hits().hits().stream()
                 .map(Hit::source)
