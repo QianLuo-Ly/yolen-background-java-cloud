@@ -54,10 +54,10 @@
 ./gradlew clean build -x test
 
 # 产物位置（各模块独立输出）
-yolen-gateway/build/libs/yolen-gateway-1.5.0.jar
-yolen-auth/build/libs/yolen-auth-1.5.0.jar
-yolen-system/build/libs/yolen-system-1.5.0.jar
-yolen-ai/build/libs/yolen-ai-1.5.0.jar
+yolen-gateway/build/libs/yolen-gateway-1.6.0.jar
+yolen-auth/build/libs/yolen-auth-1.6.0.jar
+yolen-system/build/libs/yolen-system-1.6.0.jar
+yolen-ai/build/libs/yolen-ai-1.6.0.jar
 ```
 
 ## ▶️ 启动服务
@@ -91,10 +91,10 @@ bash deploy/start.sh ai
 
 ```bash
 # 按顺序启动
-java -jar yolen-gateway/build/libs/yolen-gateway-1.5.0.jar &
-java -jar yolen-auth/build/libs/yolen-auth-1.5.0.jar &
-java -jar yolen-system/build/libs/yolen-system-1.5.0.jar &
-java -jar yolen-ai/build/libs/yolen-ai-1.5.0.jar &
+java -jar yolen-gateway/build/libs/yolen-gateway-1.6.0.jar &
+java -jar yolen-auth/build/libs/yolen-auth-1.6.0.jar &
+java -jar yolen-system/build/libs/yolen-system-1.6.0.jar &
+java -jar yolen-ai/build/libs/yolen-ai-1.6.0.jar &
 ```
 
 ### 💻 方式四：IDEA Gradle 面板（推荐本地调试）
@@ -117,7 +117,7 @@ java -jar yolen-ai/build/libs/yolen-ai-1.5.0.jar &
 java -Xms256m -Xmx512m \
      -XX:+UseG1GC \
      -Dfile.encoding=UTF-8 \
-     -jar yolen-auth/build/libs/yolen-auth-1.5.0.jar
+     -jar yolen-auth/build/libs/yolen-auth-1.6.0.jar
 ```
 
 ## ⚙️ 配置覆盖

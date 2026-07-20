@@ -2,6 +2,35 @@
 
 ---
 
+## v1.6.0 `2026-07-20`
+
+### 🏗️ 模块重构
+- 🏗️ 中间件模块拆分：Elasticsearch/RocketMQ/Redisson 配置与工具类迁至新模块 yolen-middleware
+- 🧹 Framework 模块依赖瘦身：移除 ES/RocketMQ/Redisson 相关配置和工具类，剔除分布式锁及消息队列依赖
+- ➕ yolen-ai、yolen-auth、yolen-system 模块新增 yolen-middleware 依赖
+- 🔧 Framework 补充 Spring WebMvc 依赖以支持 WebMvcConfigurer
+- 🔒 修复 CVE-2025-48924：commons-lang3 升级至修复版本
+- 🧹 commons-lang 2.x 全局排除回退：因 Seata 运行时依赖 NestableRuntimeException，排除导致启动失败
+- 📝 补充 commons-lang 保留注释，标注 Seata 依赖关联
+
+### 🤖 AI 模块
+- 🤖 新增手搓 Agent Demo（HandCraftedAgent），纯循环调用 LLM 实现，不依赖任何 AI 框架
+- 🔧 实现两个工具：获取当前时间 + 数学表达式计算，支持多轮对话与工具调用结果回传继续推理
+- 📐 添加极简表达式解析器，支持加减乘除和括号运算
+
+### 🐳 部署与运维
+- 🐳 启动脚本增强：自动创建日志目录，日志重定向到文件方便排查；通过端口+窗口标题双重方式杀旧进程
+- 🛑 停止脚本重构：新增按端口及窗口标题杀进程操作，改进提示信息明确日志存放位置
+- ☸️ K8s 配置适配本机环境：移除集群内部 Nacos/PostgreSQL/Redis 部署配置，指向 host.docker.internal，网关改用 LoadBalancer 类型
+- 🛠️ gradlew 脚本优化：优先使用本地 Gradle 避免下载
+
+### 📝 文档与配置
+- 📝 README 核心特性更新：Java 类数 166→168，模块数 7→8；新增 .gitignore 忽略注解处理器生成目录
+- 📝 文档版本号从 1.5.0 统一更新至 1.6.0
+- 📝 架构文档模块统计重算：总类数 158→169，各模块文件数同步更新
+- 📝 技术选型表新增 commons-lang3（3.18.0）条目
+- 📝 架构文档新增 yolen-middleware 模块描述
+
 ## v1.5.1 `2026-07-17`
 
 - 🧹 Nacos 配置治理：删除本地 nacos-config 重复文件，配置仍从 Nacos 服务器拉取
