@@ -26,6 +26,15 @@ public class JwtUtil {
     /** claim key: 用户名 */
     private static final String CLAIM_USERNAME = "username";
 
+    /** claim key: 令牌类型 */
+    private static final String CLAIM_TOKEN_TYPE = "type";
+
+    /** 令牌类型: AccessToken */
+    private static final String TYPE_ACCESS = "access";
+
+    /** 令牌类型: RefreshToken */
+    private static final String TYPE_REFRESH = "refresh";
+
     /**
      * 根据配置生成HMAC-SHA256签名密钥
      * @return 签名密钥
@@ -36,18 +45,41 @@ public class JwtUtil {
     }
 
     /**
-     * 生成JWT令牌，sub=用户ID，claim携带用户名
+     * 生成AccessToken，sub=用户ID，claim携带用户名和类型标识
      * @param userId   用户ID
      * @param username 用户名
-     * @return JWT令牌字符串
+     * @return AccessToken字符串
      */
     public String generateToken(String userId, String username) {
+        return buildToken(userId, username, TYPE_ACCESS, jwtProperties.getExpire());
+    }
+
+    /**
+     * 生成RefreshToken，sub=用户ID，claim携带用户名和类型标识
+     * @param userId   用户ID
+     * @param username 用户名
+     * @return RefreshToken字符串
+     */
+    public String generateRefreshToken(String userId, String username) {
+        return buildToken(userId, username, TYPE_REFRESH, jwtProperties.getRefreshExpire());
+    }
+
+    /**
+     * 构建JWT令牌，统一签发逻辑
+     * @param userId   用户ID
+     * @param username 用户名
+     * @param type     令牌类型（access/refresh）
+     * @param expireMs 过期时间（毫秒）
+     * @return JWT字符串
+     */
+    private String buildToken(String userId, String username, String type, long expireMs) {
         Date now = DateUtils.nowUtilDate();
-        Date expiration = DateUtils.toDate(now.getTime() + jwtProperties.getExpire());
+        Date expiration = DateUtils.toDate(now.getTime() + expireMs);
 
         return Jwts.builder()
                 .subject(userId)
                 .claim(CLAIM_USERNAME, username)
+                .claim(CLAIM_TOKEN_TYPE, type)
                 .issuedAt(now)
                 .expiration(expiration)
                 .signWith(getSecretKey())
@@ -86,6 +118,16 @@ public class JwtUtil {
         } catch (Exception e) {
             return true;
         }
+    }
+
+    /**
+     * 判断令牌是否为RefreshToken
+     * @param token JWT令牌
+     * @return true=是RefreshToken
+     */
+    public boolean isRefreshToken(String token) {
+        Claims claims = parseToken(token);
+        return claims != null && TYPE_REFRESH.equals(claims.get(CLAIM_TOKEN_TYPE, String.class));
     }
 
     /**

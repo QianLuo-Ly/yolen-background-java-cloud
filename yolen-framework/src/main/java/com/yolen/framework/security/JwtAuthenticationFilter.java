@@ -64,8 +64,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        // 校验 token 签名与过期
-        if (jwtUtil.isTokenInvalid(token)) {
+        // 校验 token 签名与过期，并拒绝 RefreshToken 用作访问凭证
+        if (jwtUtil.isTokenInvalid(token) || jwtUtil.isRefreshToken(token)) {
             filterChain.doFilter(request, response);
             return;
         }

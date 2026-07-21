@@ -14,8 +14,11 @@ import org.springframework.stereotype.Component;
 @ConfigurationProperties(prefix = "cache")
 public class CacheProperties {
 
-    /** Token缓存前缀 */
+    /** AccessToken缓存前缀 */
     private String tokenKey = "auth:token:";
+
+    /** RefreshToken缓存前缀 */
+    private String refreshTokenKey = "auth:refresh-token:";
 
     /** 权限缓存前缀 */
     private String permsKey = "auth:perms:";

@@ -19,7 +19,7 @@ import java.util.Map;
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 登录控制器 — 登录 / 获取用户信息 / 退出
+ * @Describe: 登录控制器 — 登录 / 刷新令牌 / 获取用户信息 / 退出
  */
 @RestController
 @RequestMapping("/auth")
@@ -47,6 +47,18 @@ public class AuthController {
     }
 
     /**
+     * 刷新令牌，用RefreshToken换取新的双Token
+     * @param refreshToken 刷新令牌
+     * @return 新的 accessToken、refreshToken
+     */
+    @PostMapping("refresh")
+    @Operation(summary = "刷新令牌")
+    public Result<Map<String, Object>> refresh(@RequestParam String refreshToken) {
+        Map<String, Object> data = authService.refresh(refreshToken);
+        return Result.ok(data);
+    }
+
+    /**
      * 获取当前登录用户信息
      * @param request HTTP 请求
      * @return 用户 ID
@@ -55,7 +67,7 @@ public class AuthController {
     @Operation(summary = "获取当前用户信息")
     public Result<String> info(HttpServletRequest request) {
         String token = RequestUtil.getToken(request);
-        if (token == null || jwtUtil.isTokenInvalid(token)) {
+        if (token == null || jwtUtil.isTokenInvalid(token) || jwtUtil.isRefreshToken(token)) {
             return Result.fail(ResultCodeEnum.UNAUTHORIZED);
         }
         return Result.ok(jwtUtil.getUserId(token));

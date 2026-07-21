@@ -100,11 +100,14 @@ public class AuthServiceImpl implements IAuthService {
         // 5. 登录成功，清除失败计数
         clearLoginFailure(username);
 
-        // 6. 生成JWT令牌，存入Redis
+        // 6. 生成双JWT令牌，存入Redis
         String userId = String.valueOf(user.getId());
-        String token = jwtUtil.generateToken(userId, user.getUsername());
-        redisUtil.set(cacheProperties.getTokenKey() + userId, token,
+        String accessToken = jwtUtil.generateToken(userId, user.getUsername());
+        String refreshToken = jwtUtil.generateRefreshToken(userId, user.getUsername());
+        redisUtil.set(cacheProperties.getTokenKey() + userId, accessToken,
                 jwtProperties.getExpire(), TimeUnit.MILLISECONDS);
+        redisUtil.set(cacheProperties.getRefreshTokenKey() + userId, refreshToken,
+                jwtProperties.getRefreshExpire(), TimeUnit.MILLISECONDS);
 
         // 7. 通过Dubbo RPC获取用户权限，缓存到Redis（过期时间独立于JWT）
         Set<String> perms;
@@ -120,7 +123,8 @@ public class AuthServiceImpl implements IAuthService {
         }
 
         Map<String, Object> result = new HashMap<>();
-        result.put("token", token);
+        result.put("accessToken", accessToken);
+        result.put("refreshToken", refreshToken);
         result.put("userId", user.getId());
         result.put("username", user.getUsername());
         result.put("nickname", user.getNickname());
@@ -138,12 +142,57 @@ public class AuthServiceImpl implements IAuthService {
     }
 
     /**
-     * 用户登出，清除 Redis 中的 Token 和权限缓存
+     * 刷新令牌，校验RefreshToken合法性后轮转签发新的双Token
+     * @param refreshToken 刷新令牌
+     * @return 新的 accessToken、refreshToken
+     */
+    @Override
+    public Map<String, Object> refresh(String refreshToken) {
+        // 1. 基本校验：签名、过期
+        if (jwtUtil.isTokenInvalid(refreshToken)) {
+            throw new BadRequestException("RefreshToken无效或已过期，请重新登录");
+        }
+
+        // 2. 类型校验：必须是RefreshToken
+        if (!jwtUtil.isRefreshToken(refreshToken)) {
+            throw new BadRequestException("令牌类型错误");
+        }
+
+        // 3. 提取用户信息
+        String userId = jwtUtil.getUserId(refreshToken);
+        String username = jwtUtil.getUsername(refreshToken);
+        if (userId == null) {
+            throw new BadRequestException("RefreshToken无效");
+        }
+
+        // 4. 校验Redis中的RefreshToken是否一致（防止已吊销的旧token被重用）
+        String cached = redisUtil.get(cacheProperties.getRefreshTokenKey() + userId);
+        if (cached == null || !cached.equals(refreshToken)) {
+            throw new BadRequestException("RefreshToken已失效，请重新登录");
+        }
+
+        // 5. 轮转：签发新的双Token并更新Redis
+        String newAccessToken = jwtUtil.generateToken(userId, username);
+        String newRefreshToken = jwtUtil.generateRefreshToken(userId, username);
+        redisUtil.set(cacheProperties.getTokenKey() + userId, newAccessToken,
+                jwtProperties.getExpire(), TimeUnit.MILLISECONDS);
+        redisUtil.set(cacheProperties.getRefreshTokenKey() + userId, newRefreshToken,
+                jwtProperties.getRefreshExpire(), TimeUnit.MILLISECONDS);
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("accessToken", newAccessToken);
+        result.put("refreshToken", newRefreshToken);
+        return result;
+    }
+
+    /**
+     * 用户登出，清除 Redis 中的 AccessToken、RefreshToken 和权限缓存
      * @param userId 用户 ID
      */
     @Override
     public void logout(Long userId) {
         redisUtil.delete(cacheProperties.getTokenKey() + userId);
+        redisUtil.delete(cacheProperties.getRefreshTokenKey() + userId);
         redisUtil.delete(cacheProperties.getPermsKey() + userId);
     }
 
