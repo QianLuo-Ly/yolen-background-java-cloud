@@ -12,6 +12,16 @@
 ### ⏰ 系统模块
 - ⏰ 新增系统定时任务支持：@EnableScheduling + SystemScheduledTask 定时任务框架
 
+### 🌐 国际化
+- 🌐 新增 i18n 国际化支持：基于 Spring MessageSource + Accept-Language 请求头自动切换中英文
+- 🏗️ 创建 MessageKey 接口，ResultCodeEnum 实现该接口，消息键类型安全化
+- 🏗️ 创建 I18nUtil 工具类（@Component + 构造器注入），提供静态 getMessage 门面
+- 🏗️ 创建 I18nConfig 配置类：自动扫描 classpath*:i18n/*.properties 发现资源包，多模块零配置接入
+- 🔧 Locale 解析多策略：?lang=en 查询参数 → Accept-Language 请求头 → zh_CN 默认
+- 📦 i18n 资源包按领域拆分：error（状态码）、exception（异常消息），支持中英双语
+- 🔄 GlobalExceptionHandler 全局异常处理器全面迁移至 I18nUtil，所有框架级消息实现国际化
+- 🧹 消除 @PostConstruct 静态字段注入模式，改用 Spring 构造器注入
+
 ---
 
 ## v1.6.0 `2026-07-20`
