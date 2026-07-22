@@ -76,3 +76,26 @@ bash deploy/start.sh
 - [🏛️ 架构设计](markdown/01-Architecture.md)
 - [🚢 运维部署](markdown/02-Deployment.md)
 - [📋 更新日志](markdown/03-Changelog.md)
+
+---
+
+## 🍼 赏点奶粉钱
+
+> 作者是一个艰苦勤俭持家的好男人，如果您觉得项目还不错，欢迎点个 ⭐ Star 推荐一下。不介意的话也可以给孩子赏点奶粉钱 🍼，非强制，纯自愿 ❤️
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center">
+        <img src="image/微信赞赏.png" alt="微信赞赏码" width="240"/>
+        <br/>
+        <b>微信赞赏</b>
+      </td>
+      <td align="center">
+        <img src="image/支付宝收款.jpg" alt="支付宝收款码" width="240"/>
+        <br/>
+        <b>支付宝收款</b>
+      </td>
+    </tr>
+  </table>
+</div>
