@@ -67,11 +67,11 @@ for /r "yolen-gateway\build\libs" %%f in (yolen-gateway-*.jar) do (
     if not errorlevel 1 (
         echo   🌐 启动 Gateway :9000
         start /B "" java -jar "%%f" > "log\gateway.log" 2>&1
+        call :wait_health "Gateway" 9000
         goto :gateway_done
     )
 )
 :gateway_done
-timeout /t 8 /nobreak >nul
 
 :: Auth (9001)
 for /r "yolen-auth\build\libs" %%f in (yolen-auth-*.jar) do (
@@ -79,11 +79,11 @@ for /r "yolen-auth\build\libs" %%f in (yolen-auth-*.jar) do (
     if not errorlevel 1 (
         echo   🔐 启动 Auth :9001
         start /B "" java -jar "%%f" > "log\auth.log" 2>&1
+        call :wait_health "Auth" 9001
         goto :auth_done
     )
 )
 :auth_done
-timeout /t 8 /nobreak >nul
 
 :: System (9002)
 for /r "yolen-system\build\libs" %%f in (yolen-system-*.jar) do (
@@ -91,11 +91,11 @@ for /r "yolen-system\build\libs" %%f in (yolen-system-*.jar) do (
     if not errorlevel 1 (
         echo   ⚙️  启动 System :9002
         start /B "" java -jar "%%f" > "log\system.log" 2>&1
+        call :wait_health "System" 9002
         goto :system_done
     )
 )
 :system_done
-timeout /t 8 /nobreak >nul
 
 :: AI (9003)
 for /r "yolen-ai\build\libs" %%f in (yolen-ai-*.jar) do (
@@ -103,6 +103,7 @@ for /r "yolen-ai\build\libs" %%f in (yolen-ai-*.jar) do (
     if not errorlevel 1 (
         echo   🤖 启动 AI :9003
         start /B "" java -jar "%%f" > "log\ai.log" 2>&1
+        call :wait_health "AI" 9003
         goto :ai_done
     )
 )
@@ -128,6 +129,42 @@ echo.
 echo   💡 关闭窗口即可自动停止所有服务，日志位于 log/ 目录下
 echo.
 
+goto :end
+
+:: ============================================
+:: 等待服务就绪（轮询 /actuator/health）
+:: ============================================
+:wait_health
+setlocal enabledelayedexpansion
+set SERVICE_NAME=%~1
+set PORT=%~2
+set MAX_RETRIES=20
+set INTERVAL=3
+set RETRY_COUNT=0
+
+echo   ⏳ 等待 %SERVICE_NAME% 就绪...
+:retry_loop
+if !RETRY_COUNT! geq !MAX_RETRIES! (
+    echo   ❌ %SERVICE_NAME% 启动超时，请查看日志
+    endlocal
+    exit /b 1
+)
+
+ping -n 1 -w 1000 127.0.0.1 >nul
+
+curl -sf http://127.0.0.1:%PORT%/actuator/health >nul 2>&1
+if !errorlevel! equ 0 (
+    set /a SECONDS=RETRY_COUNT * INTERVAL
+    echo   ✅ %SERVICE_NAME% 就绪！
+    endlocal
+    exit /b 0
+)
+
+set /a RETRY_COUNT+=1
+ping -n !INTERVAL! -w 1000 127.0.0.1 >nul
+goto retry_loop
+
+:end
 pause >nul
 
 :: ============================================

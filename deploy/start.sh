@@ -113,6 +113,27 @@ kill_by_jar() {
     fi
 }
 
+# 等待服务就绪（轮询 /actuator/health）
+wait_for_health() {
+    local name=$1
+    local port=${SERVICE_PORT[$name]}
+    local url="http://localhost:${port}/actuator/health"
+    local max_retries=20
+    local interval=3
+
+    echo "  ⏳ 等待服务就绪：${url}"
+    for ((i=1; i<=max_retries; i++)); do
+        if curl -sf "$url" > /dev/null 2>&1; then
+            echo "  ✅ ${name} 就绪！(${i}s)"
+            return 0
+        fi
+        sleep "$interval"
+    done
+
+    echo "  ❌ ${name} 启动超时，请查看日志"
+    return 1
+}
+
 # 启动单个服务
 start_service() {
     local name=$1
@@ -149,8 +170,7 @@ start_service() {
     local new_pid=$!
 
     # 4. 等待启动
-    sleep 3
-    if kill -0 "$new_pid" 2>/dev/null; then
+    if wait_for_health "$name"; then
         echo "  ✅ ${module} 启动成功！(PID: ${new_pid})"
         echo "  📝 日志：tail -f ${logfile}"
     else

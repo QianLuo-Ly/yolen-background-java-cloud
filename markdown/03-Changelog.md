@@ -8,6 +8,9 @@
 - 🏗️ 创建 PageQuery 分页查询抽象基类，全量分页接口统一重构
 - 🧹 DTO/VO 命名规范落地，AI 模块 ChatRequest 规范治理
 
+### 🐳 部署与运维
+- 🐳 启动脚本健康检查增强：start.sh/start.cmd 改为轮询 /actuator/health 确认服务就绪，替代固定时长等待
+
 ---
 
 ## v1.6.1 `2026-07-22`
