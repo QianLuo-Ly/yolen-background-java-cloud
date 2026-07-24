@@ -30,4 +30,7 @@ public class SysRoleEntity extends BaseEntity {
 
     /** 备注 */
     private String remark;
+
+    /** 数据权限 0=全部 1=本部门及子部门 2=仅本部门 3=仅本人 */
+    private Integer dataScope;
 }

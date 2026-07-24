@@ -44,7 +44,7 @@ graph TB
 
 ## 📦 模块职责
 
-### 模块总览（180 个 Java 类）
+### 模块总览（190 个 Java 类）
 
 | 模块 | 端口 | 文件数 | 职责 |
 |------|------|--------|------|
@@ -54,7 +54,7 @@ graph TB
 | **yolen-api** | — | 9 | Dubbo RPC 接口定义（`UserRpcService`、`SysRoleRpcService`、`SysUserRpcService`）+ DTO + VO + SysUserPageQuery |
 | **yolen-gateway** | 9000 | 7 | `AuthGlobalFilter`（JWT 鉴权）+ `AccessLogFilter`（访问日志）+ `XssFilter`（XSS 清洗）+ `GatewayProperties` 配置类 + 全局异常兜底 |
 | **yolen-auth** | 9001 | 8 | 登录/退出 + 刷新令牌（`IAuthService`）+ 异步登录日志记录（`LoginLogAsyncService`）+ `AsyncConfig` 线程池配置 + Dubbo RPC 暴露 `UserRpcServiceImpl` |
-| **yolen-system** | 9002 | 79 | 菜单 CRUD、角色管理、用户角色分配、角色菜单分配、权限查询、登录日志查询、Excel 导出、系统定时任务；6 个 Service 接口 + 6 个 Impl + Dubbo RPC 暴露 `SysRoleRpcServiceImpl` + 分页查询统一重构 |
+| **yolen-system** | 9002 | 89 | 菜单 CRUD、角色管理、部门管理、用户角色分配、角色菜单分配、权限查询、登录日志查询、Excel 导出、系统定时任务；7 个 Service 接口 + 7 个 Impl + Dubbo RPC 暴露 `SysRoleRpcServiceImpl` + 分页查询统一重构 + 数据权限支持 |
 | **yolen-ai** | 9003 | 20 | AI 对话（SSE 流式调用大模型 API），MyBatis-Plus IService 规范会话管理，Redis 缓存对话上下文，智能异步标题生成，DB+Redis 双存储策略 |
 
 ## 🔧 技术选型
@@ -172,7 +172,7 @@ sequenceDiagram
 
 > 数据库变更由 Flyway 管理，迁移脚本位于 `yolen-framework/src/main/resources/db/migration/`，启动时自动执行。
 
-所有表统一在 **yolen_cloud** 单库下：`sys_user`（3 个种子用户：admin / ops / tourist）+ `sys_audit_log`（审计）+ `sys_menu`（22 条菜单树）+ `sys_role`（3 个角色：超级管理员/运营管理员/游客）+ `sys_user_role` + `sys_role_menu` + `sys_login_log`（登录日志）+ `sys_dict`（10 个字典类型）+ `sys_dict_data`（31 条字典数据）+ `ai_session`（AI 对话会话）+ `ai_message`（AI 对话消息）
+所有表统一在 **yolen_cloud** 单库下：`sys_user`（含 dept_id 部门归属）+ `sys_dept`（4 个种子部门：YoLen科技/研发部/运营部/测试部）+ `sys_audit_log`（审计）+ `sys_menu`（22 条菜单树）+ `sys_role`（3 个角色，含 data_scope 数据权限）+ `sys_user_role` + `sys_role_menu` + `sys_login_log`（登录日志）+ `sys_dict`（10 个字典类型）+ `sys_dict_data`（31 条字典数据）+ `ai_session`（AI 对话会话）+ `ai_message`（AI 对话消息）
 
 ### 系统权限域
 

@@ -5,9 +5,8 @@ import lombok.Data;
 
 /**
  * 聊天请求参数
- *
  * @Author: YoLen
- * @Date: 2026/07/24
+ * @Date: 2026-07-24 16:10
  */
 @Data
 @Schema(description = "聊天请求参数")

@@ -50,18 +50,53 @@ bash deploy/start.sh
 
 ## ✨ 核心特性
 
-- ✅ 180 个 Java 类 · 8 模块 · 20+ 工具类 · 4 种业务异常 · 8 个 Service 接口
+- ✅ 190 个 Java 类 · 8 模块 · 20+ 工具类 · 4 种业务异常 · 8 个 Service 接口
 - ✅ 统一响应体 [`Result<T>`](yolen-common/src/main/java/com/yolen/common/core/response/Result.java) + `PageResult<T>` + 全局异常拦截
 - ✅ JWT 无状态认证 + 网关层 Bearer Token 校验 + 用户 ID 透传 + 白名单放行
 - ✅ `@RequirePermission` 注解 + AOP 切面实现方法级权限控制
 - ✅ Dubbo RPC 跨服务调用（认证 ↔ 系统），接口统一定义在 api 模块
 - ✅ MyBatis-Plus 自动填充 + 逻辑删除 + 审计日志 + 慢 SQL 监控
+- ✅ 组织架构管理：部门树 + 数据权限（四种范围：全部/本部门及子部门/仅本部门/仅本人）
 - ✅ Redis（Lettuce 连接池）+ Redisson 分布式锁 + CacheProperties 统一 Key 前缀
 - ✅ 20+ 工具类：加密/JSON/HTTP/文件/二维码/雪花ID/树形/Bean转换/日期/IP/字符串/高德逆地理编码等
 - ✅ 数据库 Flyway 自动迁移（Flyway 管理建表 + admin 管理员 + 20 条菜单树 + 角色种子数据）
 - ✅ RocketMQ 消息队列（启动时自动检测 NameServer 连接状态）+ Elasticsearch 全文搜索（HTTPS + Basic Auth，启动时自动检测连接状态）
 - ✅ Sentinel 服务容错（Dashboard 限流/熔断/降级配置）+ Prometheus 指标采集 + Grafana 可视化面板
 - ✅ Docker / Docker Compose / K8s 全套部署方案
+
+---
+
+## ⚔️ 对比同类开源项目
+
+> 🤖 以下对比由 AI 辅助整理，仅供参考，如有错漏欢迎指正。
+
+### YoLen-Cloud vs 若依（RuoYi）
+
+| 维度 | YoLen Cloud | 若依 |
+|------|------------|------|
+| 技术栈 | Spring Boot 3.5 + Gradle | Spring Boot 2.x/3.x/4.x + Maven |
+| 数据库 | PostgreSQL | MySQL |
+| 消息队列 | RocketMQ | 无 |
+| 搜索引擎 | Elasticsearch 9.4 | 无 |
+| 分布式事务 | Seata AT | 无 |
+| 监控栈 | Prometheus + Grafana | 无 |
+| 链路追踪 | Zipkin | 无 |
+| 国际化 | i18n 按领域拆分 | 无 |
+| AI 集成 | SSE 流式对话 + Function Calling | 无 |
+| 部署脚本 | 健康检查轮询确认就绪 | 固定等待 |
+| ✅ 若依优势 | — | 社区庞大（36.9k Star）、文档丰富、代码生成器、Vue3 前端配套、在线定时任务、多数据源支持 |
+
+### YoLen-Cloud vs 芋道（Yudao）
+
+| 维度 | YoLen Cloud | 芋道 |
+|------|------------|------|
+| 数据库 | PostgreSQL | MySQL |
+| 搜索引擎 | Elasticsearch 9.4 | 无 |
+| 监控栈 | Prometheus + Grafana | 无 |
+| 国际化 | i18n 按领域拆分 | 无 |
+| ✅ 芋道优势 | — | 116+ 功能模块、多租户、工作流（Flowable）、代码生成器、Vue3 前端、支付/短信/OSS、商城/CRM/ERP、AI 大模型集成、RocketMQ、SkyWalking 链路追踪 |
+
+---
 
 ## 📚 接口文档
 

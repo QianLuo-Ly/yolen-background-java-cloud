@@ -36,4 +36,7 @@ public class SysUserEntity extends BaseEntity {
 
     /** 头像URL */
     private String avatar;
+
+    /** 部门ID */
+    private Long deptId;
 }

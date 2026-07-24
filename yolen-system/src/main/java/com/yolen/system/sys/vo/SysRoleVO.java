@@ -5,7 +5,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.io.Serializable;
-import java.time.LocalDateTime;
 
 /**
  * @Author: YoLen
@@ -40,11 +39,7 @@ public class SysRoleVO implements Serializable {
     @Schema(description = "备注")
     private String remark;
 
-    /** 创建时间 */
-    @Schema(description = "创建时间")
-    private LocalDateTime createTime;
-
-    /** 更新时间 */
-    @Schema(description = "更新时间")
-    private LocalDateTime updateTime;
+    /** 数据权限 */
+    @Schema(description = "数据权限 0=全部 1=本部门及子部门 2=仅本部门 3=仅本人")
+    private Integer dataScope;
 }

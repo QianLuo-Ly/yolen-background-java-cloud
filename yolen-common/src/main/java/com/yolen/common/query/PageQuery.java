@@ -8,13 +8,10 @@ import java.io.Serializable;
 
 /**
  * 分页查询抽象基类 — 所有分页查询 DTO 必须继承此类
- * <p>
- * 统一管理分页参数（当前页码、每页条数），避免在每个分页接口中重复定义 {@code current}/{@code size} 参数。
+ * 统一管理分页参数（当前页码、每页条数），避免在每个分页接口中重复定义 current/size 参数。
  * 子类可在此基础之上扩展业务特定的查询条件字段。
- * </p>
- *
  * @Author: YoLen
- * @Date: 2026/07/24
+ * @Date: 2026-07-24 15:52
  */
 @Getter
 @Setter
