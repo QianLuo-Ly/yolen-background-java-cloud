@@ -50,7 +50,7 @@ bash deploy/start.sh
 
 ## ✨ 核心特性
 
-- ✅ 169 个 Java 类 · 8 模块 · 20+ 工具类 · 4 种业务异常 · 8 个 Service 接口
+- ✅ 180 个 Java 类 · 8 模块 · 20+ 工具类 · 4 种业务异常 · 8 个 Service 接口
 - ✅ 统一响应体 [`Result<T>`](yolen-common/src/main/java/com/yolen/common/core/response/Result.java) + `PageResult<T>` + 全局异常拦截
 - ✅ JWT 无状态认证 + 网关层 Bearer Token 校验 + 用户 ID 透传 + 白名单放行
 - ✅ `@RequirePermission` 注解 + AOP 切面实现方法级权限控制

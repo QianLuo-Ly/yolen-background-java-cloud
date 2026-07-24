@@ -215,7 +215,7 @@ public class ElasticsearchUtil {
                               Class<T> clazz, int from, int size) throws IOException {
         SearchResponse<T> response = client.search(s -> s
                         .index(index)
-                        .query(q -> queryFn.apply(q))
+                        .query(queryFn::apply)
                         .from(from)
                         .size(size),
                 clazz

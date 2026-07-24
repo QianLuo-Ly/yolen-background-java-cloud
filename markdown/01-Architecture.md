@@ -44,18 +44,18 @@ graph TB
 
 ## 📦 模块职责
 
-### 模块总览（170 个 Java 类）
+### 模块总览（180 个 Java 类）
 
 | 模块 | 端口 | 文件数 | 职责 |
 |------|------|--------|------|
-| **yolen-common** | — | 16 | 纯工具包（零框架依赖）：8 个工具类 + 2 个公共枚举 + 统一响应体（Result / PageResult）+ ExcelUtils 等 |
-| **yolen-framework** | — | 33 | 框架基础设施：9 个配置类（含 JWT / Druid / MyBatis / Sentinel / Amap 等）+ 4 种业务异常 + 全局异常处理 + 权限注解/AOP + 3 个 MyBatis 拦截器 + 审计日志 + 启动 Banner + 文件上传 + 静态资源映射 + 数据脱敏 + JWT 过滤器 + Flyway 迁移脚本 |
+| **yolen-common** | — | 17 | 纯工具包（零框架依赖）：8 个工具类 + 2 个公共枚举 + 统一响应体（Result / PageResult）+ PageQuery 分页基类 + ExcelUtils 等 |
+| **yolen-framework** | — | 35 | 框架基础设施：9 个配置类（含 JWT / Druid / MyBatis / Sentinel / Amap 等）+ 4 种业务异常 + 全局异常处理 + 权限注解/AOP + 3 个 MyBatis 拦截器 + 审计日志 + 启动 Banner + 文件上传 + 静态资源映射 + 数据脱敏 + JWT 过滤器 + Flyway 迁移脚本 |
 | **yolen-middleware** | — | 5 | 中间件集成模块：Elasticsearch / RocketMQ / Redisson 的配置与工具封装 |
-| **yolen-api** | — | 8 | Dubbo RPC 接口定义（`UserRpcService`、`SysRoleRpcService`、`SysUserRpcService`）+ DTO + VO |
+| **yolen-api** | — | 9 | Dubbo RPC 接口定义（`UserRpcService`、`SysRoleRpcService`、`SysUserRpcService`）+ DTO + VO + SysUserPageQuery |
 | **yolen-gateway** | 9000 | 7 | `AuthGlobalFilter`（JWT 鉴权）+ `AccessLogFilter`（访问日志）+ `XssFilter`（XSS 清洗）+ `GatewayProperties` 配置类 + 全局异常兜底 |
 | **yolen-auth** | 9001 | 8 | 登录/退出 + 刷新令牌（`IAuthService`）+ 异步登录日志记录（`LoginLogAsyncService`）+ `AsyncConfig` 线程池配置 + Dubbo RPC 暴露 `UserRpcServiceImpl` |
-| **yolen-system** | 9002 | 74 | 菜单 CRUD、角色管理、用户角色分配、角色菜单分配、权限查询、登录日志查询、Excel 导出、系统定时任务；6 个 Service 接口 + 6 个 Impl + Dubbo RPC 暴露 `SysRoleRpcServiceImpl` |
-| **yolen-ai** | 9003 | 19 | AI 对话（SSE 流式调用大模型 API），MyBatis-Plus IService 规范会话管理，Redis 缓存对话上下文，智能异步标题生成，DB+Redis 双存储策略 |
+| **yolen-system** | 9002 | 79 | 菜单 CRUD、角色管理、用户角色分配、角色菜单分配、权限查询、登录日志查询、Excel 导出、系统定时任务；6 个 Service 接口 + 6 个 Impl + Dubbo RPC 暴露 `SysRoleRpcServiceImpl` + 分页查询统一重构 |
+| **yolen-ai** | 9003 | 20 | AI 对话（SSE 流式调用大模型 API），MyBatis-Plus IService 规范会话管理，Redis 缓存对话上下文，智能异步标题生成，DB+Redis 双存储策略 |
 
 ## 🔧 技术选型
 

@@ -1,6 +1,5 @@
 package com.yolen.middleware.util;
 
-import com.yolen.common.util.JsonUtil;
 import com.yolen.common.util.StringUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
