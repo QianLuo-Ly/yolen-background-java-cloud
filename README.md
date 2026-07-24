@@ -64,40 +64,6 @@ bash deploy/start.sh
 - ✅ Sentinel 服务容错（Dashboard 限流/熔断/降级配置）+ Prometheus 指标采集 + Grafana 可视化面板
 - ✅ Docker / Docker Compose / K8s 全套部署方案
 
----
-
-## ⚔️ 对比同类开源项目
-
-> 🤖 以下对比由 AI 辅助整理，仅供参考，如有错漏欢迎指正。
-
-### YoLen-Cloud vs 若依（RuoYi）
-
-| 维度 | YoLen Cloud | 若依 |
-|------|------------|------|
-| 技术栈 | Spring Boot 3.5 + Gradle | Spring Boot 2.x/3.x/4.x + Maven |
-| 数据库 | PostgreSQL | MySQL |
-| 消息队列 | RocketMQ | 无 |
-| 搜索引擎 | Elasticsearch 9.4 | 无 |
-| 分布式事务 | Seata AT | 无 |
-| 监控栈 | Prometheus + Grafana | 无 |
-| 链路追踪 | Zipkin | 无 |
-| 国际化 | i18n 按领域拆分 | 无 |
-| AI 集成 | SSE 流式对话 + Function Calling | 无 |
-| 部署脚本 | 健康检查轮询确认就绪 | 固定等待 |
-| ✅ 若依优势 | — | 社区庞大（36.9k Star）、文档丰富、代码生成器、Vue3 前端配套、在线定时任务、多数据源支持 |
-
-### YoLen-Cloud vs 芋道（Yudao）
-
-| 维度 | YoLen Cloud | 芋道 |
-|------|------------|------|
-| 数据库 | PostgreSQL | MySQL |
-| 搜索引擎 | Elasticsearch 9.4 | 无 |
-| 监控栈 | Prometheus + Grafana | 无 |
-| 国际化 | i18n 按领域拆分 | 无 |
-| ✅ 芋道优势 | — | 116+ 功能模块、多租户、工作流（Flowable）、代码生成器、Vue3 前端、支付/短信/OSS、商城/CRM/ERP、AI 大模型集成、RocketMQ、SkyWalking 链路追踪 |
-
----
-
 ## 📚 接口文档
 
 启动后访问 `http://localhost:{port}/swagger-ui.html`
