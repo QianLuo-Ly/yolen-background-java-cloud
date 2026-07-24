@@ -226,7 +226,7 @@ docker-compose -f deploy/docker-compose.yml down
 > 首次启动 Flyway 会自动建表并插入种子数据。
 > Prometheus 配置文件为 `deploy/prometheus.yml`，Grafana 首次使用需手动添加 Prometheus 数据源。
 
-## ☸️ K8s 部署
+## ☸️ Kubernetes（K8s）部署
 
 ```bash
 # 1. 编辑 deploy/k8s-deployment.yaml，替换 <REGISTRY>/<TAG>/<BASE64> 占位符

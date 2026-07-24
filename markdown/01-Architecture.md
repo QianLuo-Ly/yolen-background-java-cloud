@@ -70,7 +70,7 @@ graph TB
 | 缓存 & 锁 | Redis + Redisson | 4.6.1 | 缓存 + 分布式锁 |
 | 连接池 | Druid | 1.2.28 | 连接池 + SQL 监控 + 防火墙 |
 | 认证 | JWT (jjwt) | 0.13.0 | 无状态令牌 |
-| 接口文档 | Knife4j (SpringDoc) | 2.8.17 | OpenAPI 文档 |
+| 接口文档 | SpringDoc | 2.8.17 | OpenAPI 文档 |
 | HTTP 客户端 | OkHttp | 4.12.0 | HTTP 调用 |
 | 消息队列 | RocketMQ | 2.3.6 | 分布式消息 |
 | 搜索引擎 | Elasticsearch | 9.4.3 | 全文搜索 + 日志分析 |
