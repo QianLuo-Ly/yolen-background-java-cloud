@@ -2,6 +2,7 @@ package com.yolen.system.file.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.yolen.common.response.PageResult;
+import com.yolen.system.file.dto.SysFilePageQuery;
 import com.yolen.system.file.entity.SysFileEntity;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -24,12 +25,10 @@ public interface IFileService extends IService<SysFileEntity> {
 
     /**
      * 分页查询文件列表，支持按文件名模糊搜索
-     * @param page    当前页码
-     * @param size    每页大小
-     * @param keyword 搜索关键词（匹配原始文件名）
+     * @param query 分页查询参数
      * @return 分页结果
      */
-    PageResult<SysFileEntity> pageFiles(int page, int size, String keyword);
+    PageResult<SysFileEntity> pageFiles(SysFilePageQuery query);
 
     /**
      * 删除文件（逻辑删除 + 物理删除磁盘文件）

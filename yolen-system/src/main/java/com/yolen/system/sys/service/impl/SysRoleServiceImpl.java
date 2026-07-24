@@ -7,6 +7,7 @@ import com.yolen.framework.exception.BadRequestException;
 import com.yolen.common.response.PageResult;
 import com.yolen.framework.util.BeanConvertUtil;
 import com.yolen.system.sys.dto.SysRoleAddDTO;
+import com.yolen.system.sys.dto.SysRolePageQuery;
 import com.yolen.system.sys.dto.SysRoleUpdateDTO;
 import com.yolen.system.sys.entity.SysRoleEntity;
 import com.yolen.system.sys.entity.SysRoleMenuEntity;
@@ -54,14 +55,13 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRoleEntity
 
     /**
      * 分页查询角色列表，按排序字段升序
-     * @param current 当前页
-     * @param size 每页条数
+     * @param query 分页查询参数
      * @return 分页结果
      */
     @Override
     @Transactional(readOnly = true)
-    public PageResult<SysRoleVO> pageRoles(int current, int size) {
-        Page<SysRoleEntity> page = this.page(new Page<>(current, size),
+    public PageResult<SysRoleVO> pageRoles(SysRolePageQuery query) {
+        Page<SysRoleEntity> page = this.page(new Page<>(query.getCurrent(), query.getSize()),
                 new LambdaQueryWrapper<SysRoleEntity>().orderByAsc(SysRoleEntity::getSort));
         List<SysRoleVO> records = BeanConvertUtil.convertList(page.getRecords(), SysRoleVO.class);
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);

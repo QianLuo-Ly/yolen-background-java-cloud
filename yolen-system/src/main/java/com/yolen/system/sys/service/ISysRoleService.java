@@ -3,6 +3,7 @@ package com.yolen.system.sys.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.yolen.common.response.PageResult;
 import com.yolen.system.sys.dto.SysRoleAddDTO;
+import com.yolen.system.sys.dto.SysRolePageQuery;
 import com.yolen.system.sys.dto.SysRoleUpdateDTO;
 import com.yolen.system.sys.entity.SysRoleEntity;
 import com.yolen.system.sys.vo.SysRoleExportVO;
@@ -23,7 +24,7 @@ public interface ISysRoleService extends IService<SysRoleEntity> {
     SysRoleVO getRoleById(Long id);
 
     /** 分页查询角色 */
-    PageResult<SysRoleVO> pageRoles(int current, int size);
+    PageResult<SysRoleVO> pageRoles(SysRolePageQuery query);
 
     /** 新增角色 */
     void addRole(SysRoleAddDTO dto);

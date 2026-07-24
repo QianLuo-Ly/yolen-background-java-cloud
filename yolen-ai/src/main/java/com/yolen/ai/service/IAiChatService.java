@@ -1,5 +1,6 @@
 package com.yolen.ai.service;
 
+import com.yolen.ai.dto.ChatRequestDTO;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 /**
@@ -11,10 +12,8 @@ public interface IAiChatService {
 
     /**
      * 发送消息并流式返回 AI 响应
-     * @param sessionId 对话会话 ID
-     * @param message   用户消息
-     * @param userId    当前用户 ID
-     * @param emitter   SSE 发射器（逐字推送）
+     * @param request 聊天请求参数（含会话ID和消息内容）
+     * @param emitter SSE 发射器（逐字推送）
      */
-    void chat(String sessionId, String message, String userId, SseEmitter emitter);
+    void chat(ChatRequestDTO request, SseEmitter emitter);
 }

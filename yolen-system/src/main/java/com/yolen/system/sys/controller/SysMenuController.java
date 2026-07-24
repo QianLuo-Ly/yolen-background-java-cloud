@@ -4,6 +4,7 @@ import com.yolen.common.response.PageResult;
 import com.yolen.common.response.Result;
 import com.yolen.common.util.ExcelUtils;
 import com.yolen.system.sys.dto.SysMenuAddDTO;
+import com.yolen.system.sys.dto.SysMenuPageQuery;
 import com.yolen.system.sys.dto.SysMenuUpdateDTO;
 import com.yolen.system.sys.service.ISysMenuService;
 import com.yolen.system.sys.vo.SysMenuExportVO;
@@ -34,16 +35,14 @@ public class SysMenuController {
 
     /**
      * 分页查询菜单
-     * @param current 当前页
-     * @param size 每页条数
+     * @param query 分页查询参数
      * @return 分页结果
      */
     @GetMapping("/page")
     @PreAuthorize("hasAuthority('sys:menu:list')")
     @Operation(summary = "分页查询菜单")
-    public Result<PageResult<SysMenuVO>> page(@RequestParam(defaultValue = "1") int current,
-                                              @RequestParam(defaultValue = "10") int size) {
-        return Result.ok(sysMenuService.pageMenus(current, size));
+    public Result<PageResult<SysMenuVO>> page(SysMenuPageQuery query) {
+        return Result.ok(sysMenuService.pageMenus(query));
     }
 
     /**

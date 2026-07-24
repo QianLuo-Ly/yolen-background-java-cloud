@@ -3,6 +3,7 @@ package com.yolen.system.sys.controller;
 import com.yolen.common.response.PageResult;
 import com.yolen.common.response.Result;
 import com.yolen.system.sys.dto.SysDictDataAddDTO;
+import com.yolen.system.sys.dto.SysDictDataPageQuery;
 import com.yolen.system.sys.dto.SysDictDataUpdateDTO;
 import com.yolen.system.sys.service.ISysDictDataService;
 import com.yolen.system.sys.vo.SysDictDataVO;
@@ -42,18 +43,14 @@ public class SysDictDataController {
 
     /**
      * 分页查询字典数据
-     * @param dictType 字典类型编码（可选）
-     * @param current 当前页
-     * @param size 每页条数
+     * @param query 分页查询参数
      * @return 分页结果
      */
     @GetMapping("/page")
     @PreAuthorize("hasAuthority('sys:dict:data')")
     @Operation(summary = "分页查询字典数据")
-    public Result<PageResult<SysDictDataVO>> page(@RequestParam(required = false) String dictType,
-                                                  @RequestParam(defaultValue = "1") int current,
-                                                  @RequestParam(defaultValue = "10") int size) {
-        return Result.ok(sysDictDataService.pageDictData(dictType, current, size));
+    public Result<PageResult<SysDictDataVO>> page(SysDictDataPageQuery query) {
+        return Result.ok(sysDictDataService.pageDictData(query));
     }
 
     /**

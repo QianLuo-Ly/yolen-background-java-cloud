@@ -3,6 +3,7 @@ package com.yolen.system.sys.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.yolen.common.response.PageResult;
 import com.yolen.system.sys.dto.SysDictAddDTO;
+import com.yolen.system.sys.dto.SysDictPageQuery;
 import com.yolen.system.sys.dto.SysDictUpdateDTO;
 import com.yolen.system.sys.entity.SysDictEntity;
 import com.yolen.system.sys.vo.SysDictVO;
@@ -18,7 +19,7 @@ public interface ISysDictService extends IService<SysDictEntity> {
     SysDictVO getDictById(Long id);
 
     /** 分页查询字典类型 */
-    PageResult<SysDictVO> pageDicts(int current, int size);
+    PageResult<SysDictVO> pageDicts(SysDictPageQuery query);
 
     /** 新增字典类型 */
     void addDict(SysDictAddDTO dto);

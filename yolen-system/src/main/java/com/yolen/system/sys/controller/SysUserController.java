@@ -1,6 +1,7 @@
 package com.yolen.system.sys.controller;
 
 import com.yolen.api.dto.SysUserAddRpcDTO;
+import com.yolen.api.dto.SysUserPageQuery;
 import com.yolen.api.dto.SysUserUpdateRpcDTO;
 import com.yolen.api.vo.SysUserRpcVO;
 import com.yolen.common.response.PageResult;
@@ -39,16 +40,14 @@ public class SysUserController {
 
     /**
      * 分页查询用户
-     * @param current 当前页
-     * @param size 每页条数
+     * @param query 分页查询参数
      * @return 分页结果
      */
     @GetMapping("/page")
     @PreAuthorize("hasAuthority('sys:user:list')")
     @Operation(summary = "分页查询用户")
-    public Result<PageResult<SysUserRpcVO>> page(@RequestParam(defaultValue = "1") int current,
-                                                 @RequestParam(defaultValue = "10") int size) {
-        return Result.ok(sysUserService.pageUsers(current, size));
+    public Result<PageResult<SysUserRpcVO>> page(SysUserPageQuery query) {
+        return Result.ok(sysUserService.pageUsers(query));
     }
 
     /**

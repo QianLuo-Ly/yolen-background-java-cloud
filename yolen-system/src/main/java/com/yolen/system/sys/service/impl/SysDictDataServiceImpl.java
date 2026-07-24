@@ -4,8 +4,10 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yolen.common.response.PageResult;
+import com.yolen.common.util.StringUtils;
 import com.yolen.framework.util.BeanConvertUtil;
 import com.yolen.system.sys.dto.SysDictDataAddDTO;
+import com.yolen.system.sys.dto.SysDictDataPageQuery;
 import com.yolen.system.sys.dto.SysDictDataUpdateDTO;
 import com.yolen.system.sys.entity.SysDictDataEntity;
 import com.yolen.system.sys.mapper.SysDictDataMapper;
@@ -44,18 +46,16 @@ public class SysDictDataServiceImpl extends ServiceImpl<SysDictDataMapper, SysDi
 
     /**
      * 分页查询字典数据，支持按类型编码筛选
-     * @param dictType 字典类型编码（可选）
-     * @param current 当前页
-     * @param size 每页条数
+     * @param query 分页查询参数
      * @return 分页结果
      */
     @Override
     @Transactional(readOnly = true)
-    public PageResult<SysDictDataVO> pageDictData(String dictType, int current, int size) {
+    public PageResult<SysDictDataVO> pageDictData(SysDictDataPageQuery query) {
         LambdaQueryWrapper<SysDictDataEntity> wrapper = new LambdaQueryWrapper<SysDictDataEntity>()
-                .eq(dictType != null && !dictType.isBlank(), SysDictDataEntity::getDictType, dictType)
+                .eq(StringUtils.isNotBlank(query.getDictType()), SysDictDataEntity::getDictType, query.getDictType())
                 .orderByAsc(SysDictDataEntity::getSort);
-        Page<SysDictDataEntity> page = this.page(new Page<>(current, size), wrapper);
+        Page<SysDictDataEntity> page = this.page(new Page<>(query.getCurrent(), query.getSize()), wrapper);
         List<SysDictDataVO> records = BeanConvertUtil.convertList(page.getRecords(), SysDictDataVO.class);
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);
     }

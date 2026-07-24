@@ -1,5 +1,6 @@
 package com.yolen.ai.controller;
 
+import com.yolen.ai.dto.ChatRequestDTO;
 import com.yolen.ai.model.ChatMessage;
 import com.yolen.ai.service.IAiChatService;
 import com.yolen.ai.service.IChatSessionService;
@@ -69,16 +70,14 @@ public class AiChatController {
 
     /**
      * 发送消息（SSE 流式响应）
-     * @param sessionId 会话 ID
-     * @param message 用户消息内容
+     * @param request 聊天请求参数
      * @return SSE 事件流
      */
     @Operation(summary = "发送消息（SSE 流式）")
     @PostMapping(value = "/chat", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public SseEmitter chat(@RequestParam String sessionId, @RequestParam String message) {
-        String userId = RequestUtil.getCurrentUserId();
+    public SseEmitter chat(@RequestBody ChatRequestDTO request) {
         SseEmitter emitter = new SseEmitter(0L);
-        aiChatService.chat(sessionId, message, userId, emitter);
+        aiChatService.chat(request, emitter);
         return emitter;
     }
 

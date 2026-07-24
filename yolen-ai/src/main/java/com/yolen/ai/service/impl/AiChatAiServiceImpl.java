@@ -1,9 +1,11 @@
 package com.yolen.ai.service.impl;
 
 import com.yolen.ai.config.AiProperties;
+import com.yolen.ai.dto.ChatRequestDTO;
 import com.yolen.ai.model.ChatMessage;
 import com.yolen.ai.service.IAiChatService;
 import com.yolen.ai.service.IChatSessionService;
+import com.yolen.framework.util.RequestUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
@@ -41,13 +43,14 @@ public class AiChatAiServiceImpl implements IAiChatService {
 
     /**
      * 流式对话入口，完整编排会话管理、上下文截断、流式调用、增量保存、审计日志
-     * @param sessionId 对话会话 ID
-     * @param message   用户消息
-     * @param userId    当前用户 ID
-     * @param emitter   SSE 发射器（逐字推送）
+     * @param request 聊天请求参数（含会话ID和消息内容）
+     * @param emitter SSE 发射器（逐字推送）
      */
     @Override
-    public void chat(String sessionId, String message, String userId, SseEmitter emitter) {
+    public void chat(ChatRequestDTO request, SseEmitter emitter) {
+        String sessionId = request.getSessionId();
+        String message = request.getMessage();
+        String userId = RequestUtil.getCurrentUserId();
         long startTime = System.currentTimeMillis();
 
         try {

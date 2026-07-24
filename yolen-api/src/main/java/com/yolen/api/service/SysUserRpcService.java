@@ -1,10 +1,11 @@
 package com.yolen.api.service;
 
 import com.yolen.api.dto.SysUserAddRpcDTO;
-import com.yolen.api.dto.SysUserUpdateRpcDTO;
 import com.yolen.api.dto.SysUserAuthRpcDTO;
-import com.yolen.api.dto.SysUserRpcDTO;
 import com.yolen.api.dto.SysLoginLogRpcDTO;
+import com.yolen.api.dto.SysUserPageQuery;
+import com.yolen.api.dto.SysUserRpcDTO;
+import com.yolen.api.dto.SysUserUpdateRpcDTO;
 import com.yolen.api.vo.SysUserRpcVO;
 import com.yolen.common.response.PageResult;
 
@@ -19,7 +20,7 @@ public interface SysUserRpcService {
     SysUserRpcDTO getById(Long id);
 
     /** 分页查询用户 */
-    PageResult<SysUserRpcVO> pageUsers(int current, int size);
+    PageResult<SysUserRpcVO> pageUsers(SysUserPageQuery query);
 
     /** 新增用户（密码已加密由调用方处理，此处直接落库） */
     void addUser(SysUserAddRpcDTO dto);

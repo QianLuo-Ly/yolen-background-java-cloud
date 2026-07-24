@@ -7,6 +7,7 @@ import com.yolen.framework.exception.BadRequestException;
 import com.yolen.common.response.PageResult;
 import com.yolen.framework.util.BeanConvertUtil;
 import com.yolen.system.sys.dto.SysMenuAddDTO;
+import com.yolen.system.sys.dto.SysMenuPageQuery;
 import com.yolen.system.sys.dto.SysMenuUpdateDTO;
 import com.yolen.system.sys.entity.SysMenuEntity;
 import com.yolen.system.sys.entity.SysRoleMenuEntity;
@@ -67,14 +68,13 @@ public class SysMenuServiceImpl extends ServiceImpl<SysMenuMapper, SysMenuEntity
 
     /**
      * 分页查询菜单列表，按排序字段升序
-     * @param current 当前页
-     * @param size 每页条数
+     * @param query 分页查询参数
      * @return 分页结果
      */
     @Override
     @Transactional(readOnly = true)
-    public PageResult<SysMenuVO> pageMenus(int current, int size) {
-        Page<SysMenuEntity> page = this.page(new Page<>(current, size),
+    public PageResult<SysMenuVO> pageMenus(SysMenuPageQuery query) {
+        Page<SysMenuEntity> page = this.page(new Page<>(query.getCurrent(), query.getSize()),
                 new LambdaQueryWrapper<SysMenuEntity>().orderByAsc(SysMenuEntity::getSort));
         List<SysMenuVO> records = BeanConvertUtil.convertList(page.getRecords(), SysMenuVO.class);
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);

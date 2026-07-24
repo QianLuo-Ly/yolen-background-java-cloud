@@ -2,10 +2,17 @@
 
 ---
 
+## v1.6.2 `2026-07-24`
+
+### 🏗️ 架构治理
+- 🏗️ 创建 PageQuery 分页查询抽象基类，全量分页接口统一重构
+- 🧹 DTO/VO 命名规范落地，AI 模块 ChatRequest 规范治理
+
+---
+
 ## v1.6.1 `2026-07-22`
 
 ### 🔐 认证模块
-- 🔐 新增刷新令牌（Refresh Token）支持：JwtUtil 扩展 refreshToken 生成与验证，AuthController 新增刷新接口
 - 🔧 JwtProperties 新增 refreshToken 过期时间配置，网关过滤器同步适配
 - 🧹 缓存 Key 前缀配置优化，统一纳管
 

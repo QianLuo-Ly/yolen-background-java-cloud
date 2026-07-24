@@ -3,6 +3,7 @@ package com.yolen.system.sys.service;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.yolen.common.response.PageResult;
 import com.yolen.system.sys.dto.SysMenuAddDTO;
+import com.yolen.system.sys.dto.SysMenuPageQuery;
 import com.yolen.system.sys.dto.SysMenuUpdateDTO;
 import com.yolen.system.sys.entity.SysMenuEntity;
 import com.yolen.system.sys.vo.SysMenuExportVO;
@@ -23,7 +24,7 @@ public interface ISysMenuService extends IService<SysMenuEntity> {
     SysMenuVO getMenuById(Long id);
 
     /** 分页查询菜单 */
-    PageResult<SysMenuVO> pageMenus(int current, int size);
+    PageResult<SysMenuVO> pageMenus(SysMenuPageQuery query);
 
     /** 新增菜单 */
     void addMenu(SysMenuAddDTO dto);

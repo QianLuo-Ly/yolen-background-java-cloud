@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yolen.common.response.PageResult;
 import com.yolen.common.util.StringUtils;
 import com.yolen.framework.util.FileUploadUtil;
+import com.yolen.system.file.dto.SysFilePageQuery;
 import com.yolen.system.file.entity.SysFileEntity;
 import com.yolen.system.file.mapper.SysFileMapper;
 import com.yolen.system.file.service.IFileService;
@@ -52,19 +53,17 @@ public class FileServiceImpl extends ServiceImpl<SysFileMapper, SysFileEntity> i
 
     /**
      * 分页查询文件列表，支持按原始文件名模糊搜索
-     * @param page    当前页码
-     * @param size    每页大小
-     * @param keyword 搜索关键词（可选）
+     * @param query 分页查询参数
      * @return 分页结果
      */
     @Override
-    public PageResult<SysFileEntity> pageFiles(int page, int size, String keyword) {
+    public PageResult<SysFileEntity> pageFiles(SysFilePageQuery query) {
         LambdaQueryWrapper<SysFileEntity> wrapper = new LambdaQueryWrapper<>();
-        if (StringUtils.isNotBlank(keyword)) {
-            wrapper.like(SysFileEntity::getOriginalName, keyword);
+        if (StringUtils.isNotBlank(query.getKeyword())) {
+            wrapper.like(SysFileEntity::getOriginalName, query.getKeyword());
         }
         wrapper.orderByDesc(SysFileEntity::getCreateTime);
-        Page<SysFileEntity> pageResult = page(new Page<>(page, size), wrapper);
+        Page<SysFileEntity> pageResult = page(new Page<>(query.getCurrent(), query.getSize()), wrapper);
         return PageResult.of(pageResult.getTotal(), pageResult.getCurrent(), pageResult.getSize(), pageResult.getRecords());
     }
 

@@ -4,6 +4,7 @@ import com.yolen.common.response.PageResult;
 import com.yolen.common.response.Result;
 import com.yolen.common.util.ExcelUtils;
 import com.yolen.system.sys.dto.SysRoleAddDTO;
+import com.yolen.system.sys.dto.SysRolePageQuery;
 import com.yolen.system.sys.dto.SysRoleUpdateDTO;
 import com.yolen.system.sys.service.ISysRoleService;
 import com.yolen.system.sys.vo.SysRoleExportVO;
@@ -34,16 +35,14 @@ public class SysRoleController {
 
     /**
      * 分页查询角色
-     * @param current 当前页
-     * @param size 每页条数
+     * @param query 分页查询参数
      * @return 分页结果
      */
     @GetMapping("/page")
     @PreAuthorize("hasAuthority('sys:role:list')")
     @Operation(summary = "分页查询角色")
-    public Result<PageResult<SysRoleVO>> page(@RequestParam(defaultValue = "1") int current,
-                                              @RequestParam(defaultValue = "10") int size) {
-        return Result.ok(sysRoleService.pageRoles(current, size));
+    public Result<PageResult<SysRoleVO>> page(SysRolePageQuery query) {
+        return Result.ok(sysRoleService.pageRoles(query));
     }
 
     /**

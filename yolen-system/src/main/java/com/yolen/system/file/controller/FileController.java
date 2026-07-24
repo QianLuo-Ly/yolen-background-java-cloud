@@ -2,6 +2,7 @@ package com.yolen.system.file.controller;
 
 import com.yolen.common.response.PageResult;
 import com.yolen.common.response.Result;
+import com.yolen.system.file.dto.SysFilePageQuery;
 import com.yolen.system.file.entity.SysFileEntity;
 import com.yolen.system.file.service.IFileService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -40,17 +41,13 @@ public class FileController {
 
     /**
      * 分页查询文件列表，支持按原始文件名模糊搜索
-     * @param page    当前页码
-     * @param size    每页条数
-     * @param keyword 搜索关键词（可选）
+     * @param query 分页查询参数
      * @return 分页结果
      */
     @GetMapping("list")
     @Operation(summary = "文件列表")
-    public Result<PageResult<SysFileEntity>> list(@RequestParam(defaultValue = "1") int page,
-                                                  @RequestParam(defaultValue = "10") int size,
-                                                  @RequestParam(required = false) String keyword) {
-        return Result.ok(fileService.pageFiles(page, size, keyword));
+    public Result<PageResult<SysFileEntity>> list(SysFilePageQuery query) {
+        return Result.ok(fileService.pageFiles(query));
     }
 
     /**

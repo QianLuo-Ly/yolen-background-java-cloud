@@ -7,6 +7,7 @@ import com.yolen.framework.exception.BadRequestException;
 import com.yolen.common.response.PageResult;
 import com.yolen.framework.util.BeanConvertUtil;
 import com.yolen.system.sys.dto.SysDictAddDTO;
+import com.yolen.system.sys.dto.SysDictPageQuery;
 import com.yolen.system.sys.dto.SysDictUpdateDTO;
 import com.yolen.system.sys.entity.SysDictDataEntity;
 import com.yolen.system.sys.entity.SysDictEntity;
@@ -48,14 +49,13 @@ public class SysDictServiceImpl extends ServiceImpl<SysDictMapper, SysDictEntity
 
     /**
      * 分页查询字典类型列表
-     * @param current 当前页
-     * @param size 每页条数
+     * @param query 分页查询参数
      * @return 分页结果
      */
     @Override
     @Transactional(readOnly = true)
-    public PageResult<SysDictVO> pageDicts(int current, int size) {
-        Page<SysDictEntity> page = this.page(new Page<>(current, size),
+    public PageResult<SysDictVO> pageDicts(SysDictPageQuery query) {
+        Page<SysDictEntity> page = this.page(new Page<>(query.getCurrent(), query.getSize()),
                 new LambdaQueryWrapper<SysDictEntity>().orderByAsc(SysDictEntity::getId));
         List<SysDictVO> records = BeanConvertUtil.convertList(page.getRecords(), SysDictVO.class);
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);

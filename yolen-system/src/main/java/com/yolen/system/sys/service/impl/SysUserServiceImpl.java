@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yolen.api.dto.SysUserAddRpcDTO;
+import com.yolen.api.dto.SysUserPageQuery;
 import com.yolen.api.dto.SysUserUpdateRpcDTO;
 import com.yolen.api.vo.SysUserRpcVO;
 import com.yolen.common.enums.UserStatusEnum;
@@ -88,14 +89,13 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
 
     /**
      * 分页查询用户列表
-     * @param current 当前页
-     * @param size 每页条数
+     * @param query 分页查询参数
      * @return 分页结果
      */
     @Override
     @Transactional(readOnly = true)
-    public PageResult<SysUserRpcVO> pageUsers(int current, int size) {
-        Page<SysUserEntity> page = this.page(new Page<>(current, size), null);
+    public PageResult<SysUserRpcVO> pageUsers(SysUserPageQuery query) {
+        Page<SysUserEntity> page = this.page(new Page<>(query.getCurrent(), query.getSize()), null);
         List<SysUserRpcVO> records = BeanConvertUtil.convertList(page.getRecords(), SysUserRpcVO.class);
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);
     }

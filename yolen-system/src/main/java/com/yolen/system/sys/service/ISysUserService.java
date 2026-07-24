@@ -2,6 +2,7 @@ package com.yolen.system.sys.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.yolen.api.dto.SysUserAddRpcDTO;
+import com.yolen.api.dto.SysUserPageQuery;
 import com.yolen.api.dto.SysUserUpdateRpcDTO;
 import com.yolen.api.vo.SysUserRpcVO;
 import com.yolen.common.response.PageResult;
@@ -25,8 +26,8 @@ public interface ISysUserService extends IService<SysUserEntity> {
     /** 根据ID查询用户 */
     SysUserRpcVO getUserById(Long id);
 
-    /** 分页查询用户（Dubbo RPC 调用 auth） */
-    PageResult<SysUserRpcVO> pageUsers(int current, int size);
+    /** 分页查询用户 */
+    PageResult<SysUserRpcVO> pageUsers(SysUserPageQuery query);
 
     /** 新增用户（Dubbo RPC 调用 auth，密码自动加密） */
     void addUser(SysUserAddRpcDTO dto);
