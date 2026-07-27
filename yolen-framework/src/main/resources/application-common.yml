@@ -84,7 +84,8 @@ sql:
 # JWT 认证
 jwt:
   secret: ${JWT_SECRET:YoLen2024SecretKeyForJwtTokenGenerationMustBeLongEnough}
-  expire: 604800000
+  expire: 1800000
+  refresh-expire: 604800000
   algorithm: HmacSHA256
 
 # 缓存配置（权限TTL、防暴力破解参数）
