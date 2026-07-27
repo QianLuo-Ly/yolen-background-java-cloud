@@ -83,7 +83,7 @@ public class XssFilter implements GlobalFilter, Ordered {
             String key = clean(entry.getKey());
             List<String> values = entry.getValue();
             if (values != null && !values.isEmpty()) {
-                String raw = values.get(0);
+                String raw = values.getFirst();
                 String cleanedVal = clean(raw);
                 if (!raw.equals(cleanedVal)) {
                     dirty = true;

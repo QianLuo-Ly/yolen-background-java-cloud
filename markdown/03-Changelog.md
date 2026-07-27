@@ -7,6 +7,9 @@
 ### 🔐 认证模块
 - 🔐 JWT 双Token有效期分离：AccessToken 30分钟 + RefreshToken 7天，轮转机制真正生效
 
+### 🏗️ 架构升级
+- 🏗️ JDK 17 → JDK 21 升级，启用虚拟线程，应用 Pattern Matching 及 Sequenced Collections 新特性
+
 ---
 
 ## v1.6.2 `2026-07-24`

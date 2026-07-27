@@ -36,7 +36,7 @@ public class LoginLogAsyncService {
      * @param lng      经度（可为 null）
      * @param lat      纬度（可为 null）
      */
-    @Async("loginLogExecutor")
+    @Async
     public void recordLoginLog(Long userId, String username, String ip, String lng, String lat) {
         try {
             // 有经纬度则调用高德逆地理编码获取位置

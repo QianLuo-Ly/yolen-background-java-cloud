@@ -1,6 +1,6 @@
 # 🏗️ YoLen Cloud
 
-> ☕ Java 17 + 🍃 Spring Cloud Alibaba 分布式微服务后台骨架
+> ☕ Java 21 + 🍃 Spring Cloud Alibaba 分布式微服务后台骨架
 
 ## ⚙️ 技术栈
 

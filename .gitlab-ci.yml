@@ -46,7 +46,7 @@ cache:
 # ==========================================
 compile-and-test:
   stage: build-test
-  image: gradle:8.12-jdk17
+  image: gradle:8.12-jdk21
   script:
     - ./gradlew clean test -x integrationTest --no-daemon
   artifacts:

@@ -6,7 +6,7 @@
 # ==========================================
 
 # ========== 第一阶段：Gradle 构建 ==========
-FROM gradle:8.12-jdk17 AS builder
+FROM gradle:8.12-jdk21 AS builder
 
 WORKDIR /build
 
@@ -31,7 +31,7 @@ COPY yolen-gateway/src  yolen-gateway/src
 RUN ./gradlew :yolen-gateway:bootJar -x test --no-daemon
 
 # ========== 第二阶段：运行镜像 ==========
-FROM eclipse-temurin:17-jre-alpine
+FROM eclipse-temurin:21-jre-alpine
 
 LABEL maintainer="yolen-team"
 LABEL description="YoLen Cloud - Gateway 网关服务"

@@ -56,24 +56,22 @@ public class GatewayExceptionHandler implements ErrorWebExceptionHandler {
      * @return 对应的 HTTP 状态码
      */
     private HttpStatus resolveHttpStatus(Throwable ex) {
-        // ResponseStatusException 直接取状态码
-        if (ex instanceof ResponseStatusException rse) {
-            return HttpStatus.valueOf(rse.getStatusCode().value());
-        }
         // 优先走 cause 链判断
         Throwable cause = findRootCause(ex);
         if (cause instanceof TimeoutException || cause instanceof ConnectException) {
             return HttpStatus.GATEWAY_TIMEOUT;
         }
-        // 回退到异常类名匹配（兼容第三方异常）
-        String className = ex.getClass().getName();
-        if (className.contains("NotFoundException") || className.contains("NoHandlerFound")) {
+        if (ex instanceof ResponseStatusException rse) {
+            return HttpStatus.valueOf(rse.getStatusCode().value());
+        }
+        String cn = ex.getClass().getName();
+        if (cn.contains("NotFoundException") || cn.contains("NoHandlerFound")) {
             return HttpStatus.NOT_FOUND;
         }
-        if (className.contains("Unauthorized") || className.contains("AuthenticationException")) {
+        if (cn.contains("Unauthorized") || cn.contains("AuthenticationException")) {
             return HttpStatus.UNAUTHORIZED;
         }
-        if (className.contains("AccessDenied") || className.contains("Forbidden")) {
+        if (cn.contains("AccessDenied") || cn.contains("Forbidden")) {
             return HttpStatus.FORBIDDEN;
         }
         return HttpStatus.INTERNAL_SERVER_ERROR;
@@ -85,18 +83,18 @@ public class GatewayExceptionHandler implements ErrorWebExceptionHandler {
      * @return 用户友好的错误消息
      */
     private String extractMessage(Throwable ex) {
-        if (ex instanceof IllegalArgumentException || ex instanceof IllegalStateException) {
-            return ex.getMessage();
-        }
+        // 优先走 cause 链判断
         Throwable cause = findRootCause(ex);
         if (cause instanceof TimeoutException || cause instanceof ConnectException) {
             return "服务暂时不可用，请稍后重试";
         }
-        String className = ex.getClass().getName();
-        if (className.contains("NotFoundException")) {
-            return "请求的资源不存在";
-        }
-        return "系统繁忙，请稍后重试";
+        return switch (ex) {
+            case IllegalArgumentException e -> e.getMessage();
+            case IllegalStateException e -> e.getMessage();
+            default -> ex.getClass().getName().contains("NotFoundException")
+                    ? "请求的资源不存在"
+                    : "系统繁忙，请稍后重试";
+        };
     }
 
     /**

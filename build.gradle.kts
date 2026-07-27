@@ -25,10 +25,10 @@ allprojects {
 subprojects {
     pluginManager.apply("java-library")
 
-    // Java 17 + 源码包（发布到仓库时方便他人查看源码）
+    // Java 21 + 源码包（发布到仓库时方便他人查看源码）
     java {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
         withSourcesJar()
     }
 
