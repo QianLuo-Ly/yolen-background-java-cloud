@@ -22,8 +22,6 @@ dependencies {
     // Druid（GatewayApplication 排除 DruidDataSourceAutoConfigure 需要编译时引用）
     implementation("com.alibaba:druid-spring-boot-3-starter:${property("druidVersion")}")
 
-    // 内部模块（排除 Seata）
-    implementation(project(":yolen-framework")) {
-        exclude(group = "org.apache.seata", module = "seata-spring-boot-starter")
-    }
+    // 内部模块
+    implementation(project(":yolen-framework"))
 }

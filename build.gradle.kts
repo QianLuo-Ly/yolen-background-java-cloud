@@ -2,10 +2,9 @@
 // 🏗️ YoLen Cloud — Gradle 根构建脚本
 // ==========================================
 
-// 全局插件：java 为基础，java-library 启用 api/implementation 语义
+// 全局插件：java-library 启用 api/implementation 语义
 // spring-boot 只在子模块 apply，根模块不启用（apply false）
 plugins {
-    id("java")
     id("java-library")
     id("org.springframework.boot") version "3.5.16" apply false
 }

@@ -12,11 +12,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-web")
 
     // 数据层
-    implementation("com.baomidou:mybatis-plus-spring-boot3-starter:${property("mybatisPlusVersion")}")
     implementation("org.postgresql:postgresql:${property("postgresqlVersion")}")
-
-    // Excel（导出使用）
-    implementation("com.alibaba:easyexcel:${property("easyexcelVersion")}")
 
     // Nacos 服务治理
     implementation("com.alibaba.cloud:spring-cloud-starter-alibaba-nacos-discovery")
