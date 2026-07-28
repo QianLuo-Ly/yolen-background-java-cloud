@@ -21,9 +21,9 @@ import org.springframework.stereotype.Component;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * MyBatis 插件 — 操作审计：拦截增删改，自动记录审计日志
- *
- * @author YoLen
+ * @Author: YoLen
+ * @Date: 2026/07/01 10:00
+ * @Describe: MyBatis 插件 — 操作审计：拦截增删改，自动记录审计日志
  */
 @Slf4j
 @Component

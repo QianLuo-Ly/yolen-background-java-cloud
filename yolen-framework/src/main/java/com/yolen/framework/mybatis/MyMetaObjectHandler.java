@@ -10,9 +10,9 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDateTime;
 
 /**
- * MyBatis-Plus 自动填充处理器 — 创建/更新时间、操作人
- *
- * @author YoLen
+ * @Author: YoLen
+ * @Date: 2026/07/01 10:00
+ * @Describe: MyBatis-Plus 自动填充处理器 — 创建/更新时间、操作人
  */
 @Slf4j
 @Component

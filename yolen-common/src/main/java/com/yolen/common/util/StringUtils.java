@@ -366,7 +366,7 @@ public class StringUtils {
         }
         StringBuilder sb = new StringBuilder(length);
         int padCount = length - str.length();
-        sb.append(String.valueOf(padChar).repeat(padCount));
+        sb.repeat(String.valueOf(padChar), padCount);
         sb.append(str);
         return sb.toString();
     }
@@ -388,7 +388,7 @@ public class StringUtils {
         StringBuilder sb = new StringBuilder(length);
         sb.append(str);
         int padCount = length - str.length();
-        sb.append(String.valueOf(padChar).repeat(padCount));
+        sb.repeat(String.valueOf(padChar), padCount);
         return sb.toString();
     }
 

@@ -16,14 +16,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 🤖 手搓 Agent Demo — 不依赖 Spring AI / LangChain 等任何框架
- * <p>
- * 核心就一个 while 循环：
- * 调 LLM → 有 tool_calls？→ 执行工具 → 结果塞回去 → 继续调 LLM → …… → LLM 直接返回
- * <p>
- * 使用方式（PowerShell）：
- * $env:AI_API_KEY = "sk-你的key"
- * 然后运行 main 方法
+ * @Author: YoLen
+ * @Date: 2026/07/08 10:00
+ * @Describe: 手搓 Agent Demo — 不依赖 Spring AI / LangChain 等任何框架，核心就一个 while 循环：调 LLM → 有 tool_calls？→ 执行工具 → 结果塞回去 → 继续调 LLM → LLM 直接返回
  */
 @Slf4j
 public class HandCraftedAgent {

@@ -17,9 +17,9 @@ import org.springframework.stereotype.Component;
 import java.sql.Statement;
 
 /**
- * MyBatis 插件 — 慢SQL检测：超过阈值的SQL记录 warn 日志
- *
- * @author YoLen
+ * @Author: YoLen
+ * @Date: 2026/07/01 10:00
+ * @Describe: MyBatis 插件 — 慢SQL检测：超过阈值的SQL记录 warn 日志
  */
 @Slf4j
 @Component
