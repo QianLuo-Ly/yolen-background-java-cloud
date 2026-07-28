@@ -3,7 +3,7 @@ package com.yolen.gateway.handler;
 import com.yolen.common.response.Result;
 import com.yolen.common.util.JsonUtil;
 import lombok.extern.slf4j.Slf4j;
-import org.jetbrains.annotations.NotNull;
+import org.springframework.lang.NonNull;
 import org.springframework.boot.web.reactive.error.ErrorWebExceptionHandler;
 import org.springframework.core.annotation.Order;
 import org.springframework.core.io.buffer.DataBuffer;
@@ -34,9 +34,9 @@ public class GatewayExceptionHandler implements ErrorWebExceptionHandler {
      * @param ex 异常对象
      * @return Mono信号，表示响应已写入
      */
-    @NotNull
+    @NonNull
     @Override
-    public Mono<Void> handle(ServerWebExchange exchange, @NotNull Throwable ex) {
+    public Mono<Void> handle(ServerWebExchange exchange, @NonNull Throwable ex) {
         log.error("网关异常: path={}, error={}", exchange.getRequest().getURI().getPath(), ex.getMessage(), ex);
 
         HttpStatus status = resolveHttpStatus(ex);
