@@ -14,10 +14,6 @@ import java.util.Locale;
  * @Author: YoLen
  * @Date: 2026/07/22 10:00
  * @Describe: 国际化配置 — 基于 Accept-Language 请求头自动切换语言
- * <p>
- * 支持语言：zh_CN（中文，默认）、en_US（英文）
- * 消息文件按领域拆分：classpath:i18n/error（状态码）、classpath:i18n/exception（异常消息）
- * 新增业务模块可在自身 resources/i18n/ 下创建独立文件，并在下方 BASENAMES 中追加
  */
 @Configuration
 public class I18nConfig {
