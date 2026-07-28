@@ -1,7 +1,7 @@
 package com.yolen.framework.util;
 
 import com.yolen.common.util.JsonUtil;
-import com.yolen.common.util.StringUtils;
+import com.yolen.common.util.StringUtil;
 import com.yolen.framework.config.properties.AmapProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -88,6 +88,6 @@ public class AmapGeoUtil {
      * @return 处理后的字符串
      */
     private static String nullSafeStr(Object obj) {
-        return obj == null ? StringUtils.EMPTY : obj.toString().trim();
+        return obj == null ? StringUtil.EMPTY : obj.toString().trim();
     }
 }

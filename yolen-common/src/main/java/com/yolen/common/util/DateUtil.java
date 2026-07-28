@@ -16,7 +16,7 @@ import java.util.Date;
  */
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class DateUtils {
+public class DateUtil {
 
     /** 日期格式：yyyy-MM-dd */
     public static final String DATE_PATTERN = "yyyy-MM-dd";

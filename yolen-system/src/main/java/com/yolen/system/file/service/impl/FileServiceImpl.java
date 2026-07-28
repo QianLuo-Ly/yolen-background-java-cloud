@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yolen.common.response.PageResult;
-import com.yolen.common.util.StringUtils;
+import com.yolen.common.util.StringUtil;
 import com.yolen.framework.util.FileUploadUtil;
 import com.yolen.system.file.dto.SysFilePageQuery;
 import com.yolen.system.file.entity.SysFileEntity;
@@ -59,7 +59,7 @@ public class FileServiceImpl extends ServiceImpl<SysFileMapper, SysFileEntity> i
     @Override
     public PageResult<SysFileEntity> pageFiles(SysFilePageQuery query) {
         LambdaQueryWrapper<SysFileEntity> wrapper = new LambdaQueryWrapper<>();
-        if (StringUtils.isNotBlank(query.getKeyword())) {
+        if (StringUtil.isNotBlank(query.getKeyword())) {
             wrapper.like(SysFileEntity::getOriginalName, query.getKeyword());
         }
         wrapper.orderByDesc(SysFileEntity::getCreateTime);

@@ -2,7 +2,7 @@ package com.yolen.framework.handler;
 
 import com.yolen.common.enums.ResultCodeEnum;
 import com.yolen.common.response.Result;
-import com.yolen.common.util.StringUtils;
+import com.yolen.common.util.StringUtil;
 import com.yolen.framework.exception.BadRequestException;
 import com.yolen.framework.exception.BusinessException;
 import com.yolen.framework.exception.ForbiddenException;
@@ -69,7 +69,7 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Result<Void> handleMethodArgumentNotValid(MethodArgumentNotValidException e) {
         String msg = e.getBindingResult().getFieldErrors().stream()
-                .map(f -> f.getField() + StringUtils.COLON + f.getDefaultMessage())
+                .map(f -> f.getField() + StringUtil.COLON + f.getDefaultMessage())
                 .findFirst().orElse(I18nUtil.getMessage("global.paramValidation"));
         logBanner("参数校验失败", ResultCodeEnum.BAD_REQUEST.getCode(), msg, null);
         return Result.fail(ResultCodeEnum.BAD_REQUEST.getCode(), msg);
@@ -84,7 +84,7 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Result<Void> handleBindException(BindException e) {
         String msg = e.getBindingResult().getFieldErrors().stream()
-                .map(f -> f.getField() + StringUtils.COLON + f.getDefaultMessage())
+                .map(f -> f.getField() + StringUtil.COLON + f.getDefaultMessage())
                 .findFirst().orElse(I18nUtil.getMessage("global.paramValidation"));
         logBanner("参数校验失败", ResultCodeEnum.BAD_REQUEST.getCode(), msg, null);
         return Result.fail(ResultCodeEnum.BAD_REQUEST.getCode(), msg);

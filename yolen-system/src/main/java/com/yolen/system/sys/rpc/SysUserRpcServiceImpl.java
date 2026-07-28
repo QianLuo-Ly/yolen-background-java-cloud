@@ -13,7 +13,7 @@ import com.yolen.api.vo.SysUserRpcVO;
 import com.yolen.common.response.PageResult;
 import com.yolen.common.util.BCryptUtil;
 import com.yolen.framework.util.BeanConvertUtil;
-import com.yolen.common.util.StringUtils;
+import com.yolen.common.util.StringUtil;
 import com.yolen.system.sys.entity.SysUserEntity;
 import com.yolen.system.sys.mapper.SysUserMapper;
 import com.yolen.system.sys.entity.SysLoginLogEntity;
@@ -84,7 +84,7 @@ public class SysUserRpcServiceImpl implements SysUserRpcService {
     @Transactional(rollbackFor = Exception.class)
     public void updateUser(SysUserUpdateRpcDTO dto) {
         SysUserEntity entity = BeanConvertUtil.convert(dto, SysUserEntity.class);
-        if (StringUtils.isNotBlank(dto.getPassword())) {
+        if (StringUtil.isNotBlank(dto.getPassword())) {
             entity.setPassword(BCryptUtil.encode(dto.getPassword()));
         } else {
             entity.setPassword(null);

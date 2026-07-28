@@ -1,7 +1,7 @@
 package com.yolen.framework.mybatis;
 
 import com.yolen.framework.config.properties.SlowSqlProperties;
-import com.yolen.common.util.DateUtils;
+import com.yolen.common.util.DateUtil;
 import com.yolen.framework.util.RequestUtil;
 import com.yolen.framework.util.SensitiveMaskUtil;
 import lombok.RequiredArgsConstructor;
@@ -42,9 +42,9 @@ public class SlowSqlPlugin implements Interceptor {
      */
     @Override
     public Object intercept(Invocation invocation) throws Throwable {
-        long start = DateUtils.currentTimeMillis();
+        long start = DateUtil.currentTimeMillis();
         Object result = invocation.proceed();
-        long cost = DateUtils.elapsedMillis(start);
+        long cost = DateUtil.elapsedMillis(start);
 
         if (cost >= slowSqlProperties.getSlowThresholdMs()) {
             StatementHandler handler = (StatementHandler) invocation.getTarget();

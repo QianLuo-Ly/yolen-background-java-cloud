@@ -1,7 +1,7 @@
 package com.yolen.framework.util;
 
-import com.yolen.common.util.DateUtils;
-import com.yolen.common.util.StringUtils;
+import com.yolen.common.util.DateUtil;
+import com.yolen.common.util.StringUtil;
 import com.yolen.framework.config.properties.FileUploadProperties;
 import com.yolen.framework.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
@@ -162,7 +162,7 @@ public class FileUploadUtil {
         String extension = getFileExtension(file.getOriginalFilename());
         String fileName = generateFileName(extension);
 
-        String dateDir = LocalDate.now().format(DateTimeFormatter.ofPattern(DateUtils.FILE_DATE_PATTERN));
+        String dateDir = LocalDate.now().format(DateTimeFormatter.ofPattern(DateUtil.FILE_DATE_PATTERN));
         String destDir = targetDir + File.separator + dateDir;
 
         Path dirPath = Paths.get(destDir);
@@ -245,7 +245,7 @@ public class FileUploadUtil {
      */
     private String getFileExtension(String filename) {
         if (filename == null || !filename.contains(".")) {
-            return StringUtils.EMPTY;
+            return StringUtil.EMPTY;
         }
         return filename.substring(filename.lastIndexOf(".") + 1);
     }

@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
  * @Describe: 字符串工具类（补充 commons-lang3 未覆盖的常用操作）
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class StringUtils {
+public class StringUtil {
 
     // ==========================================
     // 常量定义
@@ -409,7 +409,7 @@ public class StringUtils {
         Objects.requireNonNull(delimiter, "分隔符不能为null");
         return Arrays.stream(str.split(delimiter))
                 .map(String::trim)
-                .filter(StringUtils::isNotEmpty)
+                .filter(StringUtil::isNotEmpty)
                 .collect(Collectors.toList());
     }
 
@@ -426,7 +426,7 @@ public class StringUtils {
         Objects.requireNonNull(delimiter, "分隔符不能为null");
         return Arrays.stream(str.split(delimiter))
                 .map(String::trim)
-                .filter(StringUtils::isNumeric)
+                .filter(StringUtil::isNumeric)
                 .map(Integer::parseInt)
                 .collect(Collectors.toList());
     }
@@ -444,7 +444,7 @@ public class StringUtils {
         Objects.requireNonNull(delimiter, "分隔符不能为null");
         return Arrays.stream(str.split(delimiter))
                 .map(String::trim)
-                .filter(StringUtils::isNumeric)
+                .filter(StringUtil::isNumeric)
                 .map(Long::parseLong)
                 .collect(Collectors.toList());
     }

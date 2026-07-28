@@ -4,7 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.yolen.common.enums.ResultCodeEnum;
-import com.yolen.common.util.DateUtils;
+import com.yolen.common.util.DateUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
@@ -99,7 +99,7 @@ public class SystemTools {
             return MAPPER.writeValueAsString(Map.of(
                     "serverName", "yolen-ai",
                     "currentTime", LocalDateTime.now()
-                            .format(DateTimeFormatter.ofPattern(DateUtils.DATETIME_PATTERN)),
+                            .format(DateTimeFormatter.ofPattern(DateUtil.DATETIME_PATTERN)),
                     "status", "running"
             ));
         } catch (JsonProcessingException e) {

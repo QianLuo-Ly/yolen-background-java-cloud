@@ -1,6 +1,6 @@
 package com.yolen.framework.util;
 
-import com.yolen.common.util.DateUtils;
+import com.yolen.common.util.DateUtil;
 import com.yolen.framework.config.properties.JwtProperties;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -73,8 +73,8 @@ public class JwtUtil {
      * @return JWT字符串
      */
     private String buildToken(String userId, String username, String type, long expireMs) {
-        Date now = DateUtils.nowUtilDate();
-        Date expiration = DateUtils.toDate(now.getTime() + expireMs);
+        Date now = DateUtil.nowUtilDate();
+        Date expiration = DateUtil.toDate(now.getTime() + expireMs);
 
         return Jwts.builder()
                 .subject(userId)

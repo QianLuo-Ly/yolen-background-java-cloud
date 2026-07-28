@@ -13,7 +13,7 @@ import java.security.SecureRandom;
  */
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class IdGeneratorUtils {
+public class IdGeneratorUtil {
 
     // ==================== 雪花算法 ====================
 
@@ -40,7 +40,7 @@ public class IdGeneratorUtils {
      * @return 结果
      */
     public static synchronized long generateSnowflakeId() {
-        long timestamp = DateUtils.currentTimeMillis();
+        long timestamp = DateUtil.currentTimeMillis();
         if (timestamp < lastTimestamp) {
             throw new RuntimeException("时钟回拨，拒绝生成ID");
         }
@@ -65,9 +65,9 @@ public class IdGeneratorUtils {
      * @return 大于 lastTimestamp 的当前时间戳
      */
     private static long waitNextMillis(long lastTimestamp) {
-        long timestamp = DateUtils.currentTimeMillis();
+        long timestamp = DateUtil.currentTimeMillis();
         while (timestamp <= lastTimestamp) {
-            timestamp = DateUtils.currentTimeMillis();
+            timestamp = DateUtil.currentTimeMillis();
         }
         return timestamp;
     }
@@ -80,7 +80,7 @@ public class IdGeneratorUtils {
         if (workerId < 0 || workerId > MAX_WORKER_ID) {
             throw new IllegalArgumentException("工作节点ID必须在0-" + MAX_WORKER_ID + "之间");
         }
-        IdGeneratorUtils.workerId = workerId;
+        IdGeneratorUtil.workerId = workerId;
     }
 
     /**
@@ -91,7 +91,7 @@ public class IdGeneratorUtils {
         if (dataCenterId < 0 || dataCenterId > MAX_DATA_CENTER_ID) {
             throw new IllegalArgumentException("数据中心ID必须在0-" + MAX_DATA_CENTER_ID + "之间");
         }
-        IdGeneratorUtils.dataCenterId = dataCenterId;
+        IdGeneratorUtil.dataCenterId = dataCenterId;
     }
 
     // ==================== UUID ====================
@@ -101,7 +101,7 @@ public class IdGeneratorUtils {
      * @return 结果
      */
     public static String generateUuid() {
-        return StringUtils.uuid();
+        return StringUtil.uuid();
     }
 
     /**
@@ -109,7 +109,7 @@ public class IdGeneratorUtils {
      * @return 结果
      */
     public static String generateShortUuid() {
-        return StringUtils.uuid().substring(0, 8);
+        return StringUtil.uuid().substring(0, 8);
     }
 
     // ==================== 业务号 ====================
@@ -119,7 +119,7 @@ public class IdGeneratorUtils {
      * @return 结果
      */
     public static String generateOrderNo() {
-        String dateStr = DateUtils.format(DateUtils.nowDateTime(), "yyyyMMddHHmmss");
+        String dateStr = DateUtil.format(DateUtil.nowDateTime(), "yyyyMMddHHmmss");
         int randomNum = SECURE_RANDOM.nextInt(900000) + 100000;
         return dateStr + randomNum;
     }
@@ -129,7 +129,7 @@ public class IdGeneratorUtils {
      * @return 结果
      */
     public static String generateTransactionNo() {
-        String dateStr = DateUtils.format(DateUtils.nowDateTime(), "yyyyMMddHHmmssSSS");
+        String dateStr = DateUtil.format(DateUtil.nowDateTime(), "yyyyMMddHHmmssSSS");
         int randomNum = SECURE_RANDOM.nextInt(90000000) + 10000000;
         return "T" + dateStr + randomNum;
     }

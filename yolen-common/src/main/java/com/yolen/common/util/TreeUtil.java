@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class TreeUtils {
+public class TreeUtil {
 
     /**
      * 构建树形结构

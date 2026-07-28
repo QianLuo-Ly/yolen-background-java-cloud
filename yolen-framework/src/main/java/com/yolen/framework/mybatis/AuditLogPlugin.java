@@ -1,9 +1,9 @@
 package com.yolen.framework.mybatis;
 
-import com.yolen.common.util.StringUtils;
+import com.yolen.common.util.StringUtil;
 import com.yolen.framework.entity.SysAuditLogEntity;
 import com.yolen.framework.mapper.SysAuditLogMapper;
-import com.yolen.common.util.DateUtils;
+import com.yolen.common.util.DateUtil;
 import com.yolen.framework.util.RequestUtil;
 import com.yolen.framework.util.SensitiveMaskUtil;
 import lombok.RequiredArgsConstructor;
@@ -73,12 +73,12 @@ public class AuditLogPlugin implements Interceptor {
             return invocation.proceed();
         }
 
-        long start = DateUtils.currentTimeMillis();
+        long start = DateUtil.currentTimeMillis();
         Object result;
         try {
             result = invocation.proceed();
         } finally {
-            long cost = DateUtils.elapsedMillis(start);
+            long cost = DateUtil.elapsedMillis(start);
             try {
                 AUDIT_GUARD.set(true);
                 saveAuditLog(ms, args, cost);
@@ -106,7 +106,7 @@ public class AuditLogPlugin implements Interceptor {
             log.setOperation(ms.getSqlCommandType().name());
             log.setTableName(getTableName(ms));
             log.setSqlText(ms.getBoundSql(args[1]).getSql().replaceAll("\\s+", " "));
-            log.setParams(args[1] != null ? SensitiveMaskUtil.mask(args[1].toString()) : StringUtils.EMPTY);
+            log.setParams(args[1] != null ? SensitiveMaskUtil.mask(args[1].toString()) : StringUtil.EMPTY);
             log.setCostMs(cost);
             log.setOperator(RequestUtil.getCurrentUsername() != null
                     ? RequestUtil.getCurrentUsername() : DEFAULT_OPERATOR);
@@ -124,7 +124,7 @@ public class AuditLogPlugin implements Interceptor {
      */
     private String getTableName(MappedStatement ms) {
         String id = ms.getId();
-        String className = id.substring(0, id.lastIndexOf(StringUtils.DOT));
+        String className = id.substring(0, id.lastIndexOf(StringUtil.DOT));
         return TABLE_NAME_CACHE.computeIfAbsent(className, cn -> {
             try {
                 return Class.forName(cn).getSimpleName();

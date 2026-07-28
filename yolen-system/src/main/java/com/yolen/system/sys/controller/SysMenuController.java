@@ -2,7 +2,7 @@ package com.yolen.system.sys.controller;
 
 import com.yolen.common.response.PageResult;
 import com.yolen.common.response.Result;
-import com.yolen.common.util.ExcelUtils;
+import com.yolen.common.util.ExcelUtil;
 import com.yolen.system.sys.dto.SysMenuAddDTO;
 import com.yolen.system.sys.dto.SysMenuPageQuery;
 import com.yolen.system.sys.dto.SysMenuUpdateDTO;
@@ -132,6 +132,6 @@ public class SysMenuController {
     @Operation(summary = "导出菜单列表")
     public void export(HttpServletResponse response) {
         List<SysMenuExportVO> list = sysMenuService.exportMenus();
-        ExcelUtils.export(response, list, SysMenuExportVO.class, "菜单列表");
+        ExcelUtil.export(response, list, SysMenuExportVO.class, "菜单列表");
     }
 }

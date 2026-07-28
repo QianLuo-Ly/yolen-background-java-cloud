@@ -13,7 +13,7 @@ import com.yolen.common.response.PageResult;
 import com.yolen.common.util.BCryptUtil;
 import com.yolen.framework.util.BeanConvertUtil;
 import com.yolen.framework.util.RequestUtil;
-import com.yolen.common.util.StringUtils;
+import com.yolen.common.util.StringUtil;
 import com.yolen.system.sys.dto.SysUserProfileDTO;
 import com.yolen.system.sys.dto.SysUserRegisterDTO;
 import com.yolen.system.sys.entity.SysMenuEntity;
@@ -125,7 +125,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
     @Transactional(rollbackFor = Exception.class)
     public void updateUser(SysUserUpdateRpcDTO dto) {
         SysUserEntity entity = BeanConvertUtil.convert(dto, SysUserEntity.class);
-        if (StringUtils.isNotBlank(dto.getPassword())) {
+        if (StringUtil.isNotBlank(dto.getPassword())) {
             entity.setPassword(BCryptUtil.encode(dto.getPassword()));
         } else {
             entity.setPassword(null);
@@ -161,7 +161,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
             throw new BadRequestException("用户不存在");
         }
         // 只更新允许修改的字段
-        if (StringUtils.isNotBlank(dto.getNickname())) {
+        if (StringUtil.isNotBlank(dto.getNickname())) {
             entity.setNickname(dto.getNickname());
         }
         if (dto.getPhone() != null) {
@@ -170,7 +170,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
         if (dto.getEmail() != null) {
             entity.setEmail(dto.getEmail());
         }
-        if (StringUtils.isNotBlank(dto.getPassword())) {
+        if (StringUtil.isNotBlank(dto.getPassword())) {
             entity.setPassword(BCryptUtil.encode(dto.getPassword()));
         }
         if (dto.getAvatar() != null) {
@@ -238,8 +238,8 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
         List<SysUserEntity> list = this.list();
         List<SysUserExportVO> vos = BeanConvertUtil.convertList(list, SysUserExportVO.class);
         vos.forEach(v -> {
-            v.setPhone(StringUtils.maskMobile(v.getPhone()));
-            v.setEmail(StringUtils.maskEmail(v.getEmail()));
+            v.setPhone(StringUtil.maskMobile(v.getPhone()));
+            v.setEmail(StringUtil.maskEmail(v.getEmail()));
         });
         return vos;
     }

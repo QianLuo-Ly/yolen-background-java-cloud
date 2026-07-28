@@ -6,7 +6,7 @@ import com.yolen.api.dto.SysUserUpdateRpcDTO;
 import com.yolen.api.vo.SysUserRpcVO;
 import com.yolen.common.response.PageResult;
 import com.yolen.common.response.Result;
-import com.yolen.common.util.ExcelUtils;
+import com.yolen.common.util.ExcelUtil;
 import com.yolen.system.sys.dto.SysUserProfileDTO;
 import com.yolen.system.sys.dto.SysUserRegisterDTO;
 import com.yolen.system.sys.service.ISysUserService;
@@ -164,6 +164,6 @@ public class SysUserController {
     @Operation(summary = "导出用户列表")
     public void export(HttpServletResponse response) {
         List<SysUserExportVO> list = sysUserService.exportUsers();
-        ExcelUtils.export(response, list, SysUserExportVO.class, "用户列表");
+        ExcelUtil.export(response, list, SysUserExportVO.class, "用户列表");
     }
 }

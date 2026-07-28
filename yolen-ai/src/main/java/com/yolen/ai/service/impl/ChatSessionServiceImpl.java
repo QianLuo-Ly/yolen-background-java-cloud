@@ -12,7 +12,7 @@ import com.yolen.ai.model.ChatMessage;
 import com.yolen.ai.service.IChatSessionService;
 import com.yolen.ai.vo.SessionVO;
 import com.yolen.common.util.JsonUtil;
-import com.yolen.common.util.StringUtils;
+import com.yolen.common.util.StringUtil;
 import com.yolen.framework.util.RedisUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -66,7 +66,7 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
     @Override
     @Transactional
     public String createSession(String userId) {
-        String sessionId = StringUtils.uuid();
+        String sessionId = StringUtil.uuid();
         LocalDateTime now = LocalDateTime.now();
 
         /* 持久化会话记录到 DB */
