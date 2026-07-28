@@ -2,13 +2,16 @@
 
 ---
 
-## v1.6.3 `2026-07-27`
+## v1.6.3 `2026-07-28`
 
 ### 🔐 认证模块
 - 🔐 JWT 双Token有效期分离：AccessToken 30分钟 + RefreshToken 7天，轮转机制真正生效
 
 ### 🏗️ 架构升级
 - 🏗️ JDK 17 → JDK 21 升级，启用虚拟线程，应用 Pattern Matching 及 Sequenced Collections 新特性
+
+### 🧹 代码治理
+- 🧹 移除与 commons-lang3/Hutool 重复的工具方法及依赖，累计净减 553 行代码
 
 ---
 

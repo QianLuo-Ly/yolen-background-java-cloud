@@ -106,7 +106,7 @@ public class AuditLogPlugin implements Interceptor {
             log.setOperation(ms.getSqlCommandType().name());
             log.setTableName(getTableName(ms));
             log.setSqlText(ms.getBoundSql(args[1]).getSql().replaceAll("\\s+", " "));
-            log.setParams(args[1] != null ? SensitiveMaskUtil.mask(args[1].toString()) : StringUtil.EMPTY);
+            log.setParams(args[1] != null ? SensitiveMaskUtil.mask(args[1].toString()) : "");
             log.setCostMs(cost);
             log.setOperator(RequestUtil.getCurrentUsername() != null
                     ? RequestUtil.getCurrentUsername() : DEFAULT_OPERATOR);

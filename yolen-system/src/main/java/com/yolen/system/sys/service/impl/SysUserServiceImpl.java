@@ -11,9 +11,10 @@ import com.yolen.common.enums.UserStatusEnum;
 import com.yolen.framework.exception.BadRequestException;
 import com.yolen.common.response.PageResult;
 import com.yolen.common.util.BCryptUtil;
+import com.yolen.common.util.StringUtil;
 import com.yolen.framework.util.BeanConvertUtil;
 import com.yolen.framework.util.RequestUtil;
-import com.yolen.common.util.StringUtil;
+import org.apache.commons.lang3.StringUtils;
 import com.yolen.system.sys.dto.SysUserProfileDTO;
 import com.yolen.system.sys.dto.SysUserRegisterDTO;
 import com.yolen.system.sys.entity.SysMenuEntity;
@@ -125,7 +126,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
     @Transactional(rollbackFor = Exception.class)
     public void updateUser(SysUserUpdateRpcDTO dto) {
         SysUserEntity entity = BeanConvertUtil.convert(dto, SysUserEntity.class);
-        if (StringUtil.isNotBlank(dto.getPassword())) {
+        if (StringUtils.isNotBlank(dto.getPassword())) {
             entity.setPassword(BCryptUtil.encode(dto.getPassword()));
         } else {
             entity.setPassword(null);
@@ -161,7 +162,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
             throw new BadRequestException("用户不存在");
         }
         // 只更新允许修改的字段
-        if (StringUtil.isNotBlank(dto.getNickname())) {
+        if (StringUtils.isNotBlank(dto.getNickname())) {
             entity.setNickname(dto.getNickname());
         }
         if (dto.getPhone() != null) {
@@ -170,7 +171,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
         if (dto.getEmail() != null) {
             entity.setEmail(dto.getEmail());
         }
-        if (StringUtil.isNotBlank(dto.getPassword())) {
+        if (StringUtils.isNotBlank(dto.getPassword())) {
             entity.setPassword(BCryptUtil.encode(dto.getPassword()));
         }
         if (dto.getAvatar() != null) {

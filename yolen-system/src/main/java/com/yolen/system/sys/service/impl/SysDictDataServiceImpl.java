@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yolen.common.response.PageResult;
-import com.yolen.common.util.StringUtil;
+import org.apache.commons.lang3.StringUtils;
 import com.yolen.framework.util.BeanConvertUtil;
 import com.yolen.system.sys.dto.SysDictDataAddDTO;
 import com.yolen.system.sys.dto.SysDictDataPageQuery;
@@ -53,7 +53,7 @@ public class SysDictDataServiceImpl extends ServiceImpl<SysDictDataMapper, SysDi
     @Transactional(readOnly = true)
     public PageResult<SysDictDataVO> pageDictData(SysDictDataPageQuery query) {
         LambdaQueryWrapper<SysDictDataEntity> wrapper = new LambdaQueryWrapper<SysDictDataEntity>()
-                .eq(StringUtil.isNotBlank(query.getDictType()), SysDictDataEntity::getDictType, query.getDictType())
+                .eq(StringUtils.isNotBlank(query.getDictType()), SysDictDataEntity::getDictType, query.getDictType())
                 .orderByAsc(SysDictDataEntity::getSort);
         Page<SysDictDataEntity> page = this.page(new Page<>(query.getCurrent(), query.getSize()), wrapper);
         List<SysDictDataVO> records = BeanConvertUtil.convertList(page.getRecords(), SysDictDataVO.class);

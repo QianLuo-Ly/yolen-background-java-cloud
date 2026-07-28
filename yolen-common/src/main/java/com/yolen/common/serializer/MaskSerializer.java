@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.ser.ContextualSerializer;
 import com.yolen.common.annotation.Mask;
 import com.yolen.common.enums.MaskTypeEnum;
 import com.yolen.common.util.StringUtil;
+import org.apache.commons.lang3.StringUtils;
 
 import java.io.IOException;
 
@@ -116,7 +117,7 @@ public class MaskSerializer extends JsonSerializer<String> implements Contextual
      * @return 脱敏后的地址
      */
     private String maskAddress(String address) {
-        if (StringUtil.isEmpty(address) || address.length() <= ADDRESS_MIN_LEN) {
+        if (StringUtils.isEmpty(address) || address.length() <= ADDRESS_MIN_LEN) {
             return address;
         }
         return address.substring(0, ADDRESS_PREFIX_LEN) + "****" + address.substring(address.length() - ADDRESS_SUFFIX_LEN);

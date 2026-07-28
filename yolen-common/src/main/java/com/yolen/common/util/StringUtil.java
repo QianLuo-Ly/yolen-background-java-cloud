@@ -2,6 +2,7 @@ package com.yolen.common.util;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
@@ -22,11 +23,8 @@ import java.util.stream.Collectors;
 public class StringUtil {
 
     // ==========================================
-    // 常量定义
+    // 常量定义（commons-lang3 StringUtils 未提供）
     // ==========================================
-
-    /** 空字符串常量 */
-    public static final String EMPTY = "";
 
     /** 下划线字符 */
     public static final char UNDERLINE = '_';
@@ -48,93 +46,6 @@ public class StringUtil {
      */
     private static final Pattern CHINESE_PATTERN = Pattern.compile("[\\u4e00-\\u9fa5]");
 
-    /**
-     * 纯数字正则表达式
-     */
-    private static final Pattern DIGIT_PATTERN = Pattern.compile("^\\d+$");
-
-    /**
-     * 纯字母正则表达式（大小写）
-     */
-    private static final Pattern ALPHA_PATTERN = Pattern.compile("^[a-zA-Z]+$");
-
-    /**
-     * 字母+数字正则表达式
-     */
-    private static final Pattern ALPHANUMERIC_PATTERN = Pattern.compile("^[a-zA-Z0-9]+$");
-
-    // ==========================================
-    // 空值判断
-    // ==========================================
-
-    /**
-     * 判断字符串是否为空（null 或 长度为0）
-     * @param str str
-     * @return 结果
-     */
-    public static boolean isEmpty(CharSequence str) {
-        return str == null || str.isEmpty();
-    }
-
-    /**
-     * 判断字符串是否不为空
-     * @param str str
-     * @return 结果
-     */
-    public static boolean isNotEmpty(CharSequence str) {
-        return !isEmpty(str);
-    }
-
-    /**
-     * 判断字符串是否为空白（null、空串、或全为空白字符）
-     * @param str str
-     * @return 结果
-     */
-    public static boolean isBlank(CharSequence str) {
-        if (str == null || str.isEmpty()) {
-            return true;
-        }
-        for (int i = 0; i < str.length(); i++) {
-            if (!Character.isWhitespace(str.charAt(i))) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /**
-     * 判断字符串是否不为空白
-     * @param str str
-     * @return 结果
-     */
-    public static boolean isNotBlank(CharSequence str) {
-        return !isBlank(str);
-    }
-
-    // ==========================================
-    // 默认值处理
-    // ==========================================
-
-    /**
-     * 如果字符串为空，返回默认值
-     * @param str str
-     * @param defaultValue defaultValue
-     * @return 结果
-     */
-    public static String defaultIfEmpty(String str, String defaultValue) {
-        return isEmpty(str) ? defaultValue : str;
-    }
-
-    /**
-     * 如果字符串为空白，返回默认值
-     * @param str str
-     * @param defaultValue defaultValue
-     * @return 结果
-     */
-    public static String defaultIfBlank(String str, String defaultValue) {
-        return isBlank(str) ? defaultValue : str;
-    }
-
     // ==========================================
     // 命名转换（驼峰 ↔ 下划线 ↔ 中划线）
     // ==========================================
@@ -145,8 +56,8 @@ public class StringUtil {
      * @return 下划线命名字符串
      */
     public static String toUnderlineCase(CharSequence camelCase) {
-        if (isBlank(camelCase)) {
-            return EMPTY;
+        if (StringUtils.isBlank(camelCase)) {
+            return "";
         }
         StringBuilder result = new StringBuilder(camelCase.length() * 2);
         boolean prependUnderline = false;
@@ -182,8 +93,8 @@ public class StringUtil {
      * @return 小驼峰命名字符串
      */
     public static String toCamelCase(CharSequence str, char delimiter) {
-        if (isBlank(str)) {
-            return EMPTY;
+        if (StringUtils.isBlank(str)) {
+            return "";
         }
         StringBuilder result = new StringBuilder(str.length());
         boolean upperCaseNext = false;
@@ -210,8 +121,8 @@ public class StringUtil {
      */
     public static String toPascalCase(CharSequence underlineCase) {
         String camelCase = toCamelCase(underlineCase);
-        if (isEmpty(camelCase)) {
-            return EMPTY;
+        if (StringUtils.isEmpty(camelCase)) {
+            return "";
         }
         return Character.toUpperCase(camelCase.charAt(0)) + camelCase.substring(1);
     }
@@ -227,42 +138,6 @@ public class StringUtil {
     }
 
     // ==========================================
-    // 首字母大小写
-    // ==========================================
-
-    /**
-     * 首字母大写
-     * @param str str
-     * @return 结果
-     */
-    public static String capitalize(String str) {
-        if (isEmpty(str)) {
-            return str;
-        }
-        char firstChar = str.charAt(0);
-        if (Character.isTitleCase(firstChar)) {
-            return str;
-        }
-        return Character.toTitleCase(firstChar) + str.substring(1);
-    }
-
-    /**
-     * 首字母小写
-     * @param str str
-     * @return 结果
-     */
-    public static String uncapitalize(String str) {
-        if (isEmpty(str)) {
-            return str;
-        }
-        char firstChar = str.charAt(0);
-        if (Character.isLowerCase(firstChar)) {
-            return str;
-        }
-        return Character.toLowerCase(firstChar) + str.substring(1);
-    }
-
-    // ==========================================
     // 字符串内容判断
     // ==========================================
 
@@ -272,124 +147,10 @@ public class StringUtil {
      * @return 结果
      */
     public static boolean containsChinese(CharSequence str) {
-        if (isEmpty(str)) {
+        if (StringUtils.isEmpty(str)) {
             return false;
         }
         return CHINESE_PATTERN.matcher(str).find();
-    }
-
-    /**
-     * 判断字符串是否为纯数字
-     * @param str str
-     * @return 结果
-     */
-    public static boolean isNumeric(CharSequence str) {
-        if (isEmpty(str)) {
-            return false;
-        }
-        return DIGIT_PATTERN.matcher(str).matches();
-    }
-
-    /**
-     * 判断字符串是否为纯字母
-     * @param str str
-     * @return 结果
-     */
-    public static boolean isAlpha(CharSequence str) {
-        if (isEmpty(str)) {
-            return false;
-        }
-        return ALPHA_PATTERN.matcher(str).matches();
-    }
-
-    /**
-     * 判断字符串是否为字母+数字组合
-     * @param str str
-     * @return 结果
-     */
-    public static boolean isAlphanumeric(CharSequence str) {
-        if (isEmpty(str)) {
-            return false;
-        }
-        return ALPHANUMERIC_PATTERN.matcher(str).matches();
-    }
-
-    // ==========================================
-    // 字符串截取与填充
-    // ==========================================
-
-    /**
-     * 截断字符串，超出部分用省略号替代
-     * @param str      字符串
-     * @param maxLength 最大长度（包含省略号）
-     * @return 截断后的字符串
-     */
-    public static String truncate(String str, int maxLength) {
-        return truncate(str, maxLength, "...");
-    }
-
-    /**
-     * 截断字符串，超出部分用指定后缀替代
-     * @param str       字符串
-     * @param maxLength  最大长度（包含后缀）
-     * @param suffix     超出时的后缀
-     * @return 截断后的字符串
-     */
-    public static String truncate(String str, int maxLength, String suffix) {
-        if (str == null || maxLength <= 0) {
-            return EMPTY;
-        }
-        if (str.length() <= maxLength) {
-            return str;
-        }
-        String suffixStr = defaultIfEmpty(suffix, EMPTY);
-        int prefixLength = maxLength - suffixStr.length();
-        if (prefixLength <= 0) {
-            return suffixStr.substring(0, Math.min(suffixStr.length(), maxLength));
-        }
-        return str.substring(0, prefixLength) + suffixStr;
-    }
-
-    /**
-     * 左填充字符串到指定长度
-     * @param str str
-     * @param length length
-     * @param padChar padChar
-     * @return 结果
-     */
-    public static String padLeft(String str, int length, char padChar) {
-        if (str == null) {
-            str = EMPTY;
-        }
-        if (str.length() >= length) {
-            return str;
-        }
-        StringBuilder sb = new StringBuilder(length);
-        int padCount = length - str.length();
-        sb.repeat(String.valueOf(padChar), padCount);
-        sb.append(str);
-        return sb.toString();
-    }
-
-    /**
-     * 右填充字符串到指定长度
-     * @param str str
-     * @param length length
-     * @param padChar padChar
-     * @return 结果
-     */
-    public static String padRight(String str, int length, char padChar) {
-        if (str == null) {
-            str = EMPTY;
-        }
-        if (str.length() >= length) {
-            return str;
-        }
-        StringBuilder sb = new StringBuilder(length);
-        sb.append(str);
-        int padCount = length - str.length();
-        sb.repeat(String.valueOf(padChar), padCount);
-        return sb.toString();
     }
 
     // ==========================================
@@ -403,13 +164,13 @@ public class StringUtil {
      * @return 结果
      */
     public static List<String> splitToList(String str, String delimiter) {
-        if (isEmpty(str)) {
+        if (StringUtils.isEmpty(str)) {
             return Collections.emptyList();
         }
         Objects.requireNonNull(delimiter, "分隔符不能为null");
         return Arrays.stream(str.split(delimiter))
                 .map(String::trim)
-                .filter(StringUtil::isNotEmpty)
+                .filter(StringUtils::isNotEmpty)
                 .collect(Collectors.toList());
     }
 
@@ -420,13 +181,13 @@ public class StringUtil {
      * @return 结果
      */
     public static List<Integer> splitToIntList(String str, String delimiter) {
-        if (isEmpty(str)) {
+        if (StringUtils.isEmpty(str)) {
             return Collections.emptyList();
         }
         Objects.requireNonNull(delimiter, "分隔符不能为null");
         return Arrays.stream(str.split(delimiter))
                 .map(String::trim)
-                .filter(StringUtil::isNumeric)
+                .filter(StringUtils::isNumeric)
                 .map(Integer::parseInt)
                 .collect(Collectors.toList());
     }
@@ -438,31 +199,15 @@ public class StringUtil {
      * @return 结果
      */
     public static List<Long> splitToLongList(String str, String delimiter) {
-        if (isEmpty(str)) {
+        if (StringUtils.isEmpty(str)) {
             return Collections.emptyList();
         }
         Objects.requireNonNull(delimiter, "分隔符不能为null");
         return Arrays.stream(str.split(delimiter))
                 .map(String::trim)
-                .filter(StringUtil::isNumeric)
+                .filter(StringUtils::isNumeric)
                 .map(Long::parseLong)
                 .collect(Collectors.toList());
-    }
-
-    /**
-     * 合并集合为字符串
-     * @param list list
-     * @param delimiter delimiter
-     * @return 结果
-     */
-    public static String join(List<?> list, String delimiter) {
-        if (list == null || list.isEmpty()) {
-            return EMPTY;
-        }
-        return list.stream()
-                .filter(Objects::nonNull)
-                .map(Object::toString)
-                .collect(Collectors.joining(defaultIfEmpty(delimiter, EMPTY)));
     }
 
     // ==========================================
@@ -475,7 +220,7 @@ public class StringUtil {
      * @return 脱敏后的手机号
      */
     public static String maskMobile(String mobile) {
-        if (isEmpty(mobile) || mobile.length() < 7) {
+        if (StringUtils.isEmpty(mobile) || mobile.length() < 7) {
             return mobile;
         }
         return mobile.substring(0, 3) + "****" + mobile.substring(mobile.length() - 4);
@@ -487,7 +232,7 @@ public class StringUtil {
      * @return 脱敏后的邮箱
      */
     public static String maskEmail(String email) {
-        if (isEmpty(email) || !email.contains("@")) {
+        if (StringUtils.isEmpty(email) || !email.contains("@")) {
             return email;
         }
         int atIndex = email.indexOf('@');
@@ -503,7 +248,7 @@ public class StringUtil {
      * @return 脱敏后的身份证号
      */
     public static String maskIdCard(String idCard) {
-        if (isEmpty(idCard) || idCard.length() < 8) {
+        if (StringUtils.isEmpty(idCard) || idCard.length() < 8) {
             return idCard;
         }
         return idCard.substring(0, 4) + "********" + idCard.substring(idCard.length() - 4);
@@ -515,7 +260,7 @@ public class StringUtil {
      * @return 脱敏后的姓名
      */
     public static String maskName(String name) {
-        if (isEmpty(name) || name.length() == 1) {
+        if (StringUtils.isEmpty(name) || name.length() == 1) {
             return name;
         }
         int surnameLength = (name.length() >= 3 && isCompoundSurname(name.substring(0, 2))) ? 2 : 1;
@@ -540,7 +285,7 @@ public class StringUtil {
      * @return 结果
      */
     public static String mask(String str, int prefixLen, int suffixLen) {
-        if (isEmpty(str) || str.length() <= prefixLen + suffixLen) {
+        if (StringUtils.isEmpty(str) || str.length() <= prefixLen + suffixLen) {
             return str;
         }
         return str.substring(0, prefixLen) + "****" + str.substring(str.length() - suffixLen);
@@ -592,8 +337,8 @@ public class StringUtil {
      * @return 结果
      */
     public static String randomString(int length, String charSet) {
-        if (length <= 0 || isEmpty(charSet)) {
-            return EMPTY;
+        if (length <= 0 || StringUtils.isEmpty(charSet)) {
+            return "";
         }
         SecureRandom random = new SecureRandom();
         StringBuilder sb = new StringBuilder(length);
@@ -614,7 +359,7 @@ public class StringUtil {
      * @return 字节长度
      */
     public static int byteLength(String str) {
-        if (isEmpty(str)) {
+        if (StringUtils.isEmpty(str)) {
             return 0;
         }
         return str.getBytes(StandardCharsets.UTF_8).length;
@@ -625,26 +370,13 @@ public class StringUtil {
     // ==========================================
 
     /**
-     * 重复字符串
-     * @param str str
-     * @param repeat repeat
-     * @return 结果
-     */
-    public static String repeat(String str, int repeat) {
-        if (isEmpty(str) || repeat <= 0) {
-            return EMPTY;
-        }
-        return str.repeat(repeat);
-    }
-
-    /**
      * 格式化字符串模板（使用 {} 占位符），示例：format("Hello {}, today is {}", "World", "Monday")
      * @param template 模板字符串（使用 {} 作为占位符）
      * @param args     占位符对应的参数
      * @return 格式化后的字符串
      */
     public static String format(String template, Object... args) {
-        if (isEmpty(template) || args == null || args.length == 0) {
+        if (StringUtils.isEmpty(template) || args == null || args.length == 0) {
             return template;
         }
         StringBuilder sb = new StringBuilder(template.length() + 50);
@@ -721,59 +453,6 @@ public class StringUtil {
             }
         }
         return textIdx == text.length();
-    }
-
-    // ==========================================
-    // 其他常用
-    // ==========================================
-
-    /**
-     * 去除字符串中的所有空白字符（包括空格、制表符、换行等）
-     * @param str str
-     * @return 结果
-     */
-    public static String removeAllWhitespace(String str) {
-        if (isEmpty(str)) {
-            return str;
-        }
-        StringBuilder sb = new StringBuilder(str.length());
-        for (int i = 0; i < str.length(); i++) {
-            if (!Character.isWhitespace(str.charAt(i))) {
-                sb.append(str.charAt(i));
-            }
-        }
-        return sb.toString();
-    }
-
-    /**
-     * 计算子字符串出现次数
-     * @param str str
-     * @param sub sub
-     * @return 结果
-     */
-    public static int countOccurrences(String str, String sub) {
-        if (isEmpty(str) || isEmpty(sub)) {
-            return 0;
-        }
-        int count = 0;
-        int index = 0;
-        while ((index = str.indexOf(sub, index)) != -1) {
-            count++;
-            index += sub.length();
-        }
-        return count;
-    }
-
-    /**
-     * 反转字符串
-     * @param str str
-     * @return 结果
-     */
-    public static String reverse(String str) {
-        if (isEmpty(str)) {
-            return str;
-        }
-        return new StringBuilder(str).reverse().toString();
     }
 
     // ==========================================
