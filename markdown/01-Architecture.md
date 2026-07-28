@@ -44,11 +44,11 @@ graph TB
 
 ## 📦 模块职责
 
-### 模块总览（190 个 Java 类）
+### 模块总览（189 个 Java 类）
 
 | 模块 | 端口 | 文件数 | 职责 |
 |------|------|--------|------|
-| **yolen-common** | — | 17 | 纯工具包（零框架依赖）：8 个工具类 + 2 个公共枚举 + 统一响应体（Result / PageResult）+ PageQuery 分页基类 + ExcelUtils 等 |
+| **yolen-common** | — | 16 | 纯工具包（零框架依赖）：8 个工具类 + 2 个公共枚举 + 统一响应体（Result / PageResult）+ PageQuery 分页基类 + ExcelUtils 等 |
 | **yolen-framework** | — | 35 | 框架基础设施：9 个配置类（含 JWT / Druid / MyBatis / Sentinel / Amap 等）+ 4 种业务异常 + 全局异常处理 + 权限注解/AOP + 3 个 MyBatis 拦截器 + 审计日志 + 启动 Banner + 文件上传 + 静态资源映射 + 数据脱敏 + JWT 过滤器 + Flyway 迁移脚本 |
 | **yolen-middleware** | — | 5 | 中间件集成模块：Elasticsearch / RocketMQ / Redisson 的配置与工具封装 |
 | **yolen-api** | — | 9 | Dubbo RPC 接口定义（`UserRpcService`、`SysRoleRpcService`、`SysUserRpcService`）+ DTO + VO + SysUserPageQuery |
@@ -62,6 +62,8 @@ graph TB
 | 类别 | 技术 | 版本 | 用途 |
 |------|------|------|------|
 | 基础框架 | Spring Boot | 3.5.16 | 应用框架 |
+| 基础框架 | JDK | 21 | 运行时 + 虚拟线程 |
+| 构建工具 | Gradle | 9.6.1 | 构建打包 |
 | 微服务治理 | Spring Cloud + Alibaba | 2025.0.3 / 2025.0.0.0 | 服务注册/配置/网关 |
 | 注册 & 配置 | Nacos | — | 服务发现 + 配置中心 |
 | RPC 通信 | Apache Dubbo | 3.3.6 | 跨服务远程调用 |
@@ -71,15 +73,14 @@ graph TB
 | 连接池 | Druid | 1.2.28 | 连接池 + SQL 监控 + 防火墙 |
 | 认证 | JWT (jjwt) | 0.13.0 | 无状态令牌 |
 | 接口文档 | SpringDoc | 2.8.17 | OpenAPI 文档 |
-| HTTP 客户端 | OkHttp | 4.12.0 | HTTP 调用 |
+| 工具库 | Hutool | 5.8.44 | 文件/加密/JSON/HTTP 客户端等 |
+| 工具库 | commons-lang3 | 3.18.0 | 增强字符串/反射/类操作 |
+| 服务容错 | Sentinel | — | 流量控制、熔断降级 |
 | 消息队列 | RocketMQ | 2.3.6 | 分布式消息 |
 | 搜索引擎 | Elasticsearch | 9.4.3 | 全文搜索 + 日志分析 |
-| 服务容错 | Sentinel | — | 流量控制、熔断降级 |
 | 指标采集 | Prometheus + Micrometer | — | JVM / CPU / 内存 / GC / HTTP 指标 |
 | 链路追踪 | Micrometer Tracing + Zipkin | — | 分布式链路追踪，traceId 自动注入日志 |
 | 可视化监控 | Grafana | — | Prometheus 数据源可视化面板 |
-| 工具库 | Hutool | 5.8.44 | JSON/文件/加密/二维码等 |
-| 工具库 | commons-lang3 | 3.18.0 | 增强字符串/反射/类操作 |
 
 ## 🔗 调用链路
 
