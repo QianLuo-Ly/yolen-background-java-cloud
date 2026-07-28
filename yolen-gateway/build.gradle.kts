@@ -19,8 +19,8 @@ dependencies {
     // 负载均衡
     implementation("org.springframework.cloud:spring-cloud-starter-loadbalancer")
 
-    // Druid（GatewayApplication 排除 DruidDataSourceAutoConfigure 需要编译时引用）
-    implementation("com.alibaba:druid-spring-boot-3-starter:${property("druidVersion")}")
+    // Druid（GatewayApplication 通过 excludeName 排除，仅编译期需要）
+    compileOnly("com.alibaba:druid-spring-boot-3-starter:${property("druidVersion")}")
 
     // 内部模块
     implementation(project(":yolen-framework"))

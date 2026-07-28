@@ -13,7 +13,6 @@ import org.springframework.boot.actuate.autoconfigure.security.reactive.Reactive
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 import org.springframework.context.annotation.Import;
 import com.baomidou.mybatisplus.autoconfigure.MybatisPlusAutoConfiguration;
-import com.alibaba.druid.spring.boot3.autoconfigure.DruidDataSourceAutoConfigure;
 
 /**
  * @Author: YoLen
@@ -24,12 +23,13 @@ import com.alibaba.druid.spring.boot3.autoconfigure.DruidDataSourceAutoConfigure
 @SpringBootApplication(scanBasePackages = "com.yolen.gateway", exclude = {
         DataSourceAutoConfiguration.class,
         MybatisPlusAutoConfiguration.class,
-        DruidDataSourceAutoConfigure.class,
         RedisAutoConfiguration.class,
         SecurityAutoConfiguration.class,
         ReactiveSecurityAutoConfiguration.class,
         ReactiveUserDetailsServiceAutoConfiguration.class,
         ReactiveManagementWebSecurityAutoConfiguration.class
+}, excludeName = {
+        "com.alibaba.druid.spring.boot3.autoconfigure.DruidDataSourceAutoConfigure"
 })
 @Import({JwtUtil.class, JwtProperties.class})
 public class GatewayApplication {
