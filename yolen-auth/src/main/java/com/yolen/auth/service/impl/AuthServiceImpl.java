@@ -5,6 +5,7 @@ import com.yolen.api.service.SysRoleRpcService;
 import com.yolen.api.service.SysUserRpcService;
 import com.yolen.auth.dto.AuthLoginDTO;
 import com.yolen.auth.service.IAuthService;
+import com.yolen.auth.async.LoginLogAsyncService;
 import com.yolen.framework.config.properties.CacheProperties;
 import com.yolen.framework.config.properties.JwtProperties;
 import com.yolen.common.enums.UserStatusEnum;

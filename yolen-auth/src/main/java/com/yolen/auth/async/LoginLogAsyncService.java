@@ -1,4 +1,4 @@
-package com.yolen.auth.service.impl;
+package com.yolen.auth.async;
 
 import com.yolen.api.dto.SysLoginLogRpcDTO;
 import com.yolen.api.service.SysUserRpcService;
