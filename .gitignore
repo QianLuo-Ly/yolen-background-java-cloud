@@ -52,6 +52,9 @@ nacos-config/*.zip
 # Qoder skills（个人技能配置，不提交到公共仓库）
 .qoder/
 
+# Qodana 代码质量分析配置（后续按需再启用）
+qodana.yaml
+
 # virtual machine crash logs
 hs_err_pid*
 

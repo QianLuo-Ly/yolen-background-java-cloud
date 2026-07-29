@@ -14,6 +14,9 @@ allprojects {
     group = "com.yolen"
 
     repositories {
+        // 阿里云镜像（优先使用，加速国内下载）
+        maven { url = uri("https://maven.aliyun.com/repository/public") }
+        maven { url = uri("https://maven.aliyun.com/repository/spring") }
         mavenCentral()
         // Spring 里程碑/快照仓库：Spring AI 等尚未正式发布的版本
         maven { url = uri("https://repo.spring.io/milestone") }

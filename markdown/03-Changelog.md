@@ -2,6 +2,16 @@
 
 ---
 
+## v1.6.4 `2026-07-29`
+
+### 🔒 安全漏洞修复
+- 🔒 批量修复 7 个 CVE 安全漏洞：commons-lang/l3、commons-compress、commons-beanutils、grpc、protobuf、lz4-java 升级至修复版本
+
+### 🧹 代码治理
+- 🧹 11 个工具类统一命名规范：XxxUtil → XxxUtils
+
+---
+
 ## v1.6.3 `2026-07-28`
 
 ### 🔐 认证模块
