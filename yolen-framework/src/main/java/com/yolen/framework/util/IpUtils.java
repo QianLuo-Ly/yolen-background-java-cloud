@@ -17,7 +17,7 @@ import java.net.UnknownHostException;
  */
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public final class IpUtil {
+public final class IpUtils {
 
     private static final String UNKNOWN = "unknown";
     private static final String LOCALHOST_V4 = "127.0.0.1";

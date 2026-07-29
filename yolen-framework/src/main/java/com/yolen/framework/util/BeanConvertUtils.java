@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class BeanConvertUtil {
+public class BeanConvertUtils {
 
     /**
      * 单个对象转换，通过反射创建目标对象实例，使用 Spring BeanUtils 拷贝同名属性

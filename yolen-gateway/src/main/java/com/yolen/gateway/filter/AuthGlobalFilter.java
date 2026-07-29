@@ -2,9 +2,9 @@ package com.yolen.gateway.filter;
 
 import com.yolen.common.response.Result;
 import com.yolen.common.enums.ResultCodeEnum;
-import com.yolen.common.util.JsonUtil;
-import com.yolen.framework.util.JwtUtil;
-import com.yolen.framework.util.RequestUtil;
+import com.yolen.common.util.JsonUtils;
+import com.yolen.framework.util.JwtUtils;
+import com.yolen.framework.util.RequestUtils;
 import com.yolen.gateway.config.GatewayProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -35,7 +35,7 @@ import java.nio.charset.StandardCharsets;
 public class AuthGlobalFilter implements GlobalFilter, Ordered {
 
     /** JWT 工具类 */
-    private final JwtUtil jwtUtil;
+    private final JwtUtils jwtUtils;
 
     /** 网关配置 */
     private final GatewayProperties gatewayProperties;
@@ -69,21 +69,21 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
         }
 
         String authHeader = request.getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
-        if (authHeader == null || !authHeader.startsWith(RequestUtil.BEARER_PREFIX)) {
+        if (authHeader == null || !authHeader.startsWith(RequestUtils.BEARER_PREFIX)) {
             return unauthorized(exchange, "未携带Token");
         }
 
-        String token = authHeader.substring(RequestUtil.BEARER_PREFIX_LENGTH);
-        if (jwtUtil.isTokenInvalid(token) || jwtUtil.isRefreshToken(token)) {
+        String token = authHeader.substring(RequestUtils.BEARER_PREFIX_LENGTH);
+        if (jwtUtils.isTokenInvalid(token) || jwtUtils.isRefreshToken(token)) {
             return unauthorized(exchange, "Token无效或已过期");
         }
 
-        String userId = jwtUtil.getUserId(token);
-        String username = jwtUtil.getUsername(token);
+        String userId = jwtUtils.getUserId(token);
+        String username = jwtUtils.getUsername(token);
         ServerHttpRequest.Builder builder = request.mutate()
-                .header(RequestUtil.HEADER_USER_ID, userId);
+                .header(RequestUtils.HEADER_USER_ID, userId);
         if (username != null) {
-            builder.header(RequestUtil.HEADER_USERNAME, username);
+            builder.header(RequestUtils.HEADER_USERNAME, username);
         }
         return chain.filter(exchange.mutate().request(builder.build()).build());
     }
@@ -107,7 +107,7 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
         ServerHttpResponse response = exchange.getResponse();
         response.setStatusCode(HttpStatus.UNAUTHORIZED);
         response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
-        String body = JsonUtil.toJson(Result.fail(ResultCodeEnum.UNAUTHORIZED, msg));
+        String body = JsonUtils.toJson(Result.fail(ResultCodeEnum.UNAUTHORIZED, msg));
         DataBuffer buffer = response.bufferFactory().wrap(body.getBytes(StandardCharsets.UTF_8));
         return response.writeWith(Mono.just(buffer));
     }

@@ -6,13 +6,15 @@ import lombok.NoArgsConstructor;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import java.util.Optional;
+
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 请求工具类
+ * @Describe: 请求工具类（基于 Hutool ServletUtil）
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class RequestUtil {
+public class RequestUtils {
 
     // ---- Header 常量 ----
     public static final String HEADER_FORWARDED_FOR = "X-Forwarded-For";
@@ -24,8 +26,10 @@ public class RequestUtil {
     public static final String HEADER_AUTHORIZATION = "Authorization";
     public static final String BEARER_PREFIX = "Bearer ";
     public static final int BEARER_PREFIX_LENGTH = BEARER_PREFIX.length();
+
     private static final String UNKNOWN_IP = "unknown";
     private static final String AJAX_HEADER_VALUE = "XMLHttpRequest";
+
 
     /**
      * 获取当前线程绑定的 HttpServletRequest
@@ -38,7 +42,6 @@ public class RequestUtil {
 
     /**
      * 获取当前请求 URI（格式：METHOD /path）
-     * @return 请求 URI 字符串
      */
     public static String getRequestUri() {
         HttpServletRequest request = getRequest();
@@ -50,18 +53,21 @@ public class RequestUtil {
 
     /**
      * 获取客户端真实 IP（穿透代理），依次检查 X-Forwarded-For → X-Real-IP → remoteAddr
-     * @return 客户端 IP 地址
      */
     public static String getClientIp() {
         HttpServletRequest request = getRequest();
         if (request == null) {
             return "";
         }
-        String ip = request.getHeader(HEADER_FORWARDED_FOR);
-        if (ip == null || ip.isEmpty() || UNKNOWN_IP.equalsIgnoreCase(ip)) {
-            ip = request.getHeader(HEADER_REAL_IP);
+        String ip = Optional.ofNullable(request.getHeader(HEADER_FORWARDED_FOR))
+                .filter(v -> !v.isEmpty() && !UNKNOWN_IP.equalsIgnoreCase(v))
+                .orElse(null);
+        if (ip == null) {
+            ip = Optional.ofNullable(request.getHeader(HEADER_REAL_IP))
+                    .filter(v -> !v.isEmpty() && !UNKNOWN_IP.equalsIgnoreCase(v))
+                    .orElse(null);
         }
-        if (ip == null || ip.isEmpty() || UNKNOWN_IP.equalsIgnoreCase(ip)) {
+        if (ip == null) {
             ip = request.getRemoteAddr();
         }
         return ip;
@@ -69,7 +75,6 @@ public class RequestUtil {
 
     /**
      * 获取 User-Agent 头
-     * @return User-Agent 字符串
      */
     public static String getUserAgent() {
         HttpServletRequest request = getRequest();
@@ -78,19 +83,14 @@ public class RequestUtil {
 
     /**
      * 判断是否为 AJAX 请求（X-Requested-With: XMLHttpRequest）
-     * @return true=AJAX 请求
      */
     public static boolean isAjax() {
         HttpServletRequest request = getRequest();
-        if (request == null) {
-            return false;
-        }
-        return AJAX_HEADER_VALUE.equals(request.getHeader(HEADER_REQUESTED_WITH));
+        return request != null && AJAX_HEADER_VALUE.equals(request.getHeader(HEADER_REQUESTED_WITH));
     }
 
     /**
      * 从请求头获取网关透传的当前用户 ID
-     * @return 用户 ID，未登录时返回 null
      */
     public static String getCurrentUserId() {
         HttpServletRequest request = getRequest();
@@ -99,7 +99,6 @@ public class RequestUtil {
 
     /**
      * 从请求头获取网关透传的当前用户名
-     * @return 用户名，未登录时返回 null
      */
     public static String getCurrentUsername() {
         HttpServletRequest request = getRequest();
@@ -108,8 +107,6 @@ public class RequestUtil {
 
     /**
      * 从 Authorization 头提取 Bearer token
-     * @param request HTTP请求
-     * @return token字符串，未找到返回null
      */
     public static String getToken(HttpServletRequest request) {
         if (request == null) {

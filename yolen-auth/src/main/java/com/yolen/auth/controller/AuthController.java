@@ -4,8 +4,8 @@ import com.yolen.auth.dto.AuthLoginDTO;
 import com.yolen.auth.service.IAuthService;
 import com.yolen.common.response.Result;
 import com.yolen.common.enums.ResultCodeEnum;
-import com.yolen.framework.util.JwtUtil;
-import com.yolen.framework.util.RequestUtil;
+import com.yolen.framework.util.JwtUtils;
+import com.yolen.framework.util.RequestUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
@@ -31,7 +31,7 @@ public class AuthController {
     private final IAuthService authService;
 
     /** JWT 工具类 */
-    private final JwtUtil jwtUtil;
+    private final JwtUtils jwtUtils;
 
     /**
      * 用户登录
@@ -66,11 +66,11 @@ public class AuthController {
     @GetMapping("info")
     @Operation(summary = "获取当前用户信息")
     public Result<String> info(HttpServletRequest request) {
-        String token = RequestUtil.getToken(request);
-        if (token == null || jwtUtil.isTokenInvalid(token) || jwtUtil.isRefreshToken(token)) {
+        String token = RequestUtils.getToken(request);
+        if (token == null || jwtUtils.isTokenInvalid(token) || jwtUtils.isRefreshToken(token)) {
             return Result.fail(ResultCodeEnum.UNAUTHORIZED);
         }
-        return Result.ok(jwtUtil.getUserId(token));
+        return Result.ok(jwtUtils.getUserId(token));
     }
 
     /**

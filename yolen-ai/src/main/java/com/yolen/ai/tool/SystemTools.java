@@ -1,16 +1,15 @@
 package com.yolen.ai.tool;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import cn.hutool.http.HttpUtil;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import com.yolen.common.enums.ResultCodeEnum;
-import com.yolen.common.util.DateUtil;
+import com.yolen.common.util.DateUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -28,12 +27,6 @@ public class SystemTools {
     /** 网关地址（从配置注入，支持不同环境切换） */
     @Value("${ai.gateway-url:http://localhost:9000}")
     private String gatewayUrl;
-
-    /** JSON 序列化 */
-    private static final ObjectMapper MAPPER = new ObjectMapper();
-
-    /** HTTP 客户端（调网关 API 用） */
-    private final RestTemplate restTemplate = new RestTemplate();
 
     // ==================== 系统业务工具 ====================
 
@@ -95,16 +88,12 @@ public class SystemTools {
     @Tool(name = "get_server_info", description = "获取当前服务器时间和系统基本信息，无需参数")
     public String getServerInfo() {
         log.info("工具调用：getServerInfo()");
-        try {
-            return MAPPER.writeValueAsString(Map.of(
-                    "serverName", "yolen-ai",
-                    "currentTime", LocalDateTime.now()
-                            .format(DateTimeFormatter.ofPattern(DateUtil.DATETIME_PATTERN)),
-                    "status", "running"
-            ));
-        } catch (JsonProcessingException e) {
-            return "{\"error\": \"序列化异常\"}";
-        }
+        return JSONUtil.toJsonStr(Map.of(
+                "serverName", "yolen-ai",
+                "currentTime", LocalDateTime.now()
+                        .format(DateTimeFormatter.ofPattern(DateUtils.DATETIME_PATTERN)),
+                "status", "running"
+        ));
     }
 
     // ==================== 内部方法 ====================
@@ -118,23 +107,23 @@ public class SystemTools {
         String url = gatewayUrl + path;
         log.debug("调网关：{}", url);
         try {
-            String body = restTemplate.getForObject(url, String.class);
+            String body = HttpUtil.get(url);
             if (body == null || body.isBlank()) {
                 return "{\"error\": \"空响应\"}";
             }
-            JsonNode root = MAPPER.readTree(body);
-            int code = root.has("code") ? root.get("code").asInt() : -1;
+            JSONObject root = JSONUtil.parseObj(body);
+            int code = root.getInt("code", -1);
             if (code != ResultCodeEnum.SUCCESS.getCode()) {
-                String msg = root.has("msg") ? root.get("msg").asText() : "未知错误";
+                String msg = root.getStr("msg", "未知错误");
                 log.warn("网关返回错误：code={}, msg={}", code, msg);
                 return "{\"error\": \"" + msg + "\"}";
             }
-            JsonNode data = root.get("data");
-            if (data == null || data.isNull()) {
+            Object data = root.get("data");
+            if (data == null) {
                 return "{\"error\": \"data 为空\"}";
             }
-            log.debug("网关响应：path={}, data_len={}", path, data.toPrettyString().length());
-            return MAPPER.writeValueAsString(data);
+            log.debug("网关响应：path={}, data_len={}", path, JSONUtil.toJsonStr(data).length());
+            return JSONUtil.toJsonStr(data);
         } catch (Exception e) {
             log.error("调网关失败：path={}", path, e);
             return "{\"error\": \"" + e.getMessage() + "\"}";

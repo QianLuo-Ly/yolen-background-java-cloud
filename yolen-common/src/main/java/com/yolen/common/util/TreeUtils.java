@@ -3,7 +3,6 @@ package com.yolen.common.util;
 import lombok.AccessLevel;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,9 +13,8 @@ import java.util.stream.Collectors;
  * @Date: 2026/07/01 10:00
  * @Describe: 树形结构工具类（菜单树、部门树等）
  */
-@Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class TreeUtil {
+public class TreeUtils {
 
     /**
      * 构建树形结构
@@ -46,8 +44,7 @@ public class TreeUtil {
     /**
      * 递归构建子节点
      * @param parentNode 父节点
-     * @param allNodes   所有节点
-     * @param <T>        节点类型
+     * @param allNodes   所有节点列表
      */
     private static <T extends TreeNode<T>> void buildChildren(T parentNode, List<T> allNodes) {
         List<T> children = allNodes.stream()
@@ -63,7 +60,7 @@ public class TreeUtil {
     }
 
     /**
-     * 获取树中某个节点的路径
+     * 获取某个节点的路径
      * @param allNodes 所有节点
      * @param targetId 目标节点ID
      * @param <T>      节点类型
@@ -77,76 +74,28 @@ public class TreeUtil {
 
     /**
      * 递归查找节点路径
-     * @param nodes    当前层级节点
-     * @param targetId 目标ID
-     * @param path     路径集合
-     * @param <T>      节点类型
-     * @return 是否找到
+     * @param nodes    当前层级节点列表
+     * @param targetId 目标节点ID
+     * @param path     路径累加器（由调用方传入空列表，递归过程中填充）
+     * @return 是否找到目标节点
      */
     private static <T extends TreeNode<T>> boolean findNodePath(List<T> nodes, Object targetId, List<T> path) {
         if (nodes == null || nodes.isEmpty()) {
             return false;
         }
-
         for (T node : nodes) {
             path.add(node);
-
             if (node.getId().equals(targetId)) {
                 return true;
             }
-
             if (node.getChildren() != null && !node.getChildren().isEmpty()) {
-                List<T> children = node.getChildren();
-                if (findNodePath(children, targetId, path)) {
+                if (findNodePath(node.getChildren(), targetId, path)) {
                     return true;
                 }
             }
-
             path.removeLast();
         }
-
         return false;
-    }
-
-    /**
-     * 计算树的深度
-     * @param nodes 节点列表
-     * @param <T>   节点类型
-     * @return 树的深度
-     */
-    public static <T extends TreeNode<T>> int getTreeDepth(List<T> nodes) {
-        if (nodes == null || nodes.isEmpty()) {
-            return 0;
-        }
-
-        int maxDepth = 0;
-        for (T node : nodes) {
-            int depth = getNodeDepth(node);
-            maxDepth = Math.max(maxDepth, depth);
-        }
-
-        return maxDepth;
-    }
-
-    /**
-     * 获取节点深度
-     * @param node 节点
-     * @param <T>  节点类型
-     * @return 节点深度
-     */
-    private static <T extends TreeNode<T>> int getNodeDepth(T node) {
-        if (node.getChildren() == null || node.getChildren().isEmpty()) {
-            return 1;
-        }
-
-        int maxChildDepth = 0;
-        List<T> children = node.getChildren();
-        for (T child : children) {
-            int depth = getNodeDepth(child);
-            maxChildDepth = Math.max(maxChildDepth, depth);
-        }
-
-        return maxChildDepth + 1;
     }
 
     /**

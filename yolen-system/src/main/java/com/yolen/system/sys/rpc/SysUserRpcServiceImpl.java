@@ -11,8 +11,8 @@ import com.yolen.api.dto.SysLoginLogRpcDTO;
 import com.yolen.api.service.SysUserRpcService;
 import com.yolen.api.vo.SysUserRpcVO;
 import com.yolen.common.response.PageResult;
-import com.yolen.common.util.BCryptUtil;
-import com.yolen.framework.util.BeanConvertUtil;
+import com.yolen.common.util.BCryptUtils;
+import com.yolen.framework.util.BeanConvertUtils;
 import org.apache.commons.lang3.StringUtils;
 import com.yolen.system.sys.entity.SysUserEntity;
 import com.yolen.system.sys.mapper.SysUserMapper;
@@ -49,7 +49,7 @@ public class SysUserRpcServiceImpl implements SysUserRpcService {
     @Override
     public SysUserRpcDTO getById(Long id) {
         SysUserEntity entity = sysUserMapper.selectById(id);
-        return BeanConvertUtil.convert(entity, SysUserRpcDTO.class);
+        return BeanConvertUtils.convert(entity, SysUserRpcDTO.class);
     }
 
     /**
@@ -60,7 +60,7 @@ public class SysUserRpcServiceImpl implements SysUserRpcService {
     @Override
     public PageResult<SysUserRpcVO> pageUsers(SysUserPageQuery query) {
         Page<SysUserEntity> page = sysUserMapper.selectPage(new Page<>(query.getCurrent(), query.getSize()), null);
-        List<SysUserRpcVO> records = BeanConvertUtil.convertList(page.getRecords(), SysUserRpcVO.class);
+        List<SysUserRpcVO> records = BeanConvertUtils.convertList(page.getRecords(), SysUserRpcVO.class);
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);
     }
 
@@ -71,8 +71,8 @@ public class SysUserRpcServiceImpl implements SysUserRpcService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void addUser(SysUserAddRpcDTO dto) {
-        SysUserEntity entity = BeanConvertUtil.convert(dto, SysUserEntity.class);
-        entity.setPassword(BCryptUtil.encode(dto.getPassword()));
+        SysUserEntity entity = BeanConvertUtils.convert(dto, SysUserEntity.class);
+        entity.setPassword(BCryptUtils.encode(dto.getPassword()));
         sysUserMapper.insert(entity);
     }
 
@@ -83,9 +83,9 @@ public class SysUserRpcServiceImpl implements SysUserRpcService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateUser(SysUserUpdateRpcDTO dto) {
-        SysUserEntity entity = BeanConvertUtil.convert(dto, SysUserEntity.class);
+        SysUserEntity entity = BeanConvertUtils.convert(dto, SysUserEntity.class);
         if (StringUtils.isNotBlank(dto.getPassword())) {
-            entity.setPassword(BCryptUtil.encode(dto.getPassword()));
+            entity.setPassword(BCryptUtils.encode(dto.getPassword()));
         } else {
             entity.setPassword(null);
         }
@@ -111,7 +111,7 @@ public class SysUserRpcServiceImpl implements SysUserRpcService {
     public SysUserAuthRpcDTO getByUsernameForAuth(String username) {
         SysUserEntity entity = sysUserMapper.selectOne(
                 new LambdaQueryWrapper<SysUserEntity>().eq(SysUserEntity::getUsername, username));
-        return BeanConvertUtil.convert(entity, SysUserAuthRpcDTO.class);
+        return BeanConvertUtils.convert(entity, SysUserAuthRpcDTO.class);
     }
 
     /**
@@ -121,7 +121,7 @@ public class SysUserRpcServiceImpl implements SysUserRpcService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void recordLoginLog(SysLoginLogRpcDTO dto) {
-        SysLoginLogEntity entity = BeanConvertUtil.convert(dto, SysLoginLogEntity.class);
+        SysLoginLogEntity entity = BeanConvertUtils.convert(dto, SysLoginLogEntity.class);
         sysLoginLogService.save(entity);
     }
 }

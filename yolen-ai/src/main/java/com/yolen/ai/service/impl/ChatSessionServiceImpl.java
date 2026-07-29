@@ -11,9 +11,9 @@ import com.yolen.ai.mapper.AiSessionMapper;
 import com.yolen.ai.model.ChatMessage;
 import com.yolen.ai.service.IChatSessionService;
 import com.yolen.ai.vo.SessionVO;
-import com.yolen.common.util.JsonUtil;
-import com.yolen.common.util.StringUtil;
-import com.yolen.framework.util.RedisUtil;
+import com.yolen.common.util.JsonUtils;
+import com.yolen.common.util.StringUtils;
+import com.yolen.framework.util.RedisUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -35,7 +35,7 @@ import java.util.concurrent.TimeUnit;
 public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessionEntity> implements IChatSessionService {
 
     /** Redis 工具类 */
-    private final RedisUtil redisUtil;
+    private final RedisUtils redisUtils;
 
     /** AI 模型配置 */
     private final AiProperties aiProperties;
@@ -66,7 +66,7 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
     @Override
     @Transactional
     public String createSession(String userId) {
-        String sessionId = StringUtil.uuid();
+        String sessionId = StringUtils.uuid();
         LocalDateTime now = LocalDateTime.now();
 
         /* 持久化会话记录到 DB */
@@ -95,8 +95,8 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
         long nowTs = System.currentTimeMillis();
         saveMetaToRedis(sessionId, "新对话", userId, nowTs, nowTs);
 
-        redisUtil.zAdd(USER_SESSIONS_PREFIX + userId, sessionId, nowTs);
-        redisUtil.expire(USER_SESSIONS_PREFIX + userId, DEFAULT_TTL, TimeUnit.SECONDS);
+        redisUtils.zAdd(USER_SESSIONS_PREFIX + userId, sessionId, nowTs);
+        redisUtils.expire(USER_SESSIONS_PREFIX + userId, DEFAULT_TTL, TimeUnit.SECONDS);
 
         return sessionId;
     }
@@ -112,7 +112,7 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
             return;
         }
         /* 标题已被手动修改过，不再自动覆盖 */
-        String currentTitle = redisUtil.hGet(META_KEY_PREFIX + sessionId, "title");
+        String currentTitle = redisUtils.hGet(META_KEY_PREFIX + sessionId, "title");
         if (currentTitle != null && !"新对话".equals(currentTitle)) {
             return;
         }
@@ -123,7 +123,7 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
         /* 同步更新 DB 与 Redis 中的标题 */
         lambdaUpdate().eq(AiSessionEntity::getSessionId, sessionId)
                 .set(AiSessionEntity::getTitle, title).update();
-        redisUtil.hSet(META_KEY_PREFIX + sessionId, "title", title);
+        redisUtils.hSet(META_KEY_PREFIX + sessionId, "title", title);
     }
 
     /**
@@ -138,7 +138,7 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
         }
         lambdaUpdate().eq(AiSessionEntity::getSessionId, sessionId)
                 .set(AiSessionEntity::getTitle, title).update();
-        redisUtil.hSet(META_KEY_PREFIX + sessionId, "title", title);
+        redisUtils.hSet(META_KEY_PREFIX + sessionId, "title", title);
     }
 
     /**
@@ -151,8 +151,8 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
         long nowTs = System.currentTimeMillis();
         lambdaUpdate().eq(AiSessionEntity::getSessionId, sessionId)
                 .set(AiSessionEntity::getUpdateTime, LocalDateTime.now()).update();
-        redisUtil.hSet(META_KEY_PREFIX + sessionId, "updatedAt", String.valueOf(nowTs));
-        redisUtil.zAdd(USER_SESSIONS_PREFIX + userId, sessionId, nowTs);
+        redisUtils.hSet(META_KEY_PREFIX + sessionId, "updatedAt", String.valueOf(nowTs));
+        redisUtils.zAdd(USER_SESSIONS_PREFIX + userId, sessionId, nowTs);
     }
 
     /**
@@ -163,11 +163,11 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
     @Override
     public List<SessionVO> getUserSessions(String userId) {
         /* 优先从 Redis ZSet 读取最近会话 ID 列表 */
-        Set<String> sessionIds = redisUtil.zReverseRange(USER_SESSIONS_PREFIX + userId, 0, MAX_SESSIONS - 1);
+        Set<String> sessionIds = redisUtils.zReverseRange(USER_SESSIONS_PREFIX + userId, 0, MAX_SESSIONS - 1);
         if (sessionIds != null && !sessionIds.isEmpty()) {
             List<SessionVO> result = new ArrayList<>();
             for (String sid : sessionIds) {
-                Map<Object, Object> meta = redisUtil.hGetAll(META_KEY_PREFIX + sid);
+                Map<Object, Object> meta = redisUtils.hGetAll(META_KEY_PREFIX + sid);
                 if (meta != null && !meta.isEmpty()) {
                     result.add(new SessionVO(
                             sid,
@@ -211,9 +211,9 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
     @Override
     public List<ChatMessage> getMessages(String sessionId) {
         /* 优先命中 Redis 缓存 */
-        String json = redisUtil.get(SESSION_KEY_PREFIX + sessionId);
+        String json = redisUtils.get(SESSION_KEY_PREFIX + sessionId);
         if (json != null) {
-            return JsonUtil.fromJsonToList(json, ChatMessage.class);
+            return JsonUtils.fromJsonToList(json, ChatMessage.class);
         }
 
         /* 缓存未命中，从 DB 加载并回写缓存 */
@@ -285,9 +285,9 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
         }
 
         /* 同步更新 Redis 缓存中对应消息的内容 */
-        String json = redisUtil.get(SESSION_KEY_PREFIX + sessionId);
+        String json = redisUtils.get(SESSION_KEY_PREFIX + sessionId);
         if (json != null) {
-            List<ChatMessage> messages = JsonUtil.fromJsonToList(json, ChatMessage.class);
+            List<ChatMessage> messages = JsonUtils.fromJsonToList(json, ChatMessage.class);
             for (int i = messages.size() - 1; i >= 0; i--) {
                 if (role.equals(messages.get(i).getRole())) {
                     messages.get(i).setContent(content);
@@ -306,7 +306,7 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
     @Transactional
     public void deleteSession(String sessionId) {
         /* 删除 Redis 元数据前先取出 userId，避免随后被清除而丢失关联信息 */
-        String userId = redisUtil.hGet(META_KEY_PREFIX + sessionId, "userId");
+        String userId = redisUtils.hGet(META_KEY_PREFIX + sessionId, "userId");
 
         /* 清除数据库中该会话的所有消息记录与会话记录 */
         aiMessageMapper.delete(Wrappers.<AiMessageEntity>lambdaQuery()
@@ -315,10 +315,10 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
                 .eq(AiSessionEntity::getSessionId, sessionId));
 
         /* 清除 Redis 中该会话的缓存数据 */
-        redisUtil.delete(SESSION_KEY_PREFIX + sessionId);
-        redisUtil.delete(META_KEY_PREFIX + sessionId);
+        redisUtils.delete(SESSION_KEY_PREFIX + sessionId);
+        redisUtils.delete(META_KEY_PREFIX + sessionId);
         if (userId != null) {
-            redisUtil.zRemove(USER_SESSIONS_PREFIX + userId, sessionId);
+            redisUtils.zRemove(USER_SESSIONS_PREFIX + userId, sessionId);
         }
     }
 
@@ -330,7 +330,7 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
      * @param messages  消息列表
      */
     private void saveSessionToRedis(String sessionId, List<ChatMessage> messages) {
-        redisUtil.set(SESSION_KEY_PREFIX + sessionId, JsonUtil.toJson(messages),
+        redisUtils.set(SESSION_KEY_PREFIX + sessionId, JsonUtils.toJson(messages),
                 DEFAULT_TTL, TimeUnit.SECONDS);
     }
 
@@ -349,8 +349,8 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
         meta.put("userId", userId);
         meta.put("createdAt", String.valueOf(createdAt));
         meta.put("updatedAt", String.valueOf(updatedAt));
-        redisUtil.hSetAll(META_KEY_PREFIX + sessionId, meta);
-        redisUtil.expire(META_KEY_PREFIX + sessionId, DEFAULT_TTL, TimeUnit.SECONDS);
+        redisUtils.hSetAll(META_KEY_PREFIX + sessionId, meta);
+        redisUtils.expire(META_KEY_PREFIX + sessionId, DEFAULT_TTL, TimeUnit.SECONDS);
     }
 
     /**
@@ -363,11 +363,11 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
         for (AiSessionEntity s : sessions) {
             String sid = s.getSessionId();
             long updatedTs = toEpochMillis(s.getUpdateTime());
-            redisUtil.zAdd(zsetKey, sid, updatedTs);
+            redisUtils.zAdd(zsetKey, sid, updatedTs);
             saveMetaToRedis(sid, s.getTitle(), s.getUserId(),
                     toEpochMillis(s.getCreateTime()), updatedTs);
         }
-        redisUtil.expire(zsetKey, DEFAULT_TTL, TimeUnit.SECONDS);
+        redisUtils.expire(zsetKey, DEFAULT_TTL, TimeUnit.SECONDS);
     }
 
     /**

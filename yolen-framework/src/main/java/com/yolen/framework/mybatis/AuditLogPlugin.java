@@ -1,11 +1,11 @@
 package com.yolen.framework.mybatis;
 
-import com.yolen.common.util.StringUtil;
+import com.yolen.common.util.StringUtils;
 import com.yolen.framework.entity.SysAuditLogEntity;
 import com.yolen.framework.mapper.SysAuditLogMapper;
-import com.yolen.common.util.DateUtil;
-import com.yolen.framework.util.RequestUtil;
-import com.yolen.framework.util.SensitiveMaskUtil;
+import com.yolen.common.util.DateUtils;
+import com.yolen.framework.util.RequestUtils;
+import com.yolen.framework.util.SensitiveMaskUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.executor.Executor;
@@ -73,12 +73,12 @@ public class AuditLogPlugin implements Interceptor {
             return invocation.proceed();
         }
 
-        long start = DateUtil.currentTimeMillis();
+        long start = DateUtils.currentTimeMillis();
         Object result;
         try {
             result = invocation.proceed();
         } finally {
-            long cost = DateUtil.elapsedMillis(start);
+            long cost = DateUtils.elapsedMillis(start);
             try {
                 AUDIT_GUARD.set(true);
                 saveAuditLog(ms, args, cost);
@@ -106,11 +106,11 @@ public class AuditLogPlugin implements Interceptor {
             log.setOperation(ms.getSqlCommandType().name());
             log.setTableName(getTableName(ms));
             log.setSqlText(ms.getBoundSql(args[1]).getSql().replaceAll("\\s+", " "));
-            log.setParams(args[1] != null ? SensitiveMaskUtil.mask(args[1].toString()) : "");
+            log.setParams(args[1] != null ? SensitiveMaskUtils.mask(args[1].toString()) : "");
             log.setCostMs(cost);
-            log.setOperator(RequestUtil.getCurrentUsername() != null
-                    ? RequestUtil.getCurrentUsername() : DEFAULT_OPERATOR);
-            log.setRequestUrl(RequestUtil.getRequestUri());
+            log.setOperator(RequestUtils.getCurrentUsername() != null
+                    ? RequestUtils.getCurrentUsername() : DEFAULT_OPERATOR);
+            log.setRequestUrl(RequestUtils.getRequestUri());
             mapper.insert(log);
         } catch (Exception e) {
             log.warn("审计日志写入失败", e);
@@ -124,7 +124,7 @@ public class AuditLogPlugin implements Interceptor {
      */
     private String getTableName(MappedStatement ms) {
         String id = ms.getId();
-        String className = id.substring(0, id.lastIndexOf(StringUtil.DOT));
+        String className = id.substring(0, id.lastIndexOf(StringUtils.DOT));
         return TABLE_NAME_CACHE.computeIfAbsent(className, cn -> {
             try {
                 return Class.forName(cn).getSimpleName();

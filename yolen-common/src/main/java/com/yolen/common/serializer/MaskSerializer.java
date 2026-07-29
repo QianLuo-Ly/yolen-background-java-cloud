@@ -7,8 +7,7 @@ import com.fasterxml.jackson.databind.SerializerProvider;
 import com.fasterxml.jackson.databind.ser.ContextualSerializer;
 import com.yolen.common.annotation.Mask;
 import com.yolen.common.enums.MaskTypeEnum;
-import com.yolen.common.util.StringUtil;
-import org.apache.commons.lang3.StringUtils;
+import com.yolen.common.util.StringUtils;
 
 import java.io.IOException;
 
@@ -101,13 +100,13 @@ public class MaskSerializer extends JsonSerializer<String> implements Contextual
      */
     private String doMask(String value) {
         return switch (type) {
-            case MOBILE -> StringUtil.maskMobile(value);
-            case EMAIL -> StringUtil.maskEmail(value);
-            case ID_CARD -> StringUtil.maskIdCard(value);
-            case NAME -> StringUtil.maskName(value);
-            case BANK_CARD -> StringUtil.maskBankCard(value);
+            case MOBILE -> StringUtils.maskMobile(value);
+            case EMAIL -> StringUtils.maskEmail(value);
+            case ID_CARD -> StringUtils.maskIdCard(value);
+            case NAME -> StringUtils.maskName(value);
+            case BANK_CARD -> StringUtils.maskBankCard(value);
             case ADDRESS -> maskAddress(value);
-            case CUSTOM -> StringUtil.mask(value, prefixLen, suffixLen);
+            case CUSTOM -> StringUtils.mask(value, prefixLen, suffixLen);
         };
     }
 
@@ -117,7 +116,7 @@ public class MaskSerializer extends JsonSerializer<String> implements Contextual
      * @return 脱敏后的地址
      */
     private String maskAddress(String address) {
-        if (StringUtils.isEmpty(address) || address.length() <= ADDRESS_MIN_LEN) {
+        if (org.apache.commons.lang3.StringUtils.isEmpty(address) || address.length() <= ADDRESS_MIN_LEN) {
             return address;
         }
         return address.substring(0, ADDRESS_PREFIX_LEN) + "****" + address.substring(address.length() - ADDRESS_SUFFIX_LEN);

@@ -2,7 +2,7 @@ package com.yolen.auth.async;
 
 import com.yolen.api.dto.SysLoginLogRpcDTO;
 import com.yolen.api.service.SysUserRpcService;
-import com.yolen.framework.util.AmapGeoUtil;
+import com.yolen.framework.util.AmapGeoUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.dubbo.config.annotation.DubboReference;
@@ -26,7 +26,7 @@ public class LoginLogAsyncService {
     private SysUserRpcService sysUserRpcService;
 
     /** 高德地图工具类 */
-    private final AmapGeoUtil amapGeoUtil;
+    private final AmapGeoUtils amapGeoUtils;
 
     /**
      * 异步记录登录日志，不影响登录主流程
@@ -42,7 +42,7 @@ public class LoginLogAsyncService {
             // 有经纬度则调用高德逆地理编码获取位置
             String location = null;
             if (lng != null && lat != null && !lng.isBlank() && !lat.isBlank()) {
-                location = amapGeoUtil.getLocation(lng, lat);
+                location = amapGeoUtils.getLocation(lng, lat);
             }
 
             SysLoginLogRpcDTO logDTO = SysLoginLogRpcDTO.builder()

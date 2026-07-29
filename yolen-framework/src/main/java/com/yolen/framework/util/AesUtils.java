@@ -21,7 +21,7 @@ import java.util.Base64;
  */
 @Slf4j
 @Component
-public class AesUtil {
+public class AesUtils {
 
     private static final String ALGORITHM = "AES";
     private static final String TRANSFORMATION = "AES/GCM/NoPadding";

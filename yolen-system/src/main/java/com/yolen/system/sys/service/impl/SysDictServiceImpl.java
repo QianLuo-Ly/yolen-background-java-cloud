@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yolen.framework.exception.BadRequestException;
 import com.yolen.common.response.PageResult;
-import com.yolen.framework.util.BeanConvertUtil;
+import com.yolen.framework.util.BeanConvertUtils;
 import com.yolen.system.sys.dto.SysDictAddDTO;
 import com.yolen.system.sys.dto.SysDictPageQuery;
 import com.yolen.system.sys.dto.SysDictUpdateDTO;
@@ -44,7 +44,7 @@ public class SysDictServiceImpl extends ServiceImpl<SysDictMapper, SysDictEntity
     @Transactional(readOnly = true)
     public SysDictVO getDictById(Long id) {
         SysDictEntity entity = this.getById(id);
-        return BeanConvertUtil.convert(entity, SysDictVO.class);
+        return BeanConvertUtils.convert(entity, SysDictVO.class);
     }
 
     /**
@@ -57,7 +57,7 @@ public class SysDictServiceImpl extends ServiceImpl<SysDictMapper, SysDictEntity
     public PageResult<SysDictVO> pageDicts(SysDictPageQuery query) {
         Page<SysDictEntity> page = this.page(new Page<>(query.getCurrent(), query.getSize()),
                 new LambdaQueryWrapper<SysDictEntity>().orderByAsc(SysDictEntity::getId));
-        List<SysDictVO> records = BeanConvertUtil.convertList(page.getRecords(), SysDictVO.class);
+        List<SysDictVO> records = BeanConvertUtils.convertList(page.getRecords(), SysDictVO.class);
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);
     }
 
@@ -73,7 +73,7 @@ public class SysDictServiceImpl extends ServiceImpl<SysDictMapper, SysDictEntity
                 .eq(SysDictEntity::getDictType, dto.getDictType())) > 0) {
             throw new BadRequestException("字典类型编码已存在：" + dto.getDictType());
         }
-        SysDictEntity entity = BeanConvertUtil.convert(dto, SysDictEntity.class);
+        SysDictEntity entity = BeanConvertUtils.convert(dto, SysDictEntity.class);
         this.save(entity);
     }
 
@@ -90,7 +90,7 @@ public class SysDictServiceImpl extends ServiceImpl<SysDictMapper, SysDictEntity
                 .ne(SysDictEntity::getId, dto.getId())) > 0) {
             throw new BadRequestException("字典类型编码已存在：" + dto.getDictType());
         }
-        SysDictEntity entity = BeanConvertUtil.convert(dto, SysDictEntity.class);
+        SysDictEntity entity = BeanConvertUtils.convert(dto, SysDictEntity.class);
         this.updateById(entity);
     }
 

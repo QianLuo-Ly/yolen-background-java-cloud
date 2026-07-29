@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yolen.common.response.PageResult;
 import org.apache.commons.lang3.StringUtils;
-import com.yolen.framework.util.BeanConvertUtil;
+import com.yolen.framework.util.BeanConvertUtils;
 import com.yolen.system.sys.dto.SysDictDataAddDTO;
 import com.yolen.system.sys.dto.SysDictDataPageQuery;
 import com.yolen.system.sys.dto.SysDictDataUpdateDTO;
@@ -41,7 +41,7 @@ public class SysDictDataServiceImpl extends ServiceImpl<SysDictDataMapper, SysDi
         List<SysDictDataEntity> list = this.list(new LambdaQueryWrapper<SysDictDataEntity>()
                 .eq(SysDictDataEntity::getDictType, dictType)
                 .orderByAsc(SysDictDataEntity::getSort));
-        return BeanConvertUtil.convertList(list, SysDictDataVO.class);
+        return BeanConvertUtils.convertList(list, SysDictDataVO.class);
     }
 
     /**
@@ -56,7 +56,7 @@ public class SysDictDataServiceImpl extends ServiceImpl<SysDictDataMapper, SysDi
                 .eq(StringUtils.isNotBlank(query.getDictType()), SysDictDataEntity::getDictType, query.getDictType())
                 .orderByAsc(SysDictDataEntity::getSort);
         Page<SysDictDataEntity> page = this.page(new Page<>(query.getCurrent(), query.getSize()), wrapper);
-        List<SysDictDataVO> records = BeanConvertUtil.convertList(page.getRecords(), SysDictDataVO.class);
+        List<SysDictDataVO> records = BeanConvertUtils.convertList(page.getRecords(), SysDictDataVO.class);
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);
     }
 
@@ -67,7 +67,7 @@ public class SysDictDataServiceImpl extends ServiceImpl<SysDictDataMapper, SysDi
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void addDictData(SysDictDataAddDTO dto) {
-        SysDictDataEntity entity = BeanConvertUtil.convert(dto, SysDictDataEntity.class);
+        SysDictDataEntity entity = BeanConvertUtils.convert(dto, SysDictDataEntity.class);
         this.save(entity);
     }
 
@@ -78,7 +78,7 @@ public class SysDictDataServiceImpl extends ServiceImpl<SysDictDataMapper, SysDi
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateDictData(SysDictDataUpdateDTO dto) {
-        SysDictDataEntity entity = BeanConvertUtil.convert(dto, SysDictDataEntity.class);
+        SysDictDataEntity entity = BeanConvertUtils.convert(dto, SysDictDataEntity.class);
         this.updateById(entity);
     }
 

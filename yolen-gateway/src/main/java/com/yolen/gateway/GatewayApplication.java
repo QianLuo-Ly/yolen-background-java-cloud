@@ -1,7 +1,7 @@
 package com.yolen.gateway;
 
 import com.yolen.framework.config.properties.JwtProperties;
-import com.yolen.framework.util.JwtUtil;
+import com.yolen.framework.util.JwtUtils;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
@@ -31,7 +31,7 @@ import com.baomidou.mybatisplus.autoconfigure.MybatisPlusAutoConfiguration;
 }, excludeName = {
         "com.alibaba.druid.spring.boot3.autoconfigure.DruidDataSourceAutoConfigure"
 })
-@Import({JwtUtil.class, JwtProperties.class})
+@Import({JwtUtils.class, JwtProperties.class})
 public class GatewayApplication {
 
     /**

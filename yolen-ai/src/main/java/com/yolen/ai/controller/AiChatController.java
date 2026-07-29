@@ -6,7 +6,7 @@ import com.yolen.ai.service.IAiChatService;
 import com.yolen.ai.service.IChatSessionService;
 import com.yolen.ai.vo.SessionVO;
 import com.yolen.common.response.Result;
-import com.yolen.framework.util.RequestUtil;
+import com.yolen.framework.util.RequestUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -41,7 +41,7 @@ public class AiChatController {
     @Operation(summary = "创建新会话")
     @PostMapping("/sessions")
     public Result<Map<String, String>> createSession() {
-        String userId = RequestUtil.getCurrentUserId();
+        String userId = RequestUtils.getCurrentUserId();
         String sessionId = sessionService.createSession(userId);
         return Result.ok(Map.of("sessionId", sessionId));
     }
@@ -53,7 +53,7 @@ public class AiChatController {
     @Operation(summary = "获取会话列表")
     @GetMapping("/sessions")
     public Result<List<SessionVO>> listSessions() {
-        String userId = RequestUtil.getCurrentUserId();
+        String userId = RequestUtils.getCurrentUserId();
         return Result.ok(sessionService.getUserSessions(userId));
     }
 

@@ -1,7 +1,7 @@
 package com.yolen.gateway.handler;
 
 import com.yolen.common.response.Result;
-import com.yolen.common.util.JsonUtil;
+import com.yolen.common.util.JsonUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.lang.NonNull;
 import org.springframework.boot.web.reactive.error.ErrorWebExceptionHandler;
@@ -45,7 +45,7 @@ public class GatewayExceptionHandler implements ErrorWebExceptionHandler {
         exchange.getResponse().setStatusCode(status);
         exchange.getResponse().getHeaders().setContentType(MediaType.APPLICATION_JSON);
 
-        byte[] bytes = JsonUtil.toJson(result).getBytes(StandardCharsets.UTF_8);
+        byte[] bytes = JsonUtils.toJson(result).getBytes(StandardCharsets.UTF_8);
         DataBuffer buffer = exchange.getResponse().bufferFactory().wrap(bytes);
         return exchange.getResponse().writeWith(Mono.just(buffer));
     }

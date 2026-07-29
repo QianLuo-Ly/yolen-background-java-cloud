@@ -2,13 +2,14 @@ package com.yolen.framework.handler;
 
 import com.yolen.common.enums.ResultCodeEnum;
 import com.yolen.common.response.Result;
-import com.yolen.common.util.StringUtil;
+import cn.hutool.core.exceptions.ExceptionUtil;
+import com.yolen.common.util.StringUtils;
 import com.yolen.framework.exception.BadRequestException;
 import com.yolen.framework.exception.BusinessException;
 import com.yolen.framework.exception.ForbiddenException;
 import com.yolen.framework.exception.UnauthorizedException;
-import com.yolen.framework.util.I18nUtil;
-import com.yolen.framework.util.RequestUtil;
+import com.yolen.framework.util.I18nUtils;
+import com.yolen.framework.util.RequestUtils;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -23,9 +24,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
-
-import java.io.PrintWriter;
-import java.io.StringWriter;
 
 /**
  * @Author: YoLen
@@ -69,8 +67,8 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Result<Void> handleMethodArgumentNotValid(MethodArgumentNotValidException e) {
         String msg = e.getBindingResult().getFieldErrors().stream()
-                .map(f -> f.getField() + StringUtil.COLON + f.getDefaultMessage())
-                .findFirst().orElse(I18nUtil.getMessage("global.paramValidation"));
+                .map(f -> f.getField() + StringUtils.COLON + f.getDefaultMessage())
+                .findFirst().orElse(I18nUtils.getMessage("global.paramValidation"));
         logBanner("参数校验失败", ResultCodeEnum.BAD_REQUEST.getCode(), msg, null);
         return Result.fail(ResultCodeEnum.BAD_REQUEST.getCode(), msg);
     }
@@ -84,8 +82,8 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Result<Void> handleBindException(BindException e) {
         String msg = e.getBindingResult().getFieldErrors().stream()
-                .map(f -> f.getField() + StringUtil.COLON + f.getDefaultMessage())
-                .findFirst().orElse(I18nUtil.getMessage("global.paramValidation"));
+                .map(f -> f.getField() + StringUtils.COLON + f.getDefaultMessage())
+                .findFirst().orElse(I18nUtils.getMessage("global.paramValidation"));
         logBanner("参数校验失败", ResultCodeEnum.BAD_REQUEST.getCode(), msg, null);
         return Result.fail(ResultCodeEnum.BAD_REQUEST.getCode(), msg);
     }
@@ -100,7 +98,7 @@ public class GlobalExceptionHandler {
     public Result<Void> handleConstraintViolation(ConstraintViolationException e) {
         String msg = e.getConstraintViolations().stream()
                 .map(v -> v.getPropertyPath() + ": " + v.getMessage())
-                .findFirst().orElse(I18nUtil.getMessage("global.paramValidation"));
+                .findFirst().orElse(I18nUtils.getMessage("global.paramValidation"));
         logBanner("参数校验失败", ResultCodeEnum.BAD_REQUEST.getCode(), msg, null);
         return Result.fail(ResultCodeEnum.BAD_REQUEST.getCode(), msg);
     }
@@ -137,8 +135,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AccessDeniedException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public Result<Void> handleAccessDeniedException(AccessDeniedException e) {
-        logBanner("权限不足", ResultCodeEnum.FORBIDDEN.getCode(), I18nUtil.getMessage("global.permissionDenied"), null);
-        return Result.fail(ResultCodeEnum.FORBIDDEN.getCode(), I18nUtil.getMessage("global.permissionDenied"));
+        logBanner("权限不足", ResultCodeEnum.FORBIDDEN.getCode(), I18nUtils.getMessage("global.permissionDenied"), null);
+        return Result.fail(ResultCodeEnum.FORBIDDEN.getCode(), I18nUtils.getMessage("global.permissionDenied"));
     }
 
     /**
@@ -149,10 +147,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public Result<Void> handleException(Exception e) {
-        StringWriter sw = new StringWriter();
-        e.printStackTrace(new PrintWriter(sw));
-        logBanner("系统异常", ResultCodeEnum.ERROR.getCode(), e.getMessage(), sw.toString());
-        return Result.fail(ResultCodeEnum.ERROR.getCode(), I18nUtil.getMessage(ResultCodeEnum.ERROR.name(), ResultCodeEnum.ERROR.getMsg()));
+        logBanner("系统异常", ResultCodeEnum.ERROR.getCode(), e.getMessage(), ExceptionUtil.stacktraceToString(e));
+        return Result.fail(ResultCodeEnum.ERROR.getCode(), I18nUtils.getMessage(ResultCodeEnum.ERROR.name(), ResultCodeEnum.ERROR.getMsg()));
     }
 
     /**
@@ -163,7 +159,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     @ResponseStatus(HttpStatus.METHOD_NOT_ALLOWED)
     public Result<Void> handleMethodNotSupported(HttpRequestMethodNotSupportedException e) {
-        String msg = I18nUtil.getMessage("global.methodNotSupported", e.getMethod());
+        String msg = I18nUtils.getMessage("global.methodNotSupported", e.getMethod());
         logBanner("方法不支持", ResultCodeEnum.METHOD_NOT_ALLOWED.getCode(), msg, null);
         return Result.fail(ResultCodeEnum.METHOD_NOT_ALLOWED.getCode(), msg);
     }
@@ -176,7 +172,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Result<Void> handleMessageNotReadable(HttpMessageNotReadableException e) {
-        String msg = I18nUtil.getMessage("global.jsonParseError");
+        String msg = I18nUtils.getMessage("global.jsonParseError");
         logBanner("请求体格式错误", ResultCodeEnum.BAD_REQUEST.getCode(), msg, null);
         return Result.fail(ResultCodeEnum.BAD_REQUEST.getCode(), msg);
     }
@@ -189,7 +185,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     @ResponseStatus(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
     public Result<Void> handleMediaTypeNotSupported(HttpMediaTypeNotSupportedException e) {
-        String msg = I18nUtil.getMessage("global.mediaTypeNotSupported", e.getContentType());
+        String msg = I18nUtils.getMessage("global.mediaTypeNotSupported", e.getContentType());
         logBanner("媒体类型不支持", ResultCodeEnum.UNSUPPORTED_MEDIA_TYPE.getCode(), msg, null);
         return Result.fail(ResultCodeEnum.UNSUPPORTED_MEDIA_TYPE.getCode(), msg);
     }
@@ -202,7 +198,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NoResourceFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public Result<Void> handleNoResourceFound(NoResourceFoundException e) {
-        String msg = I18nUtil.getMessage("global.resourceNotFound", e.getResourcePath());
+        String msg = I18nUtils.getMessage("global.resourceNotFound", e.getResourcePath());
         logBanner("资源不存在", ResultCodeEnum.NOT_FOUND.getCode(), msg, null);
         return Result.fail(ResultCodeEnum.NOT_FOUND.getCode(), msg);
     }
@@ -216,7 +212,7 @@ public class GlobalExceptionHandler {
     @ResponseStatus(HttpStatus.PAYLOAD_TOO_LARGE)
     public Result<Void> handleMaxUploadSize(MaxUploadSizeExceededException e) {
         logBanner("文件过大", ResultCodeEnum.PAYLOAD_TOO_LARGE.getCode(), ResultCodeEnum.PAYLOAD_TOO_LARGE.getMsg(), null);
-        return Result.fail(ResultCodeEnum.PAYLOAD_TOO_LARGE.getCode(), I18nUtil.getMessage(ResultCodeEnum.PAYLOAD_TOO_LARGE.name(), ResultCodeEnum.PAYLOAD_TOO_LARGE.getMsg()));
+        return Result.fail(ResultCodeEnum.PAYLOAD_TOO_LARGE.getCode(), I18nUtils.getMessage(ResultCodeEnum.PAYLOAD_TOO_LARGE.name(), ResultCodeEnum.PAYLOAD_TOO_LARGE.getMsg()));
     }
 
     /**
@@ -227,8 +223,8 @@ public class GlobalExceptionHandler {
      * @param stackTrace 堆栈信息（可为 null）
      */
     private void logBanner(String type, int status, String message, String stackTrace) {
-        String url = RequestUtil.getRequestUri();
-        String clientIp = RequestUtil.getClientIp();
+        String url = RequestUtils.getRequestUri();
+        String clientIp = RequestUtils.getClientIp();
 
         if (stackTrace != null) {
             log.error("""

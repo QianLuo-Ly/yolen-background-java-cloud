@@ -2,7 +2,7 @@ package com.yolen.framework.config;
 
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
 import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
-import com.yolen.common.util.DateUtil;
+import com.yolen.common.util.DateUtils;
 import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -18,7 +18,7 @@ import java.time.format.DateTimeFormatter;
 @Configuration
 public class JacksonConfig {
 
-    private static final String DATE_TIME_PATTERN = DateUtil.DATETIME_PATTERN;
+    private static final String DATE_TIME_PATTERN = DateUtils.DATETIME_PATTERN;
 
     /**
      * 全局 LocalDateTime 序列化/反序列化自定义配置

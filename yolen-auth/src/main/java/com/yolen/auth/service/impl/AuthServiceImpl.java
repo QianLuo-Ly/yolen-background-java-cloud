@@ -12,10 +12,10 @@ import com.yolen.common.enums.UserStatusEnum;
 import com.yolen.framework.exception.BadRequestException;
 import com.yolen.framework.exception.BusinessException;
 import com.yolen.framework.exception.ForbiddenException;
-import com.yolen.common.util.BCryptUtil;
-import com.yolen.framework.util.JwtUtil;
-import com.yolen.framework.util.RedisUtil;
-import com.yolen.framework.util.RequestUtil;
+import com.yolen.common.util.BCryptUtils;
+import com.yolen.framework.util.JwtUtils;
+import com.yolen.framework.util.RedisUtils;
+import com.yolen.framework.util.RequestUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import lombok.RequiredArgsConstructor;
@@ -46,7 +46,7 @@ public class AuthServiceImpl implements IAuthService {
     private SysRoleRpcService sysRoleRpcService;
 
     /** JWT 工具类 */
-    private final JwtUtil jwtUtil;
+    private final JwtUtils jwtUtils;
 
     /** JWT 配置 */
     private final JwtProperties jwtProperties;
@@ -55,7 +55,7 @@ public class AuthServiceImpl implements IAuthService {
     private final CacheProperties cacheProperties;
 
     /** Redis 工具类 */
-    private final RedisUtil redisUtil;
+    private final RedisUtils redisUtils;
 
     /** 登录日志异步服务 */
     private final LoginLogAsyncService loginLogAsyncService;
@@ -88,7 +88,7 @@ public class AuthServiceImpl implements IAuthService {
         }
 
         // 3. 密码校验
-        if (!BCryptUtil.matches(password, user.getPassword())) {
+        if (!BCryptUtils.matches(password, user.getPassword())) {
             recordLoginFailure(username);
             throw new BadRequestException("用户名或密码错误");
         }
@@ -103,11 +103,11 @@ public class AuthServiceImpl implements IAuthService {
 
         // 6. 生成双JWT令牌，存入Redis
         String userId = String.valueOf(user.getId());
-        String accessToken = jwtUtil.generateToken(userId, user.getUsername());
-        String refreshToken = jwtUtil.generateRefreshToken(userId, user.getUsername());
-        redisUtil.set(cacheProperties.getTokenKey() + userId, accessToken,
+        String accessToken = jwtUtils.generateToken(userId, user.getUsername());
+        String refreshToken = jwtUtils.generateRefreshToken(userId, user.getUsername());
+        redisUtils.set(cacheProperties.getTokenKey() + userId, accessToken,
                 jwtProperties.getExpire(), TimeUnit.MILLISECONDS);
-        redisUtil.set(cacheProperties.getRefreshTokenKey() + userId, refreshToken,
+        redisUtils.set(cacheProperties.getRefreshTokenKey() + userId, refreshToken,
                 jwtProperties.getRefreshExpire(), TimeUnit.MILLISECONDS);
 
         // 7. 通过Dubbo RPC获取用户权限，缓存到Redis（过期时间独立于JWT）
@@ -119,7 +119,7 @@ public class AuthServiceImpl implements IAuthService {
             throw new BusinessException("系统服务暂不可用，请稍后重试");
         }
         if (perms != null && !perms.isEmpty()) {
-            redisUtil.set(cacheProperties.getPermsKey() + userId, String.join(",", perms),
+            redisUtils.set(cacheProperties.getPermsKey() + userId, String.join(",", perms),
                     cacheProperties.getPermTtl(), TimeUnit.SECONDS);
         }
 
@@ -131,7 +131,7 @@ public class AuthServiceImpl implements IAuthService {
         result.put("nickname", user.getNickname());
 
         // 8. 记录登录日志（异步，不影响登录流程）
-        String ip = RequestUtil.getClientIp();
+        String ip = RequestUtils.getClientIp();
         if (ip == null || ip.isBlank()) {
             ip = request.getRemoteAddr();
         }
@@ -150,34 +150,34 @@ public class AuthServiceImpl implements IAuthService {
     @Override
     public Map<String, Object> refresh(String refreshToken) {
         // 1. 基本校验：签名、过期
-        if (jwtUtil.isTokenInvalid(refreshToken)) {
+        if (jwtUtils.isTokenInvalid(refreshToken)) {
             throw new BadRequestException("RefreshToken无效或已过期，请重新登录");
         }
 
         // 2. 类型校验：必须是RefreshToken
-        if (!jwtUtil.isRefreshToken(refreshToken)) {
+        if (!jwtUtils.isRefreshToken(refreshToken)) {
             throw new BadRequestException("令牌类型错误");
         }
 
         // 3. 提取用户信息
-        String userId = jwtUtil.getUserId(refreshToken);
-        String username = jwtUtil.getUsername(refreshToken);
+        String userId = jwtUtils.getUserId(refreshToken);
+        String username = jwtUtils.getUsername(refreshToken);
         if (userId == null) {
             throw new BadRequestException("RefreshToken无效");
         }
 
         // 4. 校验Redis中的RefreshToken是否一致（防止已吊销的旧token被重用）
-        String cached = redisUtil.get(cacheProperties.getRefreshTokenKey() + userId);
+        String cached = redisUtils.get(cacheProperties.getRefreshTokenKey() + userId);
         if (cached == null || !cached.equals(refreshToken)) {
             throw new BadRequestException("RefreshToken已失效，请重新登录");
         }
 
         // 5. 轮转：签发新的双Token并更新Redis
-        String newAccessToken = jwtUtil.generateToken(userId, username);
-        String newRefreshToken = jwtUtil.generateRefreshToken(userId, username);
-        redisUtil.set(cacheProperties.getTokenKey() + userId, newAccessToken,
+        String newAccessToken = jwtUtils.generateToken(userId, username);
+        String newRefreshToken = jwtUtils.generateRefreshToken(userId, username);
+        redisUtils.set(cacheProperties.getTokenKey() + userId, newAccessToken,
                 jwtProperties.getExpire(), TimeUnit.MILLISECONDS);
-        redisUtil.set(cacheProperties.getRefreshTokenKey() + userId, newRefreshToken,
+        redisUtils.set(cacheProperties.getRefreshTokenKey() + userId, newRefreshToken,
                 jwtProperties.getRefreshExpire(), TimeUnit.MILLISECONDS);
 
         Map<String, Object> result = new HashMap<>();
@@ -192,9 +192,9 @@ public class AuthServiceImpl implements IAuthService {
      */
     @Override
     public void logout(Long userId) {
-        redisUtil.delete(cacheProperties.getTokenKey() + userId);
-        redisUtil.delete(cacheProperties.getRefreshTokenKey() + userId);
-        redisUtil.delete(cacheProperties.getPermsKey() + userId);
+        redisUtils.delete(cacheProperties.getTokenKey() + userId);
+        redisUtils.delete(cacheProperties.getRefreshTokenKey() + userId);
+        redisUtils.delete(cacheProperties.getPermsKey() + userId);
     }
 
     // ==================== 防暴力破解 ====================
@@ -211,8 +211,8 @@ public class AuthServiceImpl implements IAuthService {
      */
     private void checkLoginLocked(String username) {
         String lockKey = cacheProperties.getLoginLockKey() + username;
-        if (redisUtil.hasKey(lockKey)) {
-            long remain = redisUtil.getExpire(lockKey, TimeUnit.SECONDS);
+        if (redisUtils.hasKey(lockKey)) {
+            long remain = redisUtils.getExpire(lockKey, TimeUnit.SECONDS);
             throw new ForbiddenException("账号已被锁定，请" + formatDuration(remain) + "后重试");
         }
     }
@@ -223,23 +223,23 @@ public class AuthServiceImpl implements IAuthService {
      */
     private void recordLoginFailure(String username) {
         String failKey = cacheProperties.getLoginFailKey() + username;
-        Long count = redisUtil.incr(failKey);
+        Long count = redisUtils.incr(failKey);
         if (count == 1) {
-            redisUtil.expire(failKey, cacheProperties.getLoginFailWindow(), TimeUnit.SECONDS);
+            redisUtils.expire(failKey, cacheProperties.getLoginFailWindow(), TimeUnit.SECONDS);
         }
         if (count >= cacheProperties.getLoginFailMax()) {
             // 累计锁定轮次 +1，取对应时长
             String levelKey = cacheProperties.getLoginLockLevelKey() + username;
-            Long level = redisUtil.incr(levelKey);
+            Long level = redisUtils.incr(levelKey);
             if (level == 1) {
-                redisUtil.expire(levelKey, LOCK_LEVEL_TTL, TimeUnit.SECONDS);
+                redisUtils.expire(levelKey, LOCK_LEVEL_TTL, TimeUnit.SECONDS);
             }
             int index = (int) Math.min(level - 1, LOCK_DURATIONS.length - 1);
             long lockSeconds = LOCK_DURATIONS[index];
 
             String lockKey = cacheProperties.getLoginLockKey() + username;
-            redisUtil.set(lockKey, String.valueOf(level), lockSeconds, TimeUnit.SECONDS);
-            redisUtil.delete(failKey);
+            redisUtils.set(lockKey, String.valueOf(level), lockSeconds, TimeUnit.SECONDS);
+            redisUtils.delete(failKey);
         }
     }
 
@@ -248,8 +248,8 @@ public class AuthServiceImpl implements IAuthService {
      * @param username 用户名
      */
     private void clearLoginFailure(String username) {
-        redisUtil.delete(cacheProperties.getLoginFailKey() + username);
-        redisUtil.delete(cacheProperties.getLoginLockLevelKey() + username);
+        redisUtils.delete(cacheProperties.getLoginFailKey() + username);
+        redisUtils.delete(cacheProperties.getLoginLockLevelKey() + username);
     }
 
     /**

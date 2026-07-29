@@ -1,8 +1,8 @@
 package com.yolen.framework.mybatis;
 
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
-import com.yolen.common.util.DateUtil;
-import com.yolen.framework.util.RequestUtil;
+import com.yolen.common.util.DateUtils;
+import com.yolen.framework.util.RequestUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.reflection.MetaObject;
 import org.springframework.stereotype.Component;
@@ -27,8 +27,8 @@ public class MyMetaObjectHandler implements MetaObjectHandler {
      */
     @Override
     public void insertFill(MetaObject metaObject) {
-        this.strictInsertFill(metaObject, "createTime", LocalDateTime.class, DateUtil.nowDateTime());
-        this.strictInsertFill(metaObject, "updateTime", LocalDateTime.class, DateUtil.nowDateTime());
+        this.strictInsertFill(metaObject, "createTime", LocalDateTime.class, DateUtils.nowDateTime());
+        this.strictInsertFill(metaObject, "updateTime", LocalDateTime.class, DateUtils.nowDateTime());
         this.strictInsertFill(metaObject, "createBy", String.class, getCurrentUser());
         this.strictInsertFill(metaObject, "updateBy", String.class, getCurrentUser());
     }
@@ -39,7 +39,7 @@ public class MyMetaObjectHandler implements MetaObjectHandler {
      */
     @Override
     public void updateFill(MetaObject metaObject) {
-        this.strictUpdateFill(metaObject, "updateTime", LocalDateTime.class, DateUtil.nowDateTime());
+        this.strictUpdateFill(metaObject, "updateTime", LocalDateTime.class, DateUtils.nowDateTime());
         this.strictUpdateFill(metaObject, "updateBy", String.class, getCurrentUser());
     }
 
@@ -48,7 +48,7 @@ public class MyMetaObjectHandler implements MetaObjectHandler {
      * @return 操作人标识
      */
     private String getCurrentUser() {
-        String username = RequestUtil.getCurrentUsername();
+        String username = RequestUtils.getCurrentUsername();
         return username != null ? username : DEFAULT_OPERATOR;
     }
 }

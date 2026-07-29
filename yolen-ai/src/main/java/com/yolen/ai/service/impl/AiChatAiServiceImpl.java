@@ -5,7 +5,7 @@ import com.yolen.ai.dto.ChatRequestDTO;
 import com.yolen.ai.model.ChatMessage;
 import com.yolen.ai.service.IAiChatService;
 import com.yolen.ai.service.IChatSessionService;
-import com.yolen.framework.util.RequestUtil;
+import com.yolen.framework.util.RequestUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
@@ -50,7 +50,7 @@ public class AiChatAiServiceImpl implements IAiChatService {
     public void chat(ChatRequestDTO request, SseEmitter emitter) {
         String sessionId = request.getSessionId();
         String message = request.getMessage();
-        String userId = RequestUtil.getCurrentUserId();
+        String userId = RequestUtils.getCurrentUserId();
         long startTime = System.currentTimeMillis();
 
         try {

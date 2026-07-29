@@ -1,9 +1,9 @@
 package com.yolen.framework.mybatis;
 
 import com.yolen.framework.config.properties.SlowSqlProperties;
-import com.yolen.common.util.DateUtil;
-import com.yolen.framework.util.RequestUtil;
-import com.yolen.framework.util.SensitiveMaskUtil;
+import com.yolen.common.util.DateUtils;
+import com.yolen.framework.util.RequestUtils;
+import com.yolen.framework.util.SensitiveMaskUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.executor.statement.StatementHandler;
@@ -42,16 +42,16 @@ public class SlowSqlPlugin implements Interceptor {
      */
     @Override
     public Object intercept(Invocation invocation) throws Throwable {
-        long start = DateUtil.currentTimeMillis();
+        long start = DateUtils.currentTimeMillis();
         Object result = invocation.proceed();
-        long cost = DateUtil.elapsedMillis(start);
+        long cost = DateUtils.elapsedMillis(start);
 
         if (cost >= slowSqlProperties.getSlowThresholdMs()) {
             StatementHandler handler = (StatementHandler) invocation.getTarget();
             String sql = handler.getBoundSql().getSql().replaceAll("\\s+", " ");
             String params = handler.getBoundSql().getParameterObject() != null
-                    ? SensitiveMaskUtil.mask(handler.getBoundSql().getParameterObject().toString()) : "";
-            String url = RequestUtil.getRequestUri();
+                    ? SensitiveMaskUtils.mask(handler.getBoundSql().getParameterObject().toString()) : "";
+            String url = RequestUtils.getRequestUri();
 
             log.warn("""
                             

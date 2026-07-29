@@ -1,9 +1,9 @@
 package com.yolen.framework.security;
 
 import com.yolen.framework.config.properties.CacheProperties;
-import com.yolen.framework.util.JwtUtil;
-import com.yolen.framework.util.RedisUtil;
-import com.yolen.framework.util.RequestUtil;
+import com.yolen.framework.util.JwtUtils;
+import com.yolen.framework.util.RedisUtils;
+import com.yolen.framework.util.RequestUtils;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -37,10 +37,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private static final String BEARER_PREFIX = "Bearer ";
 
     /** JWT 工具类 */
-    private final JwtUtil jwtUtil;
+    private final JwtUtils jwtUtils;
 
     /** Redis 工具类 */
-    private final RedisUtil redisUtil;
+    private final RedisUtils redisUtils;
 
     /** 缓存配置 */
     private final CacheProperties cacheProperties;
@@ -65,12 +65,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         // 校验 token 签名与过期，并拒绝 RefreshToken 用作访问凭证
-        if (jwtUtil.isTokenInvalid(token) || jwtUtil.isRefreshToken(token)) {
+        if (jwtUtils.isTokenInvalid(token) || jwtUtils.isRefreshToken(token)) {
             filterChain.doFilter(request, response);
             return;
         }
 
-        String userId = jwtUtil.getUserId(token);
+        String userId = jwtUtils.getUserId(token);
         if (userId == null) {
             filterChain.doFilter(request, response);
             return;
@@ -91,7 +91,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
      * @return token字符串，未找到返回null
      */
     private String extractToken(HttpServletRequest request) {
-        String header = request.getHeader(RequestUtil.HEADER_AUTHORIZATION);
+        String header = request.getHeader(RequestUtils.HEADER_AUTHORIZATION);
         if (StringUtils.hasText(header) && header.startsWith(BEARER_PREFIX)) {
             return header.substring(BEARER_PREFIX.length());
         }
@@ -105,7 +105,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
      */
     private Set<SimpleGrantedAuthority> loadAuthorities(String userId) {
         try {
-            String cached = redisUtil.get(cacheProperties.getPermsKey() + userId);
+            String cached = redisUtils.get(cacheProperties.getPermsKey() + userId);
             if (cached == null || cached.isEmpty()) {
                 return Collections.emptySet();
             }

@@ -2,7 +2,7 @@ package com.yolen.system.sys.controller;
 
 import com.yolen.common.response.PageResult;
 import com.yolen.common.response.Result;
-import com.yolen.common.util.ExcelUtil;
+import com.yolen.common.util.ExcelUtils;
 import com.yolen.system.sys.dto.SysRoleAddDTO;
 import com.yolen.system.sys.dto.SysRolePageQuery;
 import com.yolen.system.sys.dto.SysRoleUpdateDTO;
@@ -107,6 +107,6 @@ public class SysRoleController {
     @Operation(summary = "导出角色列表")
     public void export(HttpServletResponse response) {
         List<SysRoleExportVO> list = sysRoleService.exportRoles();
-        ExcelUtil.export(response, list, SysRoleExportVO.class, "角色列表");
+        ExcelUtils.export(response, list, SysRoleExportVO.class, "角色列表");
     }
 }

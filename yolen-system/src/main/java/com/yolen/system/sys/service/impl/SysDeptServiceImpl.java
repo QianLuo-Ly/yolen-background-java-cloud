@@ -3,7 +3,7 @@ package com.yolen.system.sys.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yolen.framework.exception.BadRequestException;
-import com.yolen.framework.util.BeanConvertUtil;
+import com.yolen.framework.util.BeanConvertUtils;
 import com.yolen.system.sys.dto.SysDeptAddDTO;
 import com.yolen.system.sys.dto.SysDeptUpdateDTO;
 import com.yolen.system.sys.entity.SysDeptEntity;
@@ -37,7 +37,7 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDeptEntity
     public List<SysDeptVO> listTree() {
         List<SysDeptEntity> all = this.list(new LambdaQueryWrapper<SysDeptEntity>()
                 .orderByAsc(SysDeptEntity::getSort));
-        List<SysDeptVO> vos = BeanConvertUtil.convertList(all, SysDeptVO.class);
+        List<SysDeptVO> vos = BeanConvertUtils.convertList(all, SysDeptVO.class);
         return buildTree(vos, 0L);
     }
 
@@ -50,7 +50,7 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDeptEntity
     @Transactional(readOnly = true)
     public SysDeptVO getDeptById(Long id) {
         SysDeptEntity entity = this.getById(id);
-        return BeanConvertUtil.convert(entity, SysDeptVO.class);
+        return BeanConvertUtils.convert(entity, SysDeptVO.class);
     }
 
     /**
@@ -60,7 +60,7 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDeptEntity
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void addDept(SysDeptAddDTO dto) {
-        SysDeptEntity entity = BeanConvertUtil.convert(dto, SysDeptEntity.class);
+        SysDeptEntity entity = BeanConvertUtils.convert(dto, SysDeptEntity.class);
         if (entity.getParentId() == null) {
             entity.setParentId(0L);
         }
@@ -80,7 +80,7 @@ public class SysDeptServiceImpl extends ServiceImpl<SysDeptMapper, SysDeptEntity
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateDept(SysDeptUpdateDTO dto) {
-        SysDeptEntity entity = BeanConvertUtil.convert(dto, SysDeptEntity.class);
+        SysDeptEntity entity = BeanConvertUtils.convert(dto, SysDeptEntity.class);
         this.updateById(entity);
     }
 

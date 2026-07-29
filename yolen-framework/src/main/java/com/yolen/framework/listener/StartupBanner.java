@@ -1,6 +1,6 @@
 package com.yolen.framework.listener;
 
-import com.yolen.common.util.DateUtil;
+import com.yolen.common.util.DateUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -32,7 +32,7 @@ public class StartupBanner implements ApplicationListener<ApplicationReadyEvent>
         String appName = env.getProperty("spring.application.name", "Unknown");
         String port = env.getProperty("server.port", env.getProperty("local.server.port", "?"));
         long uptime = ManagementFactory.getRuntimeMXBean().getUptime();
-        String time = DateUtil.formatUptime(uptime);
+        String time = DateUtils.formatUptime(uptime);
         boolean isReactive = "reactive".equalsIgnoreCase(env.getProperty("spring.main.web-application-type"));
         String docUrl = isReactive ? "无" : "http://localhost:" + port + env.getProperty("springdoc.swagger-ui.path", "/swagger-ui.html");
 

@@ -19,7 +19,7 @@ import java.util.Locale;
  * {@code I18nUtil.getMessage("user.exists", "用户不存在")}
  */
 @Component
-public class I18nUtil {
+public class I18nUtils {
 
     private static MessageSource messageSource;
 
@@ -28,7 +28,7 @@ public class I18nUtil {
 
     @PostConstruct
     public void init() {
-        I18nUtil.messageSource = injectedMessageSource;
+        I18nUtils.messageSource = injectedMessageSource;
     }
 
     /**

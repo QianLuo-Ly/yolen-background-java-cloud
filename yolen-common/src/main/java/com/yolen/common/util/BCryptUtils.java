@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
  * @Describe: BCrypt密码工具 — 加密强度固定为 12（安全常量，修改会导致已有密码失效）
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public final class BCryptUtil {
+public final class BCryptUtils {
 
     private static final int STRENGTH = 12;
 

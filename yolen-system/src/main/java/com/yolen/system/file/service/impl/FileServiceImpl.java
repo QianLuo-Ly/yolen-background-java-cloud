@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yolen.common.response.PageResult;
 import org.apache.commons.lang3.StringUtils;
-import com.yolen.framework.util.FileUploadUtil;
+import com.yolen.framework.util.FileUploadUtils;
 import com.yolen.system.file.dto.SysFilePageQuery;
 import com.yolen.system.file.entity.SysFileEntity;
 import com.yolen.system.file.mapper.SysFileMapper;
@@ -29,7 +29,7 @@ import java.util.List;
 public class FileServiceImpl extends ServiceImpl<SysFileMapper, SysFileEntity> implements IFileService {
 
     /** 文件操作工具 */
-    private final FileUploadUtil fileUploadUtil;
+    private final FileUploadUtils fileUploadUtils;
 
     /**
      * 上传文件：保存到磁盘并写入数据库
@@ -38,14 +38,14 @@ public class FileServiceImpl extends ServiceImpl<SysFileMapper, SysFileEntity> i
      */
     @Override
     public SysFileEntity upload(MultipartFile file) throws IOException {
-        String url = fileUploadUtil.upload(file);
+        String url = fileUploadUtils.upload(file);
         SysFileEntity entity = new SysFileEntity();
         entity.setOriginalName(file.getOriginalFilename());
-        entity.setStoredName(fileUploadUtil.extractStoredName(url));
-        entity.setFilePath(fileUploadUtil.extractRelativePath(url));
+        entity.setStoredName(fileUploadUtils.extractStoredName(url));
+        entity.setFilePath(fileUploadUtils.extractRelativePath(url));
         entity.setFileUrl(url);
         entity.setFileSize(file.getSize());
-        entity.setExtension(fileUploadUtil.getExtension(file.getOriginalFilename()));
+        entity.setExtension(fileUploadUtils.getExtension(file.getOriginalFilename()));
         entity.setMimeType(file.getContentType());
         save(entity);
         return entity;
@@ -77,7 +77,7 @@ public class FileServiceImpl extends ServiceImpl<SysFileMapper, SysFileEntity> i
         if (entity == null) {
             return;
         }
-        fileUploadUtil.deleteFile(entity.getFilePath());
+        fileUploadUtils.deleteFile(entity.getFilePath());
         removeById(id);
     }
 

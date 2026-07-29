@@ -1,36 +1,27 @@
 package com.yolen.common.util;
 
-import com.google.zxing.BarcodeFormat;
-import com.google.zxing.EncodeHintType;
-import com.google.zxing.WriterException;
-import com.google.zxing.client.j2se.MatrixToImageWriter;
-import com.google.zxing.common.BitMatrix;
-import com.google.zxing.qrcode.QRCodeWriter;
-import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
+import cn.hutool.extra.qrcode.QrCodeUtil;
+import cn.hutool.extra.qrcode.QrConfig;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import javax.imageio.ImageIO;
-import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.Base64;
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 11:00
- * @Describe: 二维码生成工具类（基于ZXing）—— 纯码/带Logo，输出Base64/文件/流
+ * @Describe: 二维码生成工具类（基于 Hutool QrCodeUtil + ZXing）
  */
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public final class QrCodeUtil {
+public final class QrCodeUtils {
 
     private static final int DEFAULT_SIZE = 300;
 
@@ -53,16 +44,10 @@ public final class QrCodeUtil {
      * @return PNG 格式的 Base64 字符串
      */
     public static String toBase64(String content, int width, int height) {
-        try {
-            BitMatrix matrix = encode(content, width, height);
-            BufferedImage image = MatrixToImageWriter.toBufferedImage(matrix);
-            ByteArrayOutputStream bos = new ByteArrayOutputStream();
-            ImageIO.write(image, "png", bos);
-            return Base64.getEncoder().encodeToString(bos.toByteArray());
-        } catch (WriterException | IOException e) {
-            log.error("生成二维码Base64失败", e);
-            throw new RuntimeException("生成二维码失败", e);
-        }
+        String base64 = QrCodeUtil.generateAsBase64(content,
+                new QrConfig(width, height), "png");
+        log.debug("二维码Base64生成成功: content={}, size={}x{}", content, width, height);
+        return base64;
     }
 
     // ==================== 带Logo的Base64 ====================
@@ -77,19 +62,20 @@ public final class QrCodeUtil {
      * @param logoH    Logo 高度（像素）
      * @return PNG 格式的 Base64 字符串
      */
-    public static String toBase64WithLogo(String content, String logoPath, int width, int height, int logoW, int logoH) {
+    public static String toBase64WithLogo(String content, String logoPath, int width, int height,
+                                          int logoW, int logoH) {
         try {
-            BufferedImage image = MatrixToImageWriter.toBufferedImage(encode(content, width, height));
-            Graphics2D g = image.createGraphics();
+            QrConfig config = new QrConfig(width, height);
             if (logoPath != null && !logoPath.isEmpty()) {
-                BufferedImage logo = ImageIO.read(new File(logoPath));
-                g.drawImage(logo, (width - logoW) / 2, (height - logoH) / 2, logoW, logoH, null);
+                config.setImg(logoPath);
             }
-            g.dispose();
+            BufferedImage image = QrCodeUtil.generate(content, config);
             ByteArrayOutputStream bos = new ByteArrayOutputStream();
             ImageIO.write(image, "png", bos);
-            return Base64.getEncoder().encodeToString(bos.toByteArray());
-        } catch (WriterException | IOException e) {
+            String base64 = Base64.getEncoder().encodeToString(bos.toByteArray());
+            log.debug("带Logo二维码Base64生成成功: content={}", content);
+            return base64;
+        } catch (IOException e) {
             log.error("生成带Logo二维码失败", e);
             throw new RuntimeException("生成带Logo二维码失败", e);
         }
@@ -114,12 +100,8 @@ public final class QrCodeUtil {
      * @param file    目标文件
      */
     public static void toFile(String content, int width, int height, File file) {
-        try {
-            MatrixToImageWriter.writeToPath(encode(content, width, height), "png", file.toPath());
-        } catch (WriterException | IOException e) {
-            log.error("输出二维码到文件失败: {}", file, e);
-            throw new RuntimeException("输出二维码到文件失败", e);
-        }
+        QrCodeUtil.generate(content, new QrConfig(width, height), file);
+        log.debug("二维码写入文件成功: file={}", file);
     }
 
     /**
@@ -144,28 +126,13 @@ public final class QrCodeUtil {
      */
     public static void toStream(String content, int width, int height, OutputStream os) {
         try {
-            BufferedImage image = MatrixToImageWriter.toBufferedImage(encode(content, width, height));
+            BufferedImage image = QrCodeUtil.generate(content,
+                    new QrConfig(width, height));
             ImageIO.write(image, "png", os);
-        } catch (WriterException | IOException e) {
+            log.debug("二维码写入流成功: content={}", content);
+        } catch (IOException e) {
             log.error("输出二维码到流失败", e);
             throw new RuntimeException("输出二维码到流失败", e);
         }
-    }
-
-    // ---- private ----
-
-    /**
-     * 底层编码：将内容编码为 ZXing BitMatrix
-     * @param content 内容
-     * @param width   宽度
-     * @param height  高度
-     * @return 编码后的矩阵
-     */
-    private static BitMatrix encode(String content, int width, int height) throws WriterException {
-        Map<EncodeHintType, Object> hints = new HashMap<>();
-        hints.put(EncodeHintType.CHARACTER_SET, StandardCharsets.UTF_8.name());
-        hints.put(EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.H);
-        hints.put(EncodeHintType.MARGIN, 1);
-        return new QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, width, height, hints);
     }
 }

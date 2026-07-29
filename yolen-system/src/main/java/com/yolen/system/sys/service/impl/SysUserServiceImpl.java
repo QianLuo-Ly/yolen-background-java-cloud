@@ -10,11 +10,10 @@ import com.yolen.api.vo.SysUserRpcVO;
 import com.yolen.common.enums.UserStatusEnum;
 import com.yolen.framework.exception.BadRequestException;
 import com.yolen.common.response.PageResult;
-import com.yolen.common.util.BCryptUtil;
-import com.yolen.common.util.StringUtil;
-import com.yolen.framework.util.BeanConvertUtil;
-import com.yolen.framework.util.RequestUtil;
-import org.apache.commons.lang3.StringUtils;
+import com.yolen.common.util.BCryptUtils;
+import com.yolen.common.util.StringUtils;
+import com.yolen.framework.util.BeanConvertUtils;
+import com.yolen.framework.util.RequestUtils;
 import com.yolen.system.sys.dto.SysUserProfileDTO;
 import com.yolen.system.sys.dto.SysUserRegisterDTO;
 import com.yolen.system.sys.entity.SysMenuEntity;
@@ -31,7 +30,7 @@ import com.yolen.system.sys.service.ISysRoleService;
 import com.yolen.system.sys.service.ISysUserRoleService;
 import com.yolen.system.sys.service.ISysUserService;
 import com.yolen.framework.config.properties.CacheProperties;
-import com.yolen.framework.util.RedisUtil;
+import com.yolen.framework.util.RedisUtils;
 import com.yolen.system.sys.vo.SysUserExportVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -69,7 +68,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
     private final ISysRoleService sysRoleService;
 
     /** Redis 工具类 */
-    private final RedisUtil redisUtil;
+    private final RedisUtils redisUtils;
 
     /** 缓存配置 */
     private final CacheProperties cacheProperties;
@@ -85,7 +84,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
     @Transactional(readOnly = true)
     public SysUserRpcVO getUserById(Long id) {
         SysUserEntity entity = this.getById(id);
-        return BeanConvertUtil.convert(entity, SysUserRpcVO.class);
+        return BeanConvertUtils.convert(entity, SysUserRpcVO.class);
     }
 
     /**
@@ -97,7 +96,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
     @Transactional(readOnly = true)
     public PageResult<SysUserRpcVO> pageUsers(SysUserPageQuery query) {
         Page<SysUserEntity> page = this.page(new Page<>(query.getCurrent(), query.getSize()), null);
-        List<SysUserRpcVO> records = BeanConvertUtil.convertList(page.getRecords(), SysUserRpcVO.class);
+        List<SysUserRpcVO> records = BeanConvertUtils.convertList(page.getRecords(), SysUserRpcVO.class);
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);
     }
 
@@ -113,8 +112,8 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
                 .eq(SysUserEntity::getUsername, dto.getUsername())) > 0) {
             throw new BadRequestException("用户名已存在");
         }
-        SysUserEntity entity = BeanConvertUtil.convert(dto, SysUserEntity.class);
-        entity.setPassword(BCryptUtil.encode(dto.getPassword()));
+        SysUserEntity entity = BeanConvertUtils.convert(dto, SysUserEntity.class);
+        entity.setPassword(BCryptUtils.encode(dto.getPassword()));
         this.save(entity);
     }
 
@@ -125,9 +124,9 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateUser(SysUserUpdateRpcDTO dto) {
-        SysUserEntity entity = BeanConvertUtil.convert(dto, SysUserEntity.class);
-        if (StringUtils.isNotBlank(dto.getPassword())) {
-            entity.setPassword(BCryptUtil.encode(dto.getPassword()));
+        SysUserEntity entity = BeanConvertUtils.convert(dto, SysUserEntity.class);
+        if (org.apache.commons.lang3.StringUtils.isNotBlank(dto.getPassword())) {
+            entity.setPassword(BCryptUtils.encode(dto.getPassword()));
         } else {
             entity.setPassword(null);
         }
@@ -153,7 +152,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateProfile(SysUserProfileDTO dto) {
-        String currentUserId = RequestUtil.getCurrentUserId();
+        String currentUserId = RequestUtils.getCurrentUserId();
         if (currentUserId == null) {
             throw new BadRequestException("未获取到当前用户信息");
         }
@@ -162,7 +161,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
             throw new BadRequestException("用户不存在");
         }
         // 只更新允许修改的字段
-        if (StringUtils.isNotBlank(dto.getNickname())) {
+        if (org.apache.commons.lang3.StringUtils.isNotBlank(dto.getNickname())) {
             entity.setNickname(dto.getNickname());
         }
         if (dto.getPhone() != null) {
@@ -171,8 +170,8 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
         if (dto.getEmail() != null) {
             entity.setEmail(dto.getEmail());
         }
-        if (StringUtils.isNotBlank(dto.getPassword())) {
-            entity.setPassword(BCryptUtil.encode(dto.getPassword()));
+        if (org.apache.commons.lang3.StringUtils.isNotBlank(dto.getPassword())) {
+            entity.setPassword(BCryptUtils.encode(dto.getPassword()));
         }
         if (dto.getAvatar() != null) {
             entity.setAvatar(dto.getAvatar());
@@ -194,7 +193,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
         }
         SysUserEntity entity = new SysUserEntity();
         entity.setUsername(dto.getUsername());
-        entity.setPassword(BCryptUtil.encode(dto.getPassword()));
+        entity.setPassword(BCryptUtils.encode(dto.getPassword()));
         entity.setStatus(UserStatusEnum.ENABLED);
         this.save(entity);
         // 自动分配普通用户角色
@@ -224,7 +223,7 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
             sysUserRoleService.saveBatch(entities);
         }
         // 清理该用户的权限缓存，下次请求时重新从 DB 加载
-        redisUtil.delete(cacheProperties.getPermsKey() + userId);
+        redisUtils.delete(cacheProperties.getPermsKey() + userId);
     }
 
     // ==================== 导出 ====================
@@ -237,10 +236,10 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
     @Transactional(readOnly = true)
     public List<SysUserExportVO> exportUsers() {
         List<SysUserEntity> list = this.list();
-        List<SysUserExportVO> vos = BeanConvertUtil.convertList(list, SysUserExportVO.class);
+        List<SysUserExportVO> vos = BeanConvertUtils.convertList(list, SysUserExportVO.class);
         vos.forEach(v -> {
-            v.setPhone(StringUtil.maskMobile(v.getPhone()));
-            v.setEmail(StringUtil.maskEmail(v.getEmail()));
+            v.setPhone(StringUtils.maskMobile(v.getPhone()));
+            v.setEmail(StringUtils.maskEmail(v.getEmail()));
         });
         return vos;
     }

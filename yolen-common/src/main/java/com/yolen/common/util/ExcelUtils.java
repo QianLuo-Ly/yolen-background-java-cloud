@@ -20,7 +20,7 @@ import java.util.List;
  */
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public final class ExcelUtil {
+public final class ExcelUtils {
 
     /**
      * 导出 Excel 并写入 HTTP 响应（供前端下载），列头由 clazz 字段上的 @ExcelProperty 注解定义

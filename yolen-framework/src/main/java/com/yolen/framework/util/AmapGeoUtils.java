@@ -1,6 +1,6 @@
 package com.yolen.framework.util;
 
-import com.yolen.common.util.JsonUtil;
+import com.yolen.common.util.JsonUtils;
 import com.yolen.framework.config.properties.AmapProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,7 +17,7 @@ import java.util.Map;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class AmapGeoUtil {
+public class AmapGeoUtils {
 
     private static final String AMAP_REVERSE_GEO_URL = "https://restapi.amap.com/v3/geocode/regeo";
 
@@ -43,7 +43,7 @@ public class AmapGeoUtil {
                     .retrieve()
                     .body(String.class);
 
-            Map<String, Object> result = JsonUtil.fromJsonToMap(json);
+            Map<String, Object> result = JsonUtils.fromJsonToMap(json);
             if (result == null || !"1".equals(String.valueOf(result.get("status")))) {
                 log.warn("高德逆地理编码请求失败: {}", result != null ? result.get("info") : "响应为空");
                 return null;

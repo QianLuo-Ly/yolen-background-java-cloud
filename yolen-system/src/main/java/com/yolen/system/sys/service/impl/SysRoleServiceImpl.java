@@ -5,7 +5,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yolen.framework.exception.BadRequestException;
 import com.yolen.common.response.PageResult;
-import com.yolen.framework.util.BeanConvertUtil;
+import com.yolen.framework.util.BeanConvertUtils;
 import com.yolen.system.sys.dto.SysRoleAddDTO;
 import com.yolen.system.sys.dto.SysRolePageQuery;
 import com.yolen.system.sys.dto.SysRoleUpdateDTO;
@@ -50,7 +50,7 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRoleEntity
     @Transactional(readOnly = true)
     public SysRoleVO getRoleById(Long id) {
         SysRoleEntity entity = this.getById(id);
-        return BeanConvertUtil.convert(entity, SysRoleVO.class);
+        return BeanConvertUtils.convert(entity, SysRoleVO.class);
     }
 
     /**
@@ -63,7 +63,7 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRoleEntity
     public PageResult<SysRoleVO> pageRoles(SysRolePageQuery query) {
         Page<SysRoleEntity> page = this.page(new Page<>(query.getCurrent(), query.getSize()),
                 new LambdaQueryWrapper<SysRoleEntity>().orderByAsc(SysRoleEntity::getSort));
-        List<SysRoleVO> records = BeanConvertUtil.convertList(page.getRecords(), SysRoleVO.class);
+        List<SysRoleVO> records = BeanConvertUtils.convertList(page.getRecords(), SysRoleVO.class);
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);
     }
 
@@ -74,7 +74,7 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRoleEntity
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void addRole(SysRoleAddDTO dto) {
-        SysRoleEntity entity = BeanConvertUtil.convert(dto, SysRoleEntity.class);
+        SysRoleEntity entity = BeanConvertUtils.convert(dto, SysRoleEntity.class);
         this.save(entity);
     }
 
@@ -85,7 +85,7 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRoleEntity
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateRole(SysRoleUpdateDTO dto) {
-        SysRoleEntity entity = BeanConvertUtil.convert(dto, SysRoleEntity.class);
+        SysRoleEntity entity = BeanConvertUtils.convert(dto, SysRoleEntity.class);
         this.updateById(entity);
     }
 
@@ -120,7 +120,7 @@ public class SysRoleServiceImpl extends ServiceImpl<SysRoleMapper, SysRoleEntity
     public List<SysRoleExportVO> exportRoles() {
         List<SysRoleEntity> list = this.list(new LambdaQueryWrapper<SysRoleEntity>()
                 .orderByAsc(SysRoleEntity::getSort));
-        return BeanConvertUtil.convertList(list, SysRoleExportVO.class);
+        return BeanConvertUtils.convertList(list, SysRoleExportVO.class);
     }
 
 }

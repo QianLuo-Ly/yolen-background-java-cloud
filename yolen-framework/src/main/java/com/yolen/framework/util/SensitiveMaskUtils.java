@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
  * @Describe: 日志敏感字段脱敏工具，将 SQL 参数中的密码等替换为 ***
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public final class SensitiveMaskUtil {
+public final class SensitiveMaskUtils {
 
     /** 敏感字段关键词列表 */
     private static final String[] SENSITIVE_KEYS = {
