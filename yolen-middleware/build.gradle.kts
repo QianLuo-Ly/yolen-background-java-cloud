@@ -11,7 +11,11 @@ dependencies {
     implementation("org.apache.httpcomponents.client5:httpclient5")
 
     // RocketMQ
-    implementation("org.apache.rocketmq:rocketmq-spring-boot-starter:${property("rocketmqVersion")}")
+    implementation("org.apache.rocketmq:rocketmq-spring-boot-starter:${property("rocketmqVersion")}") {
+        exclude(group = "commons-beanutils", module = "commons-beanutils")
+    }
+    // commons-beanutils：RocketMQ 传递引入（commons-validator），显式锁定 1.11.0 修复 CVE-2025-48734
+    implementation("commons-beanutils:commons-beanutils:1.11.0")
 
     // Redisson 分布式锁
     implementation("org.redisson:redisson-spring-boot-starter:${property("redissonVersion")}")

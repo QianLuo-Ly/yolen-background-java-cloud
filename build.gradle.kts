@@ -76,10 +76,13 @@ subprojects {
                         useVersion(property("poiVersion") as String)
                         because("修复 EasyExcel 传递的 poi-ooxml CVE-2025-31672")
                     }
-                    // commons-lang 2.x：Seata 传递引入，修复 CVE-2025-48924
+                    // commons-lang 2.x：Seata 传递引入 2.6
+                    // 注意：CVE-2025-48924 影响所有 commons-lang 2.x，但无官方修复版本
+                    // 20030203.000129 版本（2003年）缺少 Seata 所需的 substringBeforeLast 方法
+                    // 因此保留 2.6 版本，接受该 Medium (5.3) 风险
                     "commons-lang" if requested.name == "commons-lang" -> {
-                        useVersion("20030203.000129")
-                        because("CVE-2025-48924：ClassUtils.getClass 存在不受控递归漏洞，Seata 传递引入 2.6")
+                        useVersion("2.6")
+                        because("Seata 需要 2.6 的 StringUtils.substringBeforeLast")
                     }
                     // commons-lang3：修复 CVE-2025-48924（ClassUtils.getClass 不受控递归）
                     "org.apache.commons" if requested.name == "commons-lang3" -> {
