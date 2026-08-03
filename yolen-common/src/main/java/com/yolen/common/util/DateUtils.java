@@ -1,5 +1,7 @@
 package com.yolen.common.util;
 
+import cn.hutool.core.date.DateUnit;
+import cn.hutool.core.date.DateUtil;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -7,16 +9,13 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.time.Year;
-import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
 import java.util.Date;
 
 /**
  * @Author: YoLen
  * @Date: 2026/07/01 10:00
- * @Describe: 日期时间工具类（基于 Java 8+ 时间API）
+ * @Describe: 日期时间工具类（基于 Hutool DateUtil + Java 8+ 时间API，优先委托 Hutool 实现）
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class DateUtils {
@@ -32,10 +31,6 @@ public class DateUtils {
     /** 完整日期时间格式（含毫秒）：yyyy-MM-dd HH:mm:ss.SSS */
     public static final String DATETIME_MS_PATTERN = "yyyy-MM-dd HH:mm:ss.SSS";
 
-    private static final ZoneId ZONE = ZoneId.systemDefault();
-    private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern(DATE_PATTERN);
-    private static final DateTimeFormatter DATETIME_FMT = DateTimeFormatter.ofPattern(DATETIME_PATTERN);
-
     // ==================== 获取当前时间 ====================
 
     /** 当前日期（对象） */
@@ -48,75 +43,75 @@ public class DateUtils {
         return LocalTime.now();
     }
 
-    /** 当前日期时间（对象） */
+    /** 当前日期时间（对象），基于 Hutool DateUtil.date() */
     public static LocalDateTime nowDateTime() {
-        return LocalDateTime.now();
+        return DateUtil.date().toLocalDateTime();
     }
 
-    /** 当前日期字符串：yyyy-MM-dd */
+    /** 当前日期字符串：yyyy-MM-dd，基于 Hutool DateUtil.today() */
     public static String getCurrentDate() {
-        return LocalDate.now().format(DATE_FMT);
+        return DateUtil.today();
     }
 
-    /** 当前时间字符串：HH:mm:ss */
+    /** 当前时间字符串：HH:mm:ss，基于 Hutool DateUtil.format */
     public static String getCurrentTime() {
-        return LocalTime.now().format(DateTimeFormatter.ofPattern(TIME_PATTERN));
+        return DateUtil.format(DateUtil.date(), TIME_PATTERN);
     }
 
-    /** 当前日期时间字符串：yyyy-MM-dd HH:mm:ss */
+    /** 当前日期时间字符串：yyyy-MM-dd HH:mm:ss，基于 Hutool DateUtil.formatLocalDateTime */
     public static String getCurrentDateTime() {
-        return LocalDateTime.now().format(DATETIME_FMT);
+        return DateUtil.formatLocalDateTime(LocalDateTime.now());
     }
 
-    /** 当前毫秒时间戳 */
+    /** 当前毫秒时间戳，基于 Hutool DateUtil.current() */
     public static long currentTimeMillis() {
-        return System.currentTimeMillis();
+        return DateUtil.current();
     }
 
-    /** 当前 java.util.Date */
+    /** 当前 java.util.Date，基于 Hutool DateUtil.date() */
     public static Date nowUtilDate() {
-        return new Date();
+        return DateUtil.date();
     }
 
     // ==================== 转换 ====================
 
-    /** 毫秒时间戳 → Date */
+    /** 毫秒时间戳 → Date，基于 Hutool DateUtil.date(long) */
     public static Date toDate(long epochMilli) {
-        return new Date(epochMilli);
+        return DateUtil.date(epochMilli);
     }
 
-    /** LocalDateTime → Date */
+    /** LocalDateTime → Date，基于 Hutool DateUtil.date(TemporalAccessor) */
     public static Date toDate(LocalDateTime localDateTime) {
         if (localDateTime == null) {
             return null;
         }
-        return Date.from(localDateTime.atZone(ZONE).toInstant());
+        return DateUtil.date(localDateTime);
     }
 
-    /** Date → LocalDateTime */
+    /** Date → LocalDateTime，基于 Hutool DateUtil.toLocalDateTime */
     public static LocalDateTime toLocalDateTime(Date date) {
         if (date == null) {
             return null;
         }
-        return LocalDateTime.ofInstant(date.toInstant(), ZONE);
+        return DateUtil.toLocalDateTime(date);
     }
 
-    /** LocalDateTime → 毫秒时间戳 */
+    /** LocalDateTime → 毫秒时间戳，基于 Hutool DateUtil.date().getTime() */
     public static long toEpochMilli(LocalDateTime ldt) {
         if (ldt == null) {
             return 0L;
         }
-        return ldt.atZone(ZONE).toInstant().toEpochMilli();
+        return DateUtil.date(ldt).getTime();
     }
 
     // ==================== 格式化 ====================
 
-    /** LocalDate → 字符串 */
+    /** LocalDate → 字符串，基于 Hutool DateUtil.format */
     public static String formatDate(LocalDate date, String pattern) {
         if (date == null) {
             return null;
         }
-        return date.format(DateTimeFormatter.ofPattern(pattern));
+        return DateUtil.format(DateUtil.date(date), pattern);
     }
 
     /** LocalDateTime → 字符串（formatDateTime 别名） */
@@ -124,104 +119,116 @@ public class DateUtils {
         return formatDateTime(dateTime, pattern);
     }
 
-    /** LocalDateTime → 字符串 */
+    /** LocalDateTime → 字符串，基于 Hutool DateUtil.format */
     public static String formatDateTime(LocalDateTime dateTime, String pattern) {
         if (dateTime == null) {
             return null;
         }
-        return dateTime.format(DateTimeFormatter.ofPattern(pattern));
+        return DateUtil.format(dateTime, pattern);
     }
 
-    /** LocalDateTime → 字符串（默认 yyyy-MM-dd HH:mm:ss） */
+    /** LocalDateTime → 字符串（默认 yyyy-MM-dd HH:mm:ss），基于 Hutool DateUtil.formatLocalDateTime */
     public static String formatDateTime(LocalDateTime dateTime) {
-        return formatDateTime(dateTime, DATETIME_PATTERN);
+        if (dateTime == null) {
+            return null;
+        }
+        return DateUtil.formatLocalDateTime(dateTime);
     }
 
-    /** Date → 字符串 */
+    /** Date → 字符串，基于 Hutool DateUtil.format */
     public static String formatDate(Date date, String pattern) {
         if (date == null) {
             return null;
         }
-        return formatDateTime(toLocalDateTime(date), pattern);
+        return DateUtil.format(date, pattern);
     }
 
-    /** Date → 字符串（默认格式） */
+    /** Date → 字符串（默认格式），基于 Hutool DateUtil.formatDateTime */
     public static String formatDate(Date date) {
-        return formatDate(date, DATETIME_PATTERN);
+        if (date == null) {
+            return null;
+        }
+        return DateUtil.formatDateTime(date);
     }
 
     // ==================== 解析 ====================
 
-    /** 字符串 → LocalDate */
+    /** 字符串 → LocalDate，基于 Hutool DateUtil.parse */
     public static LocalDate parseDate(String dateStr, String pattern) {
         if (isEmpty(dateStr)) {
             return null;
         }
-        return LocalDate.parse(dateStr, DateTimeFormatter.ofPattern(pattern));
+        return DateUtil.parse(dateStr, pattern).toLocalDateTime().toLocalDate();
     }
 
-    /** 字符串 → LocalDate（默认格式） */
+    /** 字符串 → LocalDate（默认格式），基于 Hutool DateUtil.parseDate */
     public static LocalDate parseDate(String dateStr) {
-        return parseDate(dateStr, DATE_PATTERN);
+        if (isEmpty(dateStr)) {
+            return null;
+        }
+        return DateUtil.parseDate(dateStr).toLocalDateTime().toLocalDate();
     }
 
-    /** 字符串 → LocalDateTime */
+    /** 字符串 → LocalDateTime，基于 Hutool DateUtil.parse */
     public static LocalDateTime parseDateTime(String dateTimeStr, String pattern) {
         if (isEmpty(dateTimeStr)) {
             return null;
         }
-        return LocalDateTime.parse(dateTimeStr, DateTimeFormatter.ofPattern(pattern));
+        return DateUtil.parse(dateTimeStr, pattern).toLocalDateTime();
     }
 
-    /** 字符串 → LocalDateTime（默认格式） */
+    /** 字符串 → LocalDateTime（默认格式），基于 Hutool DateUtil.parseLocalDateTime */
     public static LocalDateTime parseDateTime(String dateTimeStr) {
-        return parseDateTime(dateTimeStr, DATETIME_PATTERN);
+        if (isEmpty(dateTimeStr)) {
+            return null;
+        }
+        return DateUtil.parseLocalDateTime(dateTimeStr);
     }
 
     // ==================== 计算 ====================
 
-    /** 两个日期之间的天数差 */
+    /** 两个日期之间的天数差（绝对值），基于 Hutool DateUtil.between */
     public static long daysBetween(LocalDate startDate, LocalDate endDate) {
-        return ChronoUnit.DAYS.between(startDate, endDate);
+        return DateUtil.between(DateUtil.date(startDate), DateUtil.date(endDate), DateUnit.DAY);
     }
 
-    /** 两个日期时间之间的小时差 */
+    /** 两个日期时间之间的小时差（绝对值），基于 Hutool DateUtil.between */
     public static long hoursBetween(LocalDateTime startDateTime, LocalDateTime endDateTime) {
-        return ChronoUnit.HOURS.between(startDateTime, endDateTime);
+        return DateUtil.between(DateUtil.date(startDateTime), DateUtil.date(endDateTime), DateUnit.HOUR);
     }
 
-    /** 日期加减天数 */
+    /** 日期加减天数，基于 Hutool DateUtil.offsetDay */
     public static LocalDate addDays(LocalDate date, long days) {
-        return date.plusDays(days);
+        return DateUtil.offsetDay(DateUtil.date(date), (int) days).toLocalDateTime().toLocalDate();
     }
 
-    /** 日期时间加减分钟 */
+    /** 日期时间加减分钟，基于 Hutool DateUtil.offsetMinute */
     public static LocalDateTime addMinutes(LocalDateTime dateTime, long minutes) {
-        return dateTime.plusMinutes(minutes);
+        return DateUtil.offsetMinute(DateUtil.date(dateTime), (int) minutes).toLocalDateTime();
     }
 
-    /** 日期时间加减小时 */
+    /** 日期时间加减小时，基于 Hutool DateUtil.offsetHour */
     public static LocalDateTime addHours(LocalDateTime dateTime, long hours) {
-        return dateTime.plusHours(hours);
+        return DateUtil.offsetHour(DateUtil.date(dateTime), (int) hours).toLocalDateTime();
     }
 
     // ==================== 边界 ====================
 
-    /** 某个日期的开始时间 00:00:00 */
+    /** 某个日期的开始时间 00:00:00，基于 Hutool DateUtil.beginOfDay */
     public static LocalDateTime getStartOfDay(LocalDate date) {
-        return date.atStartOfDay();
+        return DateUtil.beginOfDay(DateUtil.date(date)).toLocalDateTime();
     }
 
-    /** 某个日期的结束时间 23:59:59.999999999 */
+    /** 某个日期的结束时间 23:59:59.999，基于 Hutool DateUtil.endOfDay */
     public static LocalDateTime getEndOfDay(LocalDate date) {
-        return date.atTime(LocalTime.MAX);
+        return DateUtil.endOfDay(DateUtil.date(date)).toLocalDateTime();
     }
 
     // ==================== 快捷查询 ====================
 
-    /** 是否为闰年 */
+    /** 是否为闰年，基于 Hutool DateUtil.isLeapYear */
     public static boolean isLeapYear(int year) {
-        return Year.isLeap(year);
+        return DateUtil.isLeapYear(year);
     }
 
     /** 当前年份 */
@@ -247,9 +254,9 @@ public class DateUtils {
         return String.format("%d分%d秒", d.toMinutes(), d.toSecondsPart());
     }
 
-    /** 计算耗时（毫秒） */
+    /** 计算耗时（毫秒），基于 Hutool DateUtil.current() */
     public static long elapsedMillis(long startMillis) {
-        return System.currentTimeMillis() - startMillis;
+        return DateUtil.current() - startMillis;
     }
 
     // ==================== 私有方法 ====================

@@ -1,6 +1,6 @@
 package com.yolen.gateway.filter;
 
-import com.yolen.common.util.StringUtils;
+import com.yolen.common.util.IdGeneratorUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
@@ -39,7 +39,7 @@ public class TraceIdFilter implements GlobalFilter, Ordered {
      */
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
-        String traceId = StringUtils.uuid();
+        String traceId = IdGeneratorUtils.generateUuid();
         MDC.put("traceId", traceId);
 
         // 透传给下游

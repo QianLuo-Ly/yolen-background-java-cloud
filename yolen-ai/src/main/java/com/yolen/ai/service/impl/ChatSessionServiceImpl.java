@@ -11,8 +11,8 @@ import com.yolen.ai.mapper.AiSessionMapper;
 import com.yolen.ai.model.ChatMessage;
 import com.yolen.ai.service.IChatSessionService;
 import com.yolen.ai.vo.SessionVO;
+import com.yolen.common.util.IdGeneratorUtils;
 import com.yolen.common.util.JsonUtils;
-import com.yolen.common.util.StringUtils;
 import com.yolen.framework.util.RedisUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -66,7 +66,7 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
     @Override
     @Transactional
     public String createSession(String userId) {
-        String sessionId = StringUtils.uuid();
+        String sessionId = IdGeneratorUtils.generateUuid();
         LocalDateTime now = LocalDateTime.now();
 
         /* 持久化会话记录到 DB */

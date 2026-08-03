@@ -1,7 +1,6 @@
 package com.yolen.common.util;
 
 import cn.hutool.core.util.DesensitizedUtil;
-import cn.hutool.core.util.IdUtil;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -96,16 +95,5 @@ public class StringUtils {
             return str;
         }
         return str.substring(0, prefixLen) + "****" + str.substring(str.length() - suffixLen);
-    }
-
-    // ==========================================
-    // UUID 生成
-    // ==========================================
-
-    /**
-     * 生成UUID（去掉横线，32位小写）
-     */
-    public static String uuid() {
-        return IdUtil.simpleUUID();
     }
 }
