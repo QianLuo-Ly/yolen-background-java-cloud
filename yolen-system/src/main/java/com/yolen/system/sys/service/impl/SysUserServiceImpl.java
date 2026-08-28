@@ -88,14 +88,26 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUserEntity
     }
 
     /**
-     * 分页查询用户列表
+     * 分页查询用户列表，支持用户名模糊匹配与状态过滤
      * @param query 分页查询参数
      * @return 分页结果
      */
     @Override
     @Transactional(readOnly = true)
     public PageResult<SysUserRpcVO> pageUsers(SysUserPageQuery query) {
-        Page<SysUserEntity> page = this.page(new Page<>(query.getCurrent(), query.getSize()), null);
+        LambdaQueryWrapper<SysUserEntity> wrapper = new LambdaQueryWrapper<>();
+        if (StringUtils.isNotBlank(query.getUsername())) {
+            wrapper.like(SysUserEntity::getUsername, query.getUsername());
+        }
+        if (query.getStatus() != null) {
+            Arrays.stream(UserStatusEnum.values())
+                    .filter(e -> e.getCode() == query.getStatus())
+                    .findFirst()
+                    .ifPresent(status -> wrapper.eq(SysUserEntity::getStatus, status));
+        }
+        // 按 ID 倒序，保证分页数据稳定（避免新增数据时分页错乱/重复）
+        wrapper.orderByDesc(SysUserEntity::getId);
+        Page<SysUserEntity> page = this.page(new Page<>(query.getCurrent(), query.getSize()), wrapper);
         List<SysUserRpcVO> records = BeanConvertUtils.convertList(page.getRecords(), SysUserRpcVO.class);
         return PageResult.of(page.getTotal(), page.getCurrent(), page.getSize(), records);
     }

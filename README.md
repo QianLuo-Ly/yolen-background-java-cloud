@@ -50,10 +50,10 @@ bash deploy/start.sh
 
 ## ✨ 核心特性
 
-- ✅ 189 个 Java 类 · 8 模块 · 20+ 工具类 · 4 种业务异常 · 8 个 Service 接口
-- ✅ 统一响应体 [`Result<T>`](yolen-common/src/main/java/com/yolen/common/core/response/Result.java) + `PageResult<T>` + 全局异常拦截
+- ✅ 188 个 Java 类 · 8 模块 · 20+ 工具类 · 4 种业务异常 · 16 个 Service 接口
+- ✅ 统一响应体 [`Result<T>`](yolen-common/src/main/java/com/yolen/common/response/Result.java) + `PageResult<T>` + 全局异常拦截
 - ✅ JWT 无状态认证 + 网关层 Bearer Token 校验 + 用户 ID 透传 + 白名单放行
-- ✅ `@RequirePermission` 注解 + AOP 切面实现方法级权限控制
+- ✅ Spring Security `@PreAuthorize` 方法级权限控制（用户-角色-菜单三级权限体系）
 - ✅ Dubbo RPC 跨服务调用（认证 ↔ 系统），接口统一定义在 api 模块
 - ✅ MyBatis-Plus 自动填充 + 逻辑删除 + 审计日志 + 慢 SQL 监控
 - ✅ 组织架构管理：部门树 + 数据权限（四种范围：全部/本部门及子部门/仅本部门/仅本人）

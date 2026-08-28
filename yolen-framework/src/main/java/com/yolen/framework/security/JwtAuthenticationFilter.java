@@ -76,6 +76,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
+        // 校验 AccessToken 在 Redis 中仍有效（登录/刷新时写入，登出时删除、新登录会覆盖）
+        // 校验失败视为已登出或已被顶号，不建立认证上下文，由 Security 层返回 401
+        if (!isAccessTokenValid(userId, token)) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         // 从 Redis 加载用户权限，构建认证上下文
         Set<SimpleGrantedAuthority> authorities = loadAuthorities(userId);
         UsernamePasswordAuthenticationToken auth =
@@ -96,6 +103,23 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return header.substring(BEARER_PREFIX.length());
         }
         return null;
+    }
+
+    /**
+     * 校验 AccessToken 与 Redis 中缓存的值一致（单端登录：新登录会覆盖旧 Token，旧 Token 立即失效）
+     * Redis 异常时按校验失败处理（安全优先，拒绝请求）
+     * @param userId 用户ID
+     * @param token  请求携带的 AccessToken
+     * @return true=有效
+     */
+    private boolean isAccessTokenValid(String userId, String token) {
+        try {
+            String cached = redisUtils.get(cacheProperties.getTokenKey() + userId);
+            return token.equals(cached);
+        } catch (Exception e) {
+            log.warn("校验 AccessToken 缓存失败，userId={}", userId, e);
+            return false;
+        }
     }
 
     /**
