@@ -11,6 +11,9 @@ dependencies {
     // Spring Web
     implementation("org.springframework.boot:spring-boot-starter-web")
 
+    // Spring Security（JWT 认证，复用 framework 的 JwtAuthenticationFilter）
+    implementation("org.springframework.boot:spring-boot-starter-security")
+
     // Nacos 服务治理
     implementation("com.alibaba.cloud:spring-cloud-starter-alibaba-nacos-discovery")
     implementation("com.alibaba.cloud:spring-cloud-starter-alibaba-nacos-config")

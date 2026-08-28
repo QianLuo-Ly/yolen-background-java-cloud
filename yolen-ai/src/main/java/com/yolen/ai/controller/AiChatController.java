@@ -65,6 +65,8 @@ public class AiChatController {
     @Operation(summary = "获取会话消息记录")
     @GetMapping("/sessions/{sessionId}/messages")
     public Result<List<ChatMessage>> getMessages(@PathVariable String sessionId) {
+        // 校验会话归属，防止越权读取他人会话
+        sessionService.checkSessionOwner(sessionId);
         return Result.ok(sessionService.getVisibleMessages(sessionId));
     }
 
@@ -89,6 +91,8 @@ public class AiChatController {
     @Operation(summary = "删除会话")
     @DeleteMapping("/sessions/{sessionId}")
     public Result<Void> deleteSession(@PathVariable String sessionId) {
+        // 校验会话归属，防止越权删除他人会话
+        sessionService.checkSessionOwner(sessionId);
         sessionService.deleteSession(sessionId);
         return Result.ok();
     }

@@ -64,6 +64,12 @@ public interface IChatSessionService extends IService<AiSessionEntity> {
     List<ChatMessage> getVisibleMessages(String sessionId);
 
     /**
+     * 校验当前登录用户是否为会话归属者，不是则抛出异常（防越权访问他人会话）
+     * @param sessionId 会话ID
+     */
+    void checkSessionOwner(String sessionId);
+
+    /**
      * 添加一条消息到会话，同步写 DB 与 Redis
      * @param sessionId 会话ID
      * @param role      角色（system/user/assistant）

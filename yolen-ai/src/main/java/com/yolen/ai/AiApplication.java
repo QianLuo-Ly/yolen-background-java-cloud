@@ -1,11 +1,7 @@
 package com.yolen.ai;
 
-import org.springframework.boot.actuate.autoconfigure.security.servlet.ManagementWebSecurityAutoConfiguration;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.autoconfigure.security.reactive.ReactiveSecurityAutoConfiguration;
-import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration;
-import org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
 
 /**
@@ -14,12 +10,7 @@ import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
  * @Describe: AI 服务启动类
  */
 @EnableDiscoveryClient
-@SpringBootApplication(scanBasePackages = "com.yolen", exclude = {
-        SecurityAutoConfiguration.class,
-        ReactiveSecurityAutoConfiguration.class,
-        UserDetailsServiceAutoConfiguration.class,
-        ManagementWebSecurityAutoConfiguration.class
-})
+@SpringBootApplication(scanBasePackages = "com.yolen")
 public class AiApplication {
 
     /**

@@ -83,7 +83,6 @@ gateway:
   white-list:
     - /auth/login
     - /auth/refresh
-    - /ai/
     - /file/download/
     - /swagger-ui.html
     - /swagger-ui/

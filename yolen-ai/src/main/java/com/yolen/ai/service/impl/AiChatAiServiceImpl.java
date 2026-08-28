@@ -54,6 +54,10 @@ public class AiChatAiServiceImpl implements IAiChatService {
         long startTime = System.currentTimeMillis();
 
         try {
+            // ───────── ⓪ 会话归属校验 ─────────
+            // 防止越权向他人会话注入消息 / 读取他人上下文（未通过校验直接抛异常）
+            sessionService.checkSessionOwner(sessionId);
+
             // ───────── ① 会话管理 ─────────
             // 首条消息自动从消息内容截取前30字作为标题
             sessionService.autoTitle(sessionId, message);

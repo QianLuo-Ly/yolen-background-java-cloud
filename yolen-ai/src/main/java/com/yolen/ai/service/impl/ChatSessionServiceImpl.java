@@ -13,9 +13,14 @@ import com.yolen.ai.service.IChatSessionService;
 import com.yolen.ai.vo.SessionVO;
 import com.yolen.common.util.IdGeneratorUtils;
 import com.yolen.common.util.JsonUtils;
+import com.yolen.framework.exception.BadRequestException;
+import com.yolen.framework.exception.ForbiddenException;
+import com.yolen.framework.exception.UnauthorizedException;
 import com.yolen.framework.util.RedisUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -240,6 +245,28 @@ public class ChatSessionServiceImpl extends ServiceImpl<AiSessionMapper, AiSessi
         return getMessages(sessionId).stream()
                 .filter(m -> !"system".equals(m.getRole()))
                 .toList();
+    }
+
+    /**
+     * 校验当前登录用户是否为会话归属者，防止越权访问/篡改他人会话
+     * 从 SecurityContext 取 JWT 中的用户 ID（不信任网关透传头，防止绕过网关直连时伪造）
+     * @param sessionId 会话唯一标识
+     */
+    @Override
+    public void checkSessionOwner(String sessionId) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !(auth.getPrincipal() instanceof String userId)) {
+            throw new UnauthorizedException("未登录或登录已失效");
+        }
+        AiSessionEntity session = lambdaQuery()
+                .eq(AiSessionEntity::getSessionId, sessionId)
+                .one();
+        if (session == null) {
+            throw new BadRequestException("会话不存在");
+        }
+        if (!userId.equals(session.getUserId())) {
+            throw new ForbiddenException("无权访问该会话");
+        }
     }
 
     /**
