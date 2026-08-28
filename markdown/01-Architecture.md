@@ -44,17 +44,17 @@ graph TB
 
 ## 📦 模块职责
 
-### 模块总览（189 个 Java 类）
+### 模块总览（188 个 Java 类）
 
 | 模块 | 端口 | 文件数 | 职责 |
 |------|------|--------|------|
 | **yolen-common** | — | 16 | 纯工具包（零框架依赖）：8 个工具类 + 2 个公共枚举 + 统一响应体（Result / PageResult）+ PageQuery 分页基类 + ExcelUtils 等 |
-| **yolen-framework** | — | 35 | 框架基础设施：9 个配置类（含 JWT / Druid / MyBatis / Sentinel / Amap 等）+ 4 种业务异常 + 全局异常处理 + 权限注解/AOP + 3 个 MyBatis 拦截器 + 审计日志 + 启动 Banner + 文件上传 + 静态资源映射 + 数据脱敏 + JWT 过滤器 + Flyway 迁移脚本 |
+| **yolen-framework** | — | 35 | 框架基础设施：9 个配置类（含 JWT / Druid / MyBatis / Sentinel / Amap 等）+ 4 种业务异常 + 全局异常处理 + 方法级权限控制 + 3 个 MyBatis 拦截器 + 审计日志 + 启动 Banner + 文件上传 + 静态资源映射 + 数据脱敏 + JWT 认证过滤器 + Flyway 迁移脚本 |
 | **yolen-middleware** | — | 5 | 中间件集成模块：Elasticsearch / RocketMQ / Redisson 的配置与工具封装 |
-| **yolen-api** | — | 9 | Dubbo RPC 接口定义（`UserRpcService`、`SysRoleRpcService`、`SysUserRpcService`）+ DTO + VO + SysUserPageQuery |
+| **yolen-api** | — | 9 | Dubbo RPC 接口定义（`SysRoleRpcService`、`SysUserRpcService`）+ DTO + VO + SysUserPageQuery |
 | **yolen-gateway** | 9000 | 7 | `AuthGlobalFilter`（JWT 鉴权）+ `AccessLogFilter`（访问日志）+ `XssFilter`（XSS 清洗）+ `GatewayProperties` 配置类 + 全局异常兜底 |
-| **yolen-auth** | 9001 | 8 | 登录/退出 + 刷新令牌（`IAuthService`）+ 异步登录日志记录（`LoginLogAsyncService`）+ `AsyncConfig` 线程池配置 + Dubbo RPC 暴露 `UserRpcServiceImpl` |
-| **yolen-system** | 9002 | 89 | 菜单 CRUD、角色管理、部门管理、用户角色分配、角色菜单分配、权限查询、登录日志查询、Excel 导出、系统定时任务；7 个 Service 接口 + 7 个 Impl + Dubbo RPC 暴露 `SysRoleRpcServiceImpl` + 分页查询统一重构 + 数据权限支持 |
+| **yolen-auth** | 9001 | 7 | 登录/退出 + 刷新令牌（`IAuthService`）+ 异步登录日志记录（`LoginLogAsyncService`）+ JWT 安全过滤链（`SecurityConfig`） |
+| **yolen-system** | 9002 | 89 | 菜单 CRUD、角色管理、部门管理、用户角色分配、角色菜单分配、权限查询、登录日志查询、Excel 导出、系统定时任务；12 个 Service 接口 + 12 个 Impl + Dubbo RPC 暴露 `SysRoleRpcServiceImpl` + 分页查询统一重构 + 数据权限支持 |
 | **yolen-ai** | 9003 | 20 | AI 对话（SSE 流式调用大模型 API），MyBatis-Plus IService 规范会话管理，Redis 缓存对话上下文，智能异步标题生成，DB+Redis 双存储策略 |
 
 ## 🔧 技术选型
@@ -285,7 +285,7 @@ erDiagram
 
 - 🔹 **`application-common.yml` / `yolen-common.yaml`（公共层，位于 yolen-framework）**：数据库连接、MyBatis-Plus、Druid、JWT、BCrypt、Dubbo 注册、RocketMQ、Elasticsearch（HTTPS + Basic Auth）、Sentinel 服务容错、Micrometer + Prometheus 指标暴露、Zipkin 链路追踪（采样率 100%）、API 文档等
 - 🔸 **`application.yml` / 服务专属 Nacos 配置**：端口、日志路径、Redis、Dubbo 应用名、安全白名单等服务独有内容
-- 🟢 **`@ConfigurationProperties`（yolen-framework）**：`JwtProperties`、`CacheProperties`、`FileUploadProperties`、`AuditProperties`、`SlowSqlProperties`、`BCryptProperties`、`SecurityProperties`、`GatewayProperties`
+- 🟢 **`@ConfigurationProperties`（yolen-framework）**：`JwtProperties`、`CacheProperties`、`FileUploadProperties`、`SlowSqlProperties`、`SecurityProperties`、`AmapProperties`；网关另有 `GatewayProperties`
 
 > Nacos 配置导入格式：`spring.config.import: optional:nacos:{dataId}`（Spring Cloud 2025.0+ 要求显式声明 dataId）
 
@@ -294,7 +294,7 @@ erDiagram
 | 方案 | 文件 | 说明 |
 |------|------|------|
 | Docker Compose | `deploy/docker-compose.yml` | 一键启动全部中间件 + 微服务，含健康检查 + 资源限制 |
-| Kubernetes | `deploy/k8s-deployment.yaml` | 完整部署清单：Nacos/PG/Redis + 4 个业务模块 + Prometheus/Grafana/Zipkin，配 HPA + ResourceQuota |
+| Kubernetes | `deploy/k8s-deployment.yaml` | 部署清单：4 个业务模块 + ConfigMap/Secret，含资源限制 |
 
 ---
 
